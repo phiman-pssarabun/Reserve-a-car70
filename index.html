@@ -1,884 +1,587 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>ระบบจองรถยนต์ 2570 - โรงเรียนพิมานพิทยาสรรค์</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ระบบจองรถยนต์ส่วนราชการ - PS-Sarabun</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <style>
+    :root {
+      --primary: #1a5276;
+      --primary-light: #2980b9;
+      --bg: #f0f4f8;
+      --grad: linear-gradient(135deg, #1a5276, #2980b9);
+    }
+    body {
+      font-family: 'Prompt', sans-serif;
+      background: var(--bg);
+      color: #334155;
+      margin: 0;
+      padding-bottom: 40px;
+      font-size: 1rem;
+    }
+    .top-bar-loader {
+      position: fixed; top: 0; left: 0; width: 100%; height: 4px; z-index: 9999;
+      background: rgba(26,82,118,.15); display: none; overflow: hidden;
+    }
+    .top-bar-loader.active { display: block; }
+    .top-bar-loader::after {
+      content: ""; display: block; width: 42%; height: 100%;
+      background: linear-gradient(90deg, #1a5276, #2980b9, #38bdf8);
+      animation: slideLoader 1s ease-in-out infinite;
+    }
+    @keyframes slideLoader {
+      0% { transform: translateX(-110%); }
+      100% { transform: translateX(310%); }
+    }
 
-    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    .app-header {
+      background: #fff; border-bottom: 3px solid var(--primary);
+      padding: 12px 18px; box-shadow: 0 4px 12px rgba(0,0,0,.04);
+    }
+    .header-inner {
+      max-width: 1220px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .brand-wrap { display: flex; align-items: center; gap: 12px; }
+    .brand-wrap img { height: 46px; }
+    .brand-title { font-size: 1.35rem; font-weight: 700; color: var(--primary); line-height: 1.1; }
+    .brand-sub { font-size: 0.85rem; color: #64748b; }
 
-    <style>
-        :root { --primary: #1a5276; --accent: #2980b9; --gold: #f1c40f; }
+    .container-main { max-width: 1220px; margin: 20px auto; padding: 0 14px; }
+    .surface-card {
+      background: #fff; border-radius: 22px; padding: 22px;
+      box-shadow: 0 12px 30px rgba(15,23,42,.06); border: 1px solid #e2e8f0;
+    }
 
-        html, body { height: 100%; margin: 0; }
-        body {
-            display: flex;
-            flex-direction: column;
-            font-family: 'Prompt', sans-serif;
-            background-color: #f1f5f9;
-            font-size: 0.98rem;
-            color: #0f172a;
-        }
-        @media (min-width: 768px) {
-            body { font-size: 1.12rem; }
-        }
+    /* ปฏิทินโฉมใหม่ */
+    .cal-hero {
+      background: var(--grad); color: #fff; border-radius: 18px;
+      padding: 18px 20px; margin-bottom: 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .cal-month-title { font-size: 1.35rem; font-weight: 700; margin: 0; }
+    .cal-nav-btn {
+      background: rgba(255,255,255,.16); color: #fff; border: 1px solid rgba(255,255,255,.35);
+      border-radius: 12px; padding: 7px 14px; font-weight: 600;
+    }
+    .cal-nav-btn:hover { background: rgba(255,255,255,.28); color: #fff; }
 
-        .app-header {
-            background: #ffffff;
-            text-align: center;
-            border-bottom: 3px solid var(--primary);
-            padding: 12px 14px 10px 14px;
-            flex-shrink: 0;
-        }
-        .school-logo { height: 44px; }
-        .app-title { font-size: 1.4rem; font-weight: 700; color: var(--primary); margin: 2px 0 0 0; }
-        .app-subtitle { color: #475569; margin: 2px 0 0 0; font-size: 0.92rem; font-weight: 600; }
-        @media (min-width: 768px) {
-            .school-logo { height: 54px; }
-            .app-title { font-size: 1.9rem; }
-            .app-subtitle { font-size: 1.2rem; font-weight: 500; }
-        }
+    .stats-grid {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 16px;
+    }
+    @media (max-width: 640px) { .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .stat-pill {
+      background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 14px; padding: 10px 14px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .stat-pill .num { font-size: 1.25rem; font-weight: 700; color: var(--primary); }
 
-        .container-main {
-            max-width: 1220px;
-            margin: 18px auto;
-            padding: 0 14px 72px 14px;
-            flex: 1 0 auto;
-            width: 100%;
-        }
+    .cal-weekdays, .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
+    .cal-weekdays div {
+      text-align: center; font-weight: 700; font-size: 0.85rem; color: var(--primary);
+      background: #eef6fc; padding: 8px 4px; border-radius: 10px;
+    }
+    .cal-day {
+      min-height: 98px; background: #fff; border: 1px solid #e2e8f0; border-radius: 14px;
+      padding: 8px; cursor: pointer; transition: all .18s ease; display: flex; flex-direction: column; gap: 4px;
+    }
+    .cal-day:hover { border-color: var(--primary-light); transform: translateY(-2px); box-shadow: 0 6px 14px rgba(26,82,118,.08); }
+    .cal-day.muted { background: #f8fafc; color: #94a3b8; cursor: default; transform: none; box-shadow: none; }
+    .cal-day.today { border: 2px solid var(--primary); background: #f0f9ff; }
+    .day-num { font-weight: 700; font-size: 0.92rem; display: flex; justify-content: space-between; align-items: center; }
+    .ev-chip {
+      font-size: 0.74rem; font-weight: 600; padding: 2px 6px; border-radius: 7px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .ev-approved { background: #dcfce7; color: #166534; }
+    .ev-pending { background: #ffedd5; color: #9a3412; }
+    .ev-reject { background: #fee2e2; color: #991b1b; }
 
-        .system-card {
-            background: #ffffff;
-            border-radius: 14px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
-            overflow: hidden;
-            margin-bottom: 18px;
-            border: 1px solid #cbd5e1;
-        }
-
-        .card-header-custom {
-            background: var(--primary);
-            color: #ffffff;
-            padding: 13px 18px;
-            font-weight: 500;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            flex-wrap: wrap;
-            gap: 10px;
-        }
-
-        .section-title {
-            color: var(--primary);
-            border-left: 5px solid var(--gold);
-            padding: 6px 12px;
-            margin: 18px 0 12px 0;
-            font-weight: 600;
-            font-size: 1.05rem;
-            background-color: #f8fafc;
-        }
-        @media (min-width: 768px) {
-            .section-title { font-size: 1.15rem; }
-        }
-
-        .form-label { font-size: 0.96rem; font-weight: 500; }
-        @media (min-width: 768px) {
-            .form-label { font-size: 1.05rem; }
-        }
-
-        .form-control, .form-select {
-            border-radius: 8px;
-            padding: 10px 13px;
-            border: 1.5px solid #cbd5e1;
-            font-size: 0.98rem;
-        }
-        @media (min-width: 768px) {
-            .form-control, .form-select { font-size: 1.06rem; }
-        }
-
-        /* --- ปฏิทินแบบกดเลือกวัน --- */
-        .calendar-grid {
-            display: grid;
-            grid-template-columns: repeat(7, 1fr);
-            gap: 6px;
-        }
-        .cal-dow {
-            text-align: center;
-            font-weight: 600;
-            font-size: 0.9rem;
-            color: #475569;
-            padding: 6px 0;
-        }
-        @media (min-width: 768px) {
-            .cal-dow { font-size: 1.12rem; }
-        }
-        .cal-day {
-            min-height: 78px;
-            border: 1.5px solid #e2e8f0;
-            border-radius: 10px;
-            padding: 6px;
-            background: #ffffff;
-            cursor: pointer;
-            transition: all 0.15s ease;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            text-align: left;
-        }
-        @media (min-width: 768px) {
-            .cal-day { min-height: 108px; padding: 9px; }
-        }
-        .cal-day:hover { border-color: var(--accent); background: #f0f9ff; }
-        .cal-day.muted { background: #f8fafc; color: #94a3b8; cursor: default; }
-        .cal-day.today { border-color: var(--gold); box-shadow: inset 0 0 0 1px var(--gold); }
-        .cal-day.selected { border-color: var(--primary); background: #e0f2fe; box-shadow: 0 0 0 2px rgba(26,82,118,0.2); }
-        .cal-day-num { font-weight: 700; font-size: 0.98rem; }
-        @media (min-width: 768px) {
-            .cal-day-num { font-size: 1.24rem; }
-        }
-        .cal-badge {
-            font-size: 0.76rem;
-            border-radius: 999px;
-            padding: 2px 8px;
-            background: #1a5276;
-            color: #fff;
-            display: inline-block;
-            width: fit-content;
-            font-weight: 500;
-        }
-        @media (min-width: 768px) {
-            .cal-badge { font-size: 0.88rem; }
-        }
-        @media (max-width: 767px) {
-            .cal-day { min-height: 66px; padding: 4px; }
-            .cal-badge { font-size: 0.66rem; padding: 1px 5px; }
-        }
-
-        .btn-open-booking {
-            background-color: var(--primary);
-            color: white;
-            border: none;
-            padding: 11px 20px;
-            border-radius: 8px;
-            font-weight: 600;
-            font-size: 1.05rem;
-        }
-        .btn-open-booking:hover { background-color: #154360; color: #fff; }
-
-        .admin-booking-card {
-            background: #ffffff;
-            border: 1px solid #cbd5e1;
-            border-left: 4px solid var(--primary);
-            border-radius: 12px;
-            padding: 14px;
-            margin-bottom: 12px;
-            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
-        }
-
-        footer {
-            background: #ffffff;
-            padding: 20px 15px 32px 15px;
-            text-align: center;
-            border-top: 1px solid #e2e8f0;
-            font-size: 0.9rem;
-            color: #475569;
-            flex-shrink: 0;
-        }
-        @media (min-width: 768px) {
-            footer { font-size: 1.05rem; }
-        }
-
-        #loader {
-            display: none;
-            position: fixed;
-            inset: 0;
-            background: rgba(255, 255, 255, 0.9);
-            z-index: 9999;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-        }
-    </style>
+    /* โหมดเกษียณ (เหมือน docDetailSection ของระบบเสนอเซ็น) */
+    .review-card {
+      max-width: 820px; margin: 0 auto; background: #fff; border-radius: 22px;
+      padding: 24px 26px; border-top: 6px solid var(--primary); box-shadow: 0 12px 30px rgba(15,23,42,.08);
+    }
+    .status-badge { padding: 5px 12px; border-radius: 10px; font-size: 0.85rem; font-weight: 700; }
+    .st-pending { background: #fff7ed; color: #c2410c; border: 1px solid #ffedd5; }
+    .st-approved { background: #f0fdf4; color: #15803d; border: 1px solid #dcfce7; }
+    .st-reject { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+    .detail-row { padding: 10px 0; border-bottom: 1px dashed #e2e8f0; }
+    .detail-row:last-child { border-bottom: none; }
+    .detail-label { font-size: 0.84rem; color: #64748b; font-weight: 600; display: block; }
+    .detail-val { font-size: 1rem; font-weight: 600; color: #0f172a; }
+    .btn-grad { background: var(--grad); color: #fff; border: none; border-radius: 14px; font-weight: 700; }
+    .btn-grad:hover { color: #fff; filter: brightness(1.06); }
+  </style>
 </head>
 <body>
+<div id="topLoader" class="top-bar-loader"></div>
 
 <header class="app-header">
-    <img src="https://raw.githubusercontent.com/joodami/school-assets/main/logo.png" alt="Logo" class="school-logo">
-    <h1 class="app-title">PS-Sarabun</h1>
-    <p class="app-subtitle">ระบบจองรถยนต์ส่วนราชการ โรงเรียนพิมานพิทยาสรรค์</p>
+  <div class="header-inner">
+    <div class="brand-wrap">
+      <img src="https://raw.githubusercontent.com/joodami/school-assets/main/logo.png" alt="Logo">
+      <div>
+        <div class="brand-title">ระบบจองรถยนต์ส่วนราชการ</div>
+        <div class="brand-sub">โรงเรียนพิมานพิทยาสรรค์ • PS-Sarabun</div>
+      </div>
+    </div>
+    <div id="normalNav" class="d-flex gap-2 flex-wrap">
+      <button class="btn btn-outline-primary rounded-pill px-3" onclick="switchTab('calendar')"><i class="fa-solid fa-calendar-days me-1"></i> ปฏิทิน</button>
+      <button class="btn btn-grad rounded-pill px-3" onclick="switchTab('form')"><i class="fa-solid fa-plus me-1"></i> จองรถยนต์</button>
+    </div>
+  </div>
 </header>
 
 <main class="container-main">
-    <div class="system-card">
-        <div class="card-header-custom">
-            <div class="d-flex align-items-center gap-2 flex-wrap">
-                <button class="btn btn-sm btn-light" id="prevMonthBtn"><i class="bi bi-chevron-left"></i></button>
-                <strong id="monthLabel" style="font-size: 1.22rem;">กำลังโหลด...</strong>
-                <button class="btn btn-sm btn-light" id="nextMonthBtn"><i class="bi bi-chevron-right"></i></button>
-            </div>
-            <div class="d-flex align-items-center gap-2 flex-wrap">
-                <div class="btn-group btn-group-sm" role="group">
-                    <button type="button" class="btn btn-light active" id="viewMonthBtn">มุมมองเดือน</button>
-                    <button type="button" class="btn btn-outline-light" id="viewListBtn">รายการจองทั้งเดือน</button>
-                </div>
-                <button type="button" class="btn btn-sm btn-warning fw-semibold" id="openAdminBtn">
-                    <i class="bi bi-shield-lock"></i> แอดมิน
-                </button>
-            </div>
-        </div>
-
-        <div class="p-3 p-md-4">
-            <!-- มุมมองเดือน -->
-            <div id="monthView">
-                <div class="calendar-grid mb-1">
-                    <div class="cal-dow text-danger">อา.</div>
-                    <div class="cal-dow">จ.</div>
-                    <div class="cal-dow">อ.</div>
-                    <div class="cal-dow">พ.</div>
-                    <div class="cal-dow">พฤ.</div>
-                    <div class="cal-dow">ศ.</div>
-                    <div class="cal-dow text-primary">ส.</div>
-                </div>
-                <div class="calendar-grid" id="calendarGrid"></div>
-                <div class="text-center text-muted mt-3" style="font-size: 1.02rem;">
-                    <i class="bi bi-hand-index-thumb me-1"></i> กดเลือกวันที่ต้องการในปฏิทินเพื่อดูรายการจองและเปิดฟอร์มจองรถค่ะ
-                </div>
-            </div>
-
-            <!-- มุมมองรายการจองทั้งเดือน (ซ่อนสถานะและไฟล์ PDF สำหรับผู้ใช้ทั่วไป) -->
-            <div id="listView" style="display:none;">
-                <div class="table-responsive">
-                    <table class="table table-hover align-middle mb-0" style="font-size: 1.06rem;">
-                        <thead class="table-light">
-                            <tr>
-                                <th>วันที่เดินทาง</th>
-                                <th>เวลา</th>
-                                <th>รถยนต์</th>
-                                <th>ผู้ขอ</th>
-                                <th>สถานที่</th>
-                            </tr>
-                        </thead>
-                        <tbody id="monthListBody"></tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
+  <!-- โหมดปฏิทิน -->
+  <section id="calendarView" class="surface-card">
+    <div class="cal-hero">
+      <div>
+        <h2 class="cal-month-title" id="monthLabel">-</h2>
+        <div style="font-size:.88rem;opacity:.9;">คลิกวันที่เพื่อดูรายการจองหรือสร้างคำขอใหม่</div>
+      </div>
+      <div class="d-flex gap-2">
+        <button class="cal-nav-btn" onclick="moveMonth(-1)"><i class="fa-solid fa-chevron-left"></i></button>
+        <button class="cal-nav-btn" onclick="goToday()">วันนี้</button>
+        <button class="cal-nav-btn" onclick="moveMonth(1)"><i class="fa-solid fa-chevron-right"></i></button>
+      </div>
     </div>
 
-    <!-- ส่วนจัดการสำหรับแอดมิน -->
-    <div id="adminSection" class="system-card" style="display:none;">
-        <div class="card-header-custom">
-            <span style="font-size: 1.12rem;"><i class="bi bi-shield-lock me-1"></i> ระบบจัดการรายการจอง (แอดมิน: นางสาวกฤษณา เด่นกาญจนศักดิ์)</span>
-            <button type="button" class="btn btn-sm btn-light" id="closeAdminBtn">กลับหน้าปฏิทิน</button>
-        </div>
-        <div class="p-3 p-md-4">
-            <div id="adminLoginBox" class="row g-2 align-items-end mb-3">
-                <div class="col-md-4"><label class="form-label mb-1">เบอร์โทรแอดมิน</label><input type="tel" id="adminPhoneInput" class="form-control" placeholder="0846332960"></div>
-                <div class="col-md-4"><label class="form-label mb-1">รหัสผ่านแอดมิน</label><input type="password" id="adminPinInput" class="form-control" placeholder="รหัส PIN"></div>
-                <div class="col-md-4"><button type="button" class="btn btn-primary w-100 py-2" id="adminLoginBtn">เข้าสู่ระบบแอดมิน</button></div>
-            </div>
-            <div id="adminBookingsBox" style="display:none;">
-                <div class="mb-3 fw-medium text-primary" id="adminInfoBanner"></div>
-
-                <!-- มุมมองมือถือ (< 768px): การ์ด -->
-                <div id="adminMobileCards" class="d-md-none"></div>
-
-                <!-- มุมมองคอม/แท็บเล็ต (>= 768px): ตาราง -->
-                <div class="table-responsive d-none d-md-block">
-                    <table class="table table-bordered table-hover align-middle" style="font-size: 1.04rem;">
-                        <thead class="table-light">
-                            <tr>
-                                <th>รหัส</th>
-                                <th>วันที่/เวลา</th>
-                                <th>ผู้ขอ</th>
-                                <th>รถ / สถานที่</th>
-                                <th>เอกสารแนบ</th>
-                                <th>สถานะ / PDF</th>
-                                <th>จัดการ</th>
-                            </tr>
-                        </thead>
-                        <tbody id="adminTableBody"></tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
+    <div class="stats-grid">
+      <div class="stat-pill"><span>รายการเดือนนี้</span><span class="num" id="statTotal">0</span></div>
+      <div class="stat-pill"><span>รออนุมัติ</span><span class="num text-warning" id="statPending">0</span></div>
+      <div class="stat-pill"><span>อนุมัติแล้ว</span><span class="num text-success" id="statApproved">0</span></div>
+      <div class="stat-pill"><span>ไม่อนุมัติ</span><span class="num text-danger" id="statReject">0</span></div>
     </div>
+
+    <div class="cal-weekdays">
+      <div>อา.</div><div>จ.</div><div>อ.</div><div>พ.</div><div>พฤ.</div><div>ศ.</div><div>ส.</div>
+    </div>
+    <div class="cal-grid mt-2" id="calendarGrid"></div>
+  </section>
+
+  <!-- โหมดฟอร์มจองรถยนต์ -->
+  <section id="formView" class="surface-card" style="display:none;max-width:860px;margin:0 auto;">
+    <h4 class="fw-bold mb-3" style="color:var(--primary);"><i class="fa-solid fa-file-signature me-2"></i>แบบฟอร์มขออนุญาตใช้รถยนต์</h4>
+    <form id="bookingForm">
+      <div class="row g-3">
+        <div class="col-md-6"><label class="form-label">วันที่จอง</label><input type="date" id="bookDate" class="form-control" required></div>
+        <div class="col-md-6"><label class="form-label">ประเภทรถยนต์</label>
+          <select id="car" class="form-select" required>
+            <option value="">-- เลือกรถยนต์ --</option>
+            <option>รถยนต์ตู้ส่วนกลาง</option>
+            <option>รถยนต์กระบะส่วนกลาง</option>
+            <option>รถยนต์เก๋งส่วนกลาง</option>
+          </select>
+        </div>
+        <div class="col-md-6"><label class="form-label">ชื่อ-นามสกุลผู้ขอ</label><input id="name" class="form-control" required></div>
+        <div class="col-md-3"><label class="form-label">เบอร์โทร</label><input id="tel" class="form-control" required></div>
+        <div class="col-md-3"><label class="form-label">ตำแหน่ง</label>
+          <select id="position" class="form-select"><option>ครู</option><option>ผู้บริหาร</option><option>บุคลากร</option></select>
+        </div>
+        <div class="col-md-6"><label class="form-label">สถานที่เดินทาง</label><input id="location" class="form-control" required></div>
+        <div class="col-md-6"><label class="form-label">วัตถุประสงค์</label><input id="purpose" class="form-control" required></div>
+        <div class="col-md-3"><label class="form-label">วันเริ่ม</label><input type="date" id="startDate" class="form-control" required></div>
+        <div class="col-md-3"><label class="form-label">เวลาเริ่ม</label><input type="time" id="startTime" class="form-control" value="08:00" required></div>
+        <div class="col-md-3"><label class="form-label">วันกลับ</label><input type="date" id="endDate" class="form-control" required></div>
+        <div class="col-md-3"><label class="form-label">เวลากลับ</label><input type="time" id="endTime" class="form-control" value="16:30" required></div>
+        <div class="col-md-6"><label class="form-label">มีนักเรียนร่วมเดินทาง</label>
+          <select id="hasStudents" class="form-select"><option value="ไม่มี">ไม่มี</option><option value="มี">มี</option></select>
+        </div>
+        <div class="col-md-6"><label class="form-label">กรณีเอกสารแนบ</label>
+          <select id="docCase" class="form-select" onchange="renderDocInputs()">
+            <option value="ราชการ/กิจกรรมอื่นๆ">ราชการ/กิจกรรมอื่นๆ</option>
+            <option value="โครงการ">โครงการ</option>
+          </select>
+        </div>
+        <div class="col-12" id="docInputsWrap"></div>
+      </div>
+      <button type="submit" class="btn btn-grad w-100 py-3 mt-4"><i class="fa-solid fa-paper-plane me-2"></i>ส่งคำขอใช้รถยนต์</button>
+    </form>
+  </section>
+
+  <!-- โหมดเกษียณคำขอ (เปิดเมื่อมี ?bookingId=...) -->
+  <section id="reviewView" style="display:none;">
+    <div class="review-card">
+      <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
+        <h4 class="fw-bold m-0" style="color:var(--primary);"><i class="fa-solid fa-pen-nib me-2"></i>เกษียณคำขอใช้รถยนต์</h4>
+        <span id="revStatusBadge" class="status-badge st-pending">รออนุมัติ</span>
+      </div>
+      <div id="revDetails">กำลังโหลดข้อมูลคำขอ...</div>
+      <div id="revNoteText" class="text-danger fw-bold mt-2" style="display:none;"></div>
+
+      <div id="revPendingActions" class="mt-3 d-grid gap-2">
+        <a id="revPdfBtn" href="#" target="_blank" class="btn btn-outline-primary py-2 fw-bold"><i class="fa-solid fa-file-pdf me-1"></i> ดูไฟล์ PDF คำขอ</a>
+        <button type="button" class="btn btn-grad py-2" onclick="openUploadReplaceModal()"><i class="fa-solid fa-file-arrow-up me-1"></i> อัปโหลดไฟล์เกษียณทับไฟล์เดิม</button>
+        <div class="row g-2 mt-1">
+          <div class="col-md-6"><input id="revPhone" class="form-control" placeholder="เบอร์แอดมิน (0846332960)"></div>
+          <div class="col-md-6"><input id="revPin" type="password" class="form-control" placeholder="รหัส PIN"></div>
+        </div>
+        <textarea id="revNoteInput" class="form-control" rows="2" placeholder="หมายเหตุ / ข้อสั่งการการเกษียณ..."></textarea>
+        <div class="row g-2">
+          <div class="col-6"><button type="button" class="btn btn-success w-100 py-2 fw-bold" onclick="decideBooking('อนุมัติแล้ว')">อนุมัติ / เสร็จสิ้น</button></div>
+          <div class="col-6"><button type="button" class="btn btn-danger w-100 py-2 fw-bold" onclick="decideBooking('ไม่อนุมัติ')">ไม่อนุมัติ</button></div>
+        </div>
+      </div>
+
+      <div id="revDoneActions" class="mt-3 d-grid gap-2" style="display:none;">
+        <a id="revDonePdfBtn" href="#" target="_blank" class="btn btn-primary py-2 fw-bold"><i class="fa-solid fa-file-pdf me-1"></i> ดูคำขอที่พิจารณาแล้ว</a>
+        <button type="button" class="btn btn-outline-warning py-2 fw-bold" onclick="reopenBooking()"><i class="fa-solid fa-rotate-left me-1"></i> พิจารณาใหม่</button>
+      </div>
+    </div>
+  </section>
 </main>
 
-<footer>
-    © 2026 งานยานพาหนะ โรงเรียนพิมานพิทยาสรรค์<br>
-    <b>ผู้ดูแลระบบ: นางสาวกฤษณา เด่นกาญจนศักดิ์ โทร.084-6332960</b>
-</footer>
-
-<div id="loader">
-    <div class="spinner-border text-primary" style="width: 3rem; height: 3rem;"></div>
-    <div class="mt-3 fw-semibold text-primary" style="font-size: 1.15rem;">กำลังดำเนินการ กรุณารอสักครู่ค่ะ...</div>
-</div>
-
-<!-- Modal แสดงรายการจองของวันที่เลือก + ปุ่มจองรถวันนี้ -->
-<div class="modal fade" id="dayModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
-        <div class="modal-content border-0 shadow">
-            <div class="modal-header" style="background: var(--primary); color: #fff;">
-                <div>
-                    <h5 class="modal-title fw-semibold mb-0" id="dayModalTitle">รายการจองประจำวัน</h5>
-                    <small id="dayModalSubtitle" style="opacity: 0.92; font-size: 0.98rem;"></small>
-                </div>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-            </div>
-            <div class="modal-body p-3 p-md-4">
-                <div id="dayModalBookings"></div>
-
-                <div class="d-grid mt-3" id="dayModalBookBtnWrap">
-                    <button type="button" class="btn-open-booking" id="openBookingFormBtn">
-                        <i class="bi bi-plus-circle me-1"></i> จองรถวันนี้
-                    </button>
-                </div>
-
-                <!-- ฟอร์มจองในตัว -->
-                <div id="inlineFormBox" style="display:none;" class="mt-3 p-3 p-md-4 rounded-3 border bg-light">
-                    <form id="carForm">
-                        <div class="section-title mt-0">ข้อมูลผู้ขอ</div>
-                        <div class="row g-2">
-                            <div class="col-md-6"><label class="form-label mb-1">วันที่จอง</label><input type="date" name="bookDate" id="bookDateInput" class="form-control" required></div>
-                            <div class="col-md-6"><label class="form-label mb-1">ชื่อ-นามสกุล</label><input type="text" name="name" class="form-control" required></div>
-                            <div class="col-md-6"><label class="form-label mb-1">โทรศัพท์</label><input type="tel" name="tel" class="form-control" required></div>
-                            <div class="col-md-6">
-                                <label class="form-label mb-1">ตำแหน่ง</label>
-                                <select name="position" class="form-select" required>
-                                    <option value="">-- เลือก --</option>
-                                    <option value="ผู้บริหาร">ผู้บริหาร</option>
-                                    <option value="ครู">ครู</option>
-                                    <option value="บุคลากร">บุคลากร</option>
-                                </select>
-                            </div>
-                        </div>
-
-                        <div class="section-title">รายละเอียดการเดินทาง</div>
-                        <div class="row g-2">
-                            <div class="col-md-6">
-                                <label class="form-label mb-1">รถยนต์</label>
-                                <select name="car" class="form-select" required>
-                                    <option value="">-- เลือก --</option>
-                                    <option value="รถ 4 ประตู">รถ 4 ประตู</option>
-                                    <option value="รถตู้">รถตู้</option>
-                                    <option value="รถ 6 ล้อ">รถ 6 ล้อ</option>
-                                </select>
-                            </div>
-                            <div class="col-md-6"><label class="form-label mb-1">สถานที่</label><input type="text" name="location" class="form-control" required></div>
-                            <div class="col-12"><label class="form-label mb-1">วัตถุประสงค์</label><textarea name="purpose" class="form-control" rows="2" required></textarea></div>
-                            <div class="col-6 col-md-3"><label class="form-label text-primary mb-1">วันเริ่ม</label><input type="date" name="startDate" id="startDateInput" class="form-control" required></div>
-                            <div class="col-6 col-md-3"><label class="form-label text-primary mb-1">เวลาเริ่ม</label><input type="time" name="startTime" class="form-control" required></div>
-                            <div class="col-6 col-md-3"><label class="form-label text-danger mb-1">วันกลับ</label><input type="date" name="endDate" id="endDateInput" class="form-control" required></div>
-                            <div class="col-6 col-md-3"><label class="form-label text-danger mb-1">เวลากลับ</label><input type="time" name="endTime" class="form-control" required></div>
-                        </div>
-
-                        <div class="section-title">เอกสารประกอบการขอรถ (ยกเลิกการกรอกรายชื่อรายบุคคล)</div>
-                        <div class="mb-3">
-                            <label class="form-label mb-1">เลือกกรณีการเดินทาง</label>
-                            <select name="docCase" id="docCaseSelect" class="form-select" required>
-                                <option value="ราชการ/กิจกรรมอื่นๆ">กรณีเดินทางไปราชการ / กิจกรรมอื่นๆ</option>
-                                <option value="โครงการ">กรณีโครงการ</option>
-                            </select>
-                        </div>
-
-                        <div class="form-check mb-3">
-                            <input class="form-check-input" type="checkbox" id="hasStudentsCheck" name="hasStudents" value="มี">
-                            <label class="form-check-label" for="hasStudentsCheck">มีนักเรียนร่วมเดินทาง (เปิดช่องแนบเอกสารสำหรับนักเรียน)</label>
-                        </div>
-
-                        <!-- กรณี 1: ราชการ / กิจกรรมอื่นๆ -->
-                        <div id="caseOfficialBox" class="p-3 rounded-3 border bg-white mb-2">
-                            <div class="fw-semibold text-primary mb-2">เอกสารกรณีเดินทางไปราชการ / กิจกรรมอื่นๆ</div>
-                            <div class="mb-2">
-                                <label class="form-label mb-1">1. หนังสือเข้าที่ผู้อำนวยการมอบหมาย</label>
-                                <input type="file" id="offDoc1" class="form-control" accept=".pdf,.jpg,.jpeg,.png" required>
-                            </div>
-                            <div class="mb-2">
-                                <label class="form-label mb-1">2. รายชื่อผู้เดินทางทุกคน</label>
-                                <input type="file" id="offDoc2" class="form-control" accept=".pdf,.jpg,.jpeg,.png" required>
-                            </div>
-                            <div id="offStudentDocs" style="display:none;">
-                                <label class="form-label mb-1">3. หนังสือขออนุญาตผู้ปกครองที่ผู้อำนวยการลงนาม (กรณีที่มีนักเรียนร่วมเดินทาง)</label>
-                                <input type="file" id="offDoc3" class="form-control" accept=".pdf,.jpg,.jpeg,.png">
-                            </div>
-                        </div>
-
-                        <!-- กรณี 2: โครงการ -->
-                        <div id="caseProjectBox" style="display:none;" class="p-3 rounded-3 border bg-white mb-2">
-                            <div class="fw-semibold text-primary mb-2">เอกสารกรณีโครงการ</div>
-                            <div class="mb-2">
-                                <label class="form-label mb-1">1. คำสั่ง</label>
-                                <input type="file" id="prjDoc1" class="form-control" accept=".pdf,.jpg,.jpeg,.png">
-                            </div>
-                            <div class="mb-2">
-                                <label class="form-label mb-1">2. กำหนดการ</label>
-                                <input type="file" id="prjDoc2" class="form-control" accept=".pdf,.jpg,.jpeg,.png">
-                            </div>
-                            <div id="prjStudentDocs" style="display:none;">
-                                <div class="mb-2">
-                                    <label class="form-label mb-1">3. หนังสือขออนุญาตผู้ปกครองที่ผู้อำนวยการลงนาม (กรณีที่มีนักเรียนร่วมเดินทาง)</label>
-                                    <input type="file" id="prjDoc3" class="form-control" accept=".pdf,.jpg,.jpeg,.png">
-                                </div>
-                                <div>
-                                    <label class="form-label mb-1">4. แบบขออนุญาตนำนักเรียนออกนอกสถานศึกษา ผู้อำนวยการลงนาม (กรณีมีนักเรียนร่วมเดินทาง)</label>
-                                    <input type="file" id="prjDoc4" class="form-control" accept=".pdf,.jpg,.jpeg,.png">
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="d-flex gap-2 mt-4">
-                            <button type="submit" class="btn-open-booking flex-grow-1">ยืนยันการจอง 🚕</button>
-                            <button type="button" class="btn btn-outline-secondary" id="cancelFormBtn">ยกเลิก</button>
-                        </div>
-                    </form>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- Modal แก้ไขรายการจอง -->
-<div class="modal fade" id="editModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content">
-            <div class="modal-header"><h6 class="modal-title fw-bold">แก้ไขรายการจอง</h6><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
-            <div class="modal-body">
-                <input type="hidden" id="editId">
-                <div class="mb-2"><label class="form-label">สถานะ</label>
-                    <select id="editStatus" class="form-select">
-                        <option value="รออนุมัติ">รออนุมัติ</option>
-                        <option value="อนุมัติแล้ว">อนุมัติแล้ว</option>
-                        <option value="ไม่อนุมัติ">ไม่อนุมัติ</option>
-                    </select>
-                </div>
-                <div class="mb-2"><label class="form-label">รถยนต์</label>
-                    <select id="editCar" class="form-select">
-                        <option value="รถ 4 ประตู">รถ 4 ประตู</option>
-                        <option value="รถตู้">รถตู้</option>
-                        <option value="รถ 6 ล้อ">รถ 6 ล้อ</option>
-                    </select>
-                </div>
-                <div class="mb-2"><label class="form-label">สถานที่</label><input type="text" id="editLocation" class="form-control"></div>
-                <div class="row g-2">
-                    <div class="col-6"><label class="form-label">วันเริ่ม</label><input type="date" id="editStartDate" class="form-control"></div>
-                    <div class="col-6"><label class="form-label">เวลาเริ่ม</label><input type="time" id="editStartTime" class="form-control"></div>
-                    <div class="col-6"><label class="form-label">วันกลับ</label><input type="date" id="editEndDate" class="form-control"></div>
-                    <div class="col-6"><label class="form-label">เวลากลับ</label><input type="time" id="editEndTime" class="form-control"></div>
-                </div>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">ปิด</button>
-                <button type="button" class="btn btn-primary btn-sm" id="saveEditBtn">บันทึกการแก้ไข</button>
-            </div>
-        </div>
-    </div>
-</div>
-
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script>
-    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxBMpF8HThsoJU6fdDMmAjt0cR3sL3X4tRmSdvujYrgDls-SSiz__O94bESnXpAnzXX/exec";
-    const dayModal = new bootstrap.Modal(document.getElementById('dayModal'));
-    const editModal = new bootstrap.Modal(document.getElementById('editModal'));
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxBMpF8HThsoJU6fdDMmAjt0cR3sL3X4tRmSdvujYrgDls-SSiz__O94bESnXpAnzXX/exec";
+const MONTHS_TH = ["มกราคม","กุมภาพันธ์","มีนาคม","เมษายน","พฤษภาคม","มิถุนายน","กรกฎาคม","สิงหาคม","กันยายน","ตุลาคม","พฤศจิกายน","ธันวาคม"];
+let currentYear = new Date().getFullYear();
+let currentMonth = new Date().getMonth();
+let bookingsCache = [];
+let reviewId = "";
+let currentReviewBooking = null;
 
-    let currentYear = new Date().getFullYear();
-    let currentMonth = new Date().getMonth();
-    let selectedDateStr = toYMD(new Date());
-    let monthBookings = [];
-    let adminAuth = null;
+function setLoading(on) { document.getElementById("topLoader").classList.toggle("active", on); }
+function fmtDate(ymd) {
+  if (!ymd || !ymd.includes("-")) return ymd || "-";
+  const [y, m, d] = ymd.split("-");
+  return `${parseInt(d,10)} ${MONTHS_TH[parseInt(m,10)-1]} ${parseInt(y,10)+543}`;
+}
+function switchTab(tab) {
+  document.getElementById("calendarView").style.display = tab === "calendar" ? "block" : "none";
+  document.getElementById("formView").style.display = tab === "form" ? "block" : "none";
+  document.getElementById("reviewView").style.display = "none";
+}
+function moveMonth(delta) {
+  currentMonth += delta;
+  if (currentMonth < 0) { currentMonth = 11; currentYear--; }
+  if (currentMonth > 11) { currentMonth = 0; currentYear++; }
+  loadCalendar();
+}
+function goToday() {
+  currentYear = new Date().getFullYear();
+  currentMonth = new Date().getMonth();
+  loadCalendar();
+}
 
-    const MONTHS_TH = ["มกราคม","กุมภาพันธ์","มีนาคม","เมษายน","พฤษภาคม","มิถุนายน","กรกฎาคม","สิงหาคม","กันยายน","ตุลาคม","พฤศจิกายน","ธันวาคม"];
+function renderDocInputs() {
+  const docCase = document.getElementById("docCase").value;
+  const labels = docCase === "โครงการ"
+    ? ["คำสั่ง / หนังสืออนุมัติโครงการ", "กำหนดการโครงการ", "หนังสือขออนุญาตผู้ปกครอง", "แบบขออนุญาตนำนักเรียนออกนอกสถานศึกษา"]
+    : ["หนังสือเข้ามอบหมาย ผอ.", "รายชื่อผู้เดินทางทุกคน", "หนังสือขออนุญาตผู้ปกครอง", "แบบขออนุญาตนำนักเรียนออกนอกสถานศึกษา"];
+  document.getElementById("docInputsWrap").innerHTML = labels.map((lbl, i) => `
+    <div class="mb-2">
+      <label class="form-label small fw-semibold">${lbl} (PDF)</label>
+      <input type="file" class="form-control form-control-sm doc-file" data-idx="${i}" accept="application/pdf">
+    </div>
+  `).join("");
+}
 
-    function toYMD(d) {
-        const y = d.getFullYear();
-        const m = String(d.getMonth() + 1).padStart(2, '0');
-        const day = String(d.getDate()).padStart(2, '0');
-        return `${y}-${m}-${day}`;
+async function loadCalendar() {
+  const ym = `${currentYear}-${String(currentMonth + 1).padStart(2, "0")}`;
+  document.getElementById("monthLabel").textContent = `${MONTHS_TH[currentMonth]} ${currentYear + 543}`;
+  setLoading(true);
+  try {
+    const res = await fetch(`${SCRIPT_URL}?action=bookings&month=${ym}&_=${Date.now()}`, { cache: "no-store" });
+    const data = await res.json();
+    bookingsCache = Array.isArray(data.bookings) ? data.bookings : [];
+    renderStats(bookingsCache);
+    renderGrid(bookingsCache);
+  } finally {
+    setLoading(false);
+  }
+}
+
+function renderStats(list) {
+  document.getElementById("statTotal").textContent = list.length;
+  document.getElementById("statPending").textContent = list.filter(b => b.status === "รออนุมัติ").length;
+  document.getElementById("statApproved").textContent = list.filter(b => b.status === "อนุมัติแล้ว").length;
+  document.getElementById("statReject").textContent = list.filter(b => b.status === "ไม่อนุมัติ").length;
+}
+
+function renderGrid(list) {
+  const grid = document.getElementById("calendarGrid");
+  const firstDay = new Date(currentYear, currentMonth, 1).getDay();
+  const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+  const todayStr = new Date().toISOString().slice(0, 10);
+  let html = "";
+
+  for (let i = 0; i < firstDay; i++) html += `<div class="cal-day muted"></div>`;
+
+  for (let d = 1; d <= daysInMonth; d++) {
+    const ymd = `${currentYear}-${String(currentMonth + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+    const dayItems = list.filter(b => b.startDate <= ymd && b.endDate >= ymd);
+    const chips = dayItems.slice(0, 3).map(b => {
+      const cls = b.status === "อนุมัติแล้ว" ? "ev-approved" : b.status === "ไม่อนุมัติ" ? "ev-reject" : "ev-pending";
+      return `<div class="ev-chip ${cls}">${b.car} • ${b.name}</div>`;
+    }).join("");
+    const more = dayItems.length > 3 ? `<div class="small text-muted">+${dayItems.length - 3} รายการ</div>` : "";
+    html += `
+      <div class="cal-day ${ymd === todayStr ? "today" : ""}" onclick="showDayModal('${ymd}')">
+        <div class="day-num"><span>${d}</span>${dayItems.length ? `<span class="badge rounded-pill text-bg-light">${dayItems.length}</span>` : ""}</div>
+        ${chips}${more}
+      </div>
+    `;
+  }
+  grid.innerHTML = html;
+}
+
+function showDayModal(ymd) {
+  const items = bookingsCache.filter(b => b.startDate <= ymd && b.endDate >= ymd);
+  const bodyHtml = items.length
+    ? items.map(b => `
+        <div class="border rounded-3 p-2 mb-2 text-start">
+          <div class="fw-bold">${b.car} — ${b.name}</div>
+          <div class="small text-muted">${b.location} (${b.startTime}–${b.endTime} น.) • <b>${b.status}</b></div>
+          <div class="mt-1 d-flex gap-2">
+            ${b.pdfUrl ? `<a href="${b.pdfUrl}" target="_blank" class="btn btn-sm btn-outline-primary">PDF</a>` : ""}
+            <a href="?bookingId=${encodeURIComponent(b.bookingId)}&openExternalBrowser=1" class="btn btn-sm btn-outline-dark">เปิดหน้าเกษียณ</a>
+          </div>
+        </div>
+      `).join("")
+    : `<p class="text-muted">ไม่มีรายการจองในวันนี้</p>`;
+
+  Swal.fire({
+    title: `รายการวันที่ ${fmtDate(ymd)}`,
+    html: bodyHtml,
+    confirmButtonText: "จองวันนี้",
+    showCancelButton: true,
+    cancelButtonText: "ปิด",
+    confirmButtonColor: "#1a5276"
+  }).then(r => {
+    if (r.isConfirmed) {
+      document.getElementById("bookDate").value = ymd;
+      document.getElementById("startDate").value = ymd;
+      document.getElementById("endDate").value = ymd;
+      switchTab("form");
     }
+  });
+}
 
-    function formatThaiDate(ymd) {
-        if (!ymd || !ymd.includes('-')) return ymd || "-";
-        const [y, m, d] = ymd.split('-');
-        const mIdx = parseInt(m, 10) - 1;
-        if (mIdx < 0 || mIdx > 11) return ymd;
-        return `${parseInt(d, 10)} ${MONTHS_TH[mIdx]} ${parseInt(y, 10) + 543}`;
+document.getElementById("bookingForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const files = Array.from(document.querySelectorAll(".doc-file"));
+  const supportDocs = await Promise.all(files.map(async (inp) => {
+    const f = inp.files && inp.files[0];
+    if (!f) return null;
+    const base64 = await new Promise(res => {
+      const r = new FileReader();
+      r.onload = () => res(String(r.result || "").split(",")[1] || "");
+      r.readAsDataURL(f);
+    });
+    return { name: f.name, mimeType: f.type || "application/pdf", base64 };
+  }));
+
+  const payload = {
+    action: "submit",
+    bookDate: document.getElementById("bookDate").value,
+    car: document.getElementById("car").value,
+    name: document.getElementById("name").value.trim(),
+    tel: document.getElementById("tel").value.trim(),
+    position: document.getElementById("position").value,
+    location: document.getElementById("location").value.trim(),
+    purpose: document.getElementById("purpose").value.trim(),
+    startDate: document.getElementById("startDate").value,
+    startTime: document.getElementById("startTime").value,
+    endDate: document.getElementById("endDate").value,
+    endTime: document.getElementById("endTime").value,
+    hasStudents: document.getElementById("hasStudents").value,
+    docCase: document.getElementById("docCase").value,
+    supportDocs: supportDocs.map(x => x || { base64: "" })
+  };
+
+  setLoading(true);
+  try {
+    const res = await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify(payload) });
+    const out = await res.json();
+    if (out.status === "success") {
+      Swal.fire({ icon: "success", title: "บันทึกคำขอเรียบร้อย", text: `รหัส: ${out.result.bookingId}` });
+      e.target.reset();
+      renderDocInputs();
+      switchTab("calendar");
+      loadCalendar();
+    } else {
+      Swal.fire({ icon: "error", title: "บันทึกไม่สำเร็จ", text: out.message || "" });
     }
+  } finally {
+    setLoading(false);
+  }
+});
 
-    function monthKey() {
-        return `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}`;
+async function initReviewMode(id) {
+  reviewId = id;
+  document.getElementById("normalNav").style.display = "none";
+  document.getElementById("calendarView").style.display = "none";
+  document.getElementById("formView").style.display = "none";
+  document.getElementById("reviewView").style.display = "block";
+
+  setLoading(true);
+  try {
+    const res = await fetch(`${SCRIPT_URL}?action=booking&id=${encodeURIComponent(id)}&_=${Date.now()}`, { cache: "no-store" });
+    const data = await res.json();
+    if (data.status !== "success" || !data.booking) {
+      document.getElementById("revDetails").innerHTML = `<div class="alert alert-danger">ไม่พบคำขอรหัส ${id}</div>`;
+      return;
     }
+    currentReviewBooking = data.booking;
+    renderReview(currentReviewBooking);
+  } finally {
+    setLoading(false);
+  }
+}
 
-    async function loadMonthBookings() {
-        try {
-            const res = await fetch(`${SCRIPT_URL}?action=bookings&month=${encodeURIComponent(monthKey())}`);
-            const data = await res.json();
-            monthBookings = (data.status === "success" && Array.isArray(data.bookings)) ? data.bookings : [];
-        } catch (e) {
-            monthBookings = [];
-        }
-        renderCalendar();
-        renderMonthList();
-        if (adminAuth) renderAdminView();
+function renderReview(b) {
+  const badge = document.getElementById("revStatusBadge");
+  badge.textContent = b.status || "รออนุมัติ";
+  badge.className = "status-badge " + (b.status === "อนุมัติแล้ว" ? "st-approved" : b.status === "ไม่อนุมัติ" ? "st-reject" : "st-pending");
+
+  const docs = [b.doc1Url, b.doc2Url, b.doc3Url, b.doc4Url]
+    .map((u, i) => u && u !== "-" ? `<a href="${u}" target="_blank" class="btn btn-sm btn-outline-secondary me-1 mb-1">เอกสาร ${i+1}</a>` : "")
+    .join("");
+
+  document.getElementById("revDetails").innerHTML = `
+    <div class="detail-row"><span class="detail-label">รหัสคำขอ</span><span class="detail-val">${b.bookingId}</span></div>
+    <div class="detail-row"><span class="detail-label">ผู้ขอใช้รถ</span><span class="detail-val">${b.name} (${b.position}) โทร. ${b.tel}</span></div>
+    <div class="detail-row"><span class="detail-label">รถยนต์ / สถานที่</span><span class="detail-val">${b.car} — ${b.location}</span></div>
+    <div class="detail-row"><span class="detail-label">วัตถุประสงค์</span><span class="detail-val">${b.purpose}</span></div>
+    <div class="detail-row"><span class="detail-label">วันเวลาเดินทาง</span><span class="detail-val">${fmtDate(b.startDate)} ${b.startTime} น. ถึง ${fmtDate(b.endDate)} ${b.endTime} น.</span></div>
+    <div class="detail-row"><span class="detail-label">กรณีเอกสารแนบ</span><span class="detail-val">${b.docCase} (นักเรียนร่วมเดินทาง: ${b.hasStudents})</span></div>
+    <div class="detail-row"><span class="detail-label">เอกสารประกอบ</span><div>${docs || "-"}</div></div>
+  `;
+
+  const noteEl = document.getElementById("revNoteText");
+  if (b.reviewNote) {
+    noteEl.textContent = `หมายเหตุการเกษียณ: ${b.reviewNote}`;
+    noteEl.style.display = "block";
+  } else {
+    noteEl.style.display = "none";
+  }
+
+  const pdfUrl = b.pdfUrl ? `${b.pdfUrl}${b.pdfUrl.includes("?") ? "&" : "?"}v=${Date.now()}` : "#";
+  document.getElementById("revPdfBtn").href = pdfUrl;
+  document.getElementById("revDonePdfBtn").href = pdfUrl;
+  document.getElementById("revNoteInput").value = b.reviewNote || "";
+
+  const isDone = b.status === "อนุมัติแล้ว";
+  document.getElementById("revPendingActions").style.display = isDone ? "none" : "grid";
+  document.getElementById("revDoneActions").style.display = isDone ? "grid" : "none";
+}
+
+function getReviewAuth() {
+  const phone = (document.getElementById("revPhone").value || sessionStorage.getItem("car_admin_phone") || "").trim();
+  const pin = (document.getElementById("revPin").value || sessionStorage.getItem("car_admin_pin") || "").trim();
+  if (!phone || !pin) {
+    Swal.fire({ icon: "warning", title: "กรุณากรอกเบอร์และ PIN แอดมิน" });
+    return null;
+  }
+  sessionStorage.setItem("car_admin_phone", phone);
+  sessionStorage.setItem("car_admin_pin", pin);
+  return { phone, pin };
+}
+
+async function decideBooking(status) {
+  const auth = getReviewAuth();
+  if (!auth) return;
+  const reviewNote = document.getElementById("revNoteInput").value.trim();
+  setLoading(true);
+  try {
+    const res = await fetch(SCRIPT_URL, {
+      method: "POST",
+      body: JSON.stringify({ action: "updateBooking", id: reviewId, adminPhone: auth.phone, adminPin: auth.pin, updates: { status, reviewNote } })
+    });
+    const out = await res.json();
+    if (out.status === "success") {
+      renderReview(out.booking);
+      Swal.fire({ icon: "success", title: `บันทึกสถานะ "${status}" แล้ว`, timer: 1300, showConfirmButton: false });
+    } else {
+      Swal.fire({ icon: "error", title: "ไม่สำเร็จ", text: out.message || "" });
     }
+  } finally {
+    setLoading(false);
+  }
+}
 
-    function bookingsOnDate(ymd) {
-        return monthBookings.filter(b => {
-            const s = b.startDate || b.bookDate;
-            const e = b.endDate || s;
-            return s && e && ymd >= s && ymd <= e;
-        });
+async function reopenBooking() {
+  const auth = getReviewAuth();
+  if (!auth) return;
+  setLoading(true);
+  try {
+    const res = await fetch(SCRIPT_URL, {
+      method: "POST",
+      body: JSON.stringify({ action: "reopenReview", id: reviewId, adminPhone: auth.phone, adminPin: auth.pin })
+    });
+    const out = await res.json();
+    if (out.status === "success") renderReview(out.booking);
+  } finally {
+    setLoading(false);
+  }
+}
+
+async function openUploadReplaceModal() {
+  const auth = getReviewAuth();
+  if (!auth) return;
+  const { value: picked } = await Swal.fire({
+    title: "อัปโหลดไฟล์เกษียณทับไฟล์เดิม",
+    html: `
+      <input id="swPdf" type="file" class="form-control mb-2" accept="application/pdf">
+      <textarea id="swNote" class="form-control" rows="2" placeholder="หมายเหตุ (ถ้ามี)">${currentReviewBooking?.reviewNote || ""}</textarea>
+    `,
+    showCancelButton: true,
+    confirmButtonText: "อัปโหลดทับและอนุมัติ",
+    confirmButtonColor: "#1a5276",
+    preConfirm: () => {
+      const f = document.getElementById("swPdf").files[0];
+      if (!f) { Swal.showValidationMessage("กรุณาเลือกไฟล์ PDF"); return false; }
+      return { file: f, note: document.getElementById("swNote").value.trim() };
     }
+  });
+  if (!picked) return;
 
-    function renderCalendar() {
-        document.getElementById('monthLabel').textContent = `${MONTHS_TH[currentMonth]} ${currentYear + 543}`;
+  const base64 = await new Promise(res => {
+    const r = new FileReader();
+    r.onload = () => res(String(r.result || "").split(",")[1] || "");
+    r.readAsDataURL(picked.file);
+  });
 
-        const grid = document.getElementById('calendarGrid');
-        grid.innerHTML = "";
-        const firstDay = new Date(currentYear, currentMonth, 1).getDay();
-        const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
-        const todayStr = toYMD(new Date());
-
-        for (let i = 0; i < firstDay; i++) {
-            const cell = document.createElement('div');
-            cell.className = 'cal-day muted';
-            grid.appendChild(cell);
-        }
-
-        for (let day = 1; day <= daysInMonth; day++) {
-            const ymd = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-            const list = bookingsOnDate(ymd);
-            const cell = document.createElement('div');
-            cell.className = 'cal-day' + (ymd === todayStr ? ' today' : '') + (ymd === selectedDateStr ? ' selected' : '');
-            cell.innerHTML = `
-                <div class="cal-day-num">${day}</div>
-                ${list.length > 0 ? `<span class="cal-badge">จอง ${list.length} รายการ</span>` : `<small class="text-muted" style="font-size:.82rem;">ว่าง</small>`}
-            `;
-            cell.onclick = () => {
-                selectedDateStr = ymd;
-                syncFormDates(ymd);
-                renderCalendar();
-                openDayModal(ymd);
-            };
-            grid.appendChild(cell);
-        }
+  setLoading(true);
+  try {
+    const res = await fetch(SCRIPT_URL, {
+      method: "POST",
+      body: JSON.stringify({
+        action: "replaceReviewedFile", id: reviewId, adminPhone: auth.phone, adminPin: auth.pin,
+        reviewNote: picked.note, fileName: picked.file.name, fileType: picked.file.type || "application/pdf", fileData: base64
+      })
+    });
+    const out = await res.json();
+    if (out.status === "success") {
+      renderReview(out.booking);
+      Swal.fire({ icon: "success", title: "อัปโหลดทับเรียบร้อย", timer: 1300, showConfirmButton: false });
+    } else {
+      Swal.fire({ icon: "error", title: "ไม่สำเร็จ", text: out.message || "" });
     }
+  } finally {
+    setLoading(false);
+  }
+}
 
-    function openDayModal(ymd) {
-        const list = bookingsOnDate(ymd);
-        document.getElementById('dayModalTitle').textContent = `วันที่ ${formatThaiDate(ymd)}`;
-        document.getElementById('dayModalSubtitle').textContent = list.length > 0
-            ? `มีรายการจองแล้ว ${list.length} รายการ`
-            : `ยังไม่มีรายการจองในวันนี้`;
+window.addEventListener("DOMContentLoaded", () => {
+  renderDocInputs();
+  const today = new Date().toISOString().slice(0, 10);
+  ["bookDate", "startDate", "endDate"].forEach(id => { document.getElementById(id).value = today; });
 
-        const container = document.getElementById('dayModalBookings');
-        if (!list.length) {
-            container.innerHTML = `<div class="alert alert-light border text-muted mb-0">ยังไม่มีรายการจองในวันนี้ กดปุ่ม "จองรถวันนี้" ด้านล่างเพื่อกรอกรายละเอียดได้เลยค่ะ</div>`;
-        } else {
-            container.innerHTML = list.map(b => `
-                <div class="border rounded-3 p-3 mb-2 bg-white">
-                    <div class="fw-semibold" style="font-size: 1.08rem;">${b.car} — ${b.name}</div>
-                    <div class="text-muted mt-1" style="font-size: 0.98rem;">
-                        ${formatThaiDate(b.startDate)} ${b.startTime} น. ถึง ${formatThaiDate(b.endDate)} ${b.endTime} น. | ไปที่: ${b.location}
-                    </div>
-                </div>
-            `).join('');
-        }
-
-        document.getElementById('inlineFormBox').style.display = 'none';
-        document.getElementById('dayModalBookBtnWrap').style.display = 'grid';
-        dayModal.show();
-    }
-
-    function renderMonthList() {
-        const tbody = document.getElementById('monthListBody');
-        if (!monthBookings.length) {
-            tbody.innerHTML = `<tr><td colspan="5" class="text-center text-muted py-3">ไม่มีรายการจองในเดือนนี้</td></tr>`;
-            return;
-        }
-        tbody.innerHTML = monthBookings.map(b => `
-            <tr>
-                <td>${formatThaiDate(b.startDate)}</td>
-                <td>${b.startTime} - ${b.endTime} น.</td>
-                <td>${b.car}</td>
-                <td>${b.name}</td>
-                <td>${b.location}</td>
-            </tr>
-        `).join('');
-    }
-
-    function syncFormDates(ymd) {
-        document.getElementById('bookDateInput').value = toYMD(new Date());
-        document.getElementById('startDateInput').value = ymd;
-        document.getElementById('endDateInput').value = ymd;
-    }
-
-    function updateDocFieldsVisibility() {
-        const isProject = document.getElementById('docCaseSelect').value === "โครงการ";
-        const hasStudents = document.getElementById('hasStudentsCheck').checked;
-
-        document.getElementById('caseOfficialBox').style.display = isProject ? 'none' : 'block';
-        document.getElementById('caseProjectBox').style.display = isProject ? 'block' : 'none';
-        document.getElementById('offStudentDocs').style.display = hasStudents ? 'block' : 'none';
-        document.getElementById('prjStudentDocs').style.display = hasStudents ? 'block' : 'none';
-
-        document.getElementById('offDoc1').required = !isProject;
-        document.getElementById('offDoc2').required = !isProject;
-        document.getElementById('prjDoc1').required = isProject;
-        document.getElementById('prjDoc2').required = isProject;
-    }
-
-    document.getElementById('docCaseSelect').onchange = updateDocFieldsVisibility;
-    document.getElementById('hasStudentsCheck').onchange = updateDocFieldsVisibility;
-
-    document.getElementById('prevMonthBtn').onclick = () => {
-        currentMonth--;
-        if (currentMonth < 0) { currentMonth = 11; currentYear--; }
-        loadMonthBookings();
-    };
-    document.getElementById('nextMonthBtn').onclick = () => {
-        currentMonth++;
-        if (currentMonth > 11) { currentMonth = 0; currentYear++; }
-        loadMonthBookings();
-    };
-    document.getElementById('viewMonthBtn').onclick = () => {
-        document.getElementById('monthView').style.display = 'block';
-        document.getElementById('listView').style.display = 'none';
-        document.getElementById('viewMonthBtn').className = 'btn btn-light active';
-        document.getElementById('viewListBtn').className = 'btn btn-outline-light';
-    };
-    document.getElementById('viewListBtn').onclick = () => {
-        document.getElementById('monthView').style.display = 'none';
-        document.getElementById('listView').style.display = 'block';
-        document.getElementById('viewListBtn').className = 'btn btn-light active';
-        document.getElementById('viewMonthBtn').className = 'btn btn-outline-light';
-    };
-
-    document.getElementById('openBookingFormBtn').onclick = () => {
-        syncFormDates(selectedDateStr);
-        updateDocFieldsVisibility();
-        document.getElementById('dayModalBookBtnWrap').style.display = 'none';
-        document.getElementById('inlineFormBox').style.display = 'block';
-    };
-    document.getElementById('cancelFormBtn').onclick = () => {
-        document.getElementById('inlineFormBox').style.display = 'none';
-        document.getElementById('dayModalBookBtnWrap').style.display = 'grid';
-    };
-
-    function readFileAsBase64(inputEl) {
-        return new Promise((resolve) => {
-            const file = inputEl && inputEl.files && inputEl.files[0];
-            if (!file) return resolve(null);
-            const reader = new FileReader();
-            reader.onload = () => resolve({
-                name: file.name,
-                mimeType: file.type || "application/pdf",
-                base64: String(reader.result || "").split(',')[1] || ""
-            });
-            reader.readAsDataURL(file);
-        });
-    }
-
-    const carForm = document.getElementById('carForm');
-    carForm.onsubmit = async (e) => {
-        e.preventDefault();
-        document.getElementById('loader').style.display = 'flex';
-
-        const data = Object.fromEntries(new FormData(carForm).entries());
-        const isProject = data.docCase === "โครงการ";
-        const hasStudents = document.getElementById('hasStudentsCheck').checked;
-        data.hasStudents = hasStudents ? "มี" : "ไม่มี";
-
-        const inputs = isProject
-            ? [
-                document.getElementById('prjDoc1'),
-                document.getElementById('prjDoc2'),
-                hasStudents ? document.getElementById('prjDoc3') : null,
-                hasStudents ? document.getElementById('prjDoc4') : null
-              ]
-            : [
-                document.getElementById('offDoc1'),
-                document.getElementById('offDoc2'),
-                hasStudents ? document.getElementById('offDoc3') : null,
-                null
-              ];
-
-        const docs = await Promise.all(inputs.map(el => el ? readFileAsBase64(el) : Promise.resolve(null)));
-        data.supportDocs = docs.map(d => d || { name: "", mimeType: "", base64: "" });
-
-        try {
-            const res = await fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify(data) });
-            const out = await res.json();
-            document.getElementById('loader').style.display = 'none';
-            if (out.status === "success") {
-                alert("จองรถยนต์และแนบเอกสารสำเร็จแล้วค่ะ");
-                carForm.reset();
-                updateDocFieldsVisibility();
-                document.getElementById('inlineFormBox').style.display = 'none';
-                dayModal.hide();
-                loadMonthBookings();
-            } else {
-                alert("ผิดพลาด: " + out.message);
-            }
-        } catch (err) {
-            document.getElementById('loader').style.display = 'none';
-            alert("ระบบขัดข้อง");
-        }
-    };
-
-    // --- แอดมิน ---
-    document.getElementById('openAdminBtn').onclick = () => {
-        document.getElementById('adminSection').style.display = 'block';
-        document.getElementById('adminSection').scrollIntoView({ behavior: 'smooth' });
-    };
-    document.getElementById('closeAdminBtn').onclick = () => {
-        document.getElementById('adminSection').style.display = 'none';
-    };
-    document.getElementById('adminLoginBtn').onclick = async () => {
-        const phone = document.getElementById('adminPhoneInput').value.trim();
-        const pin = document.getElementById('adminPinInput').value.trim();
-        const res = await fetch(SCRIPT_URL, {
-            method: 'POST',
-            body: JSON.stringify({ action: 'adminLogin', phone, pin })
-        });
-        const out = await res.json();
-        if (out.status === "success") {
-            const adminName = (out.admin && out.admin.name) || "นางสาวกฤษณา เด่นกาญจนศักดิ์";
-            adminAuth = { phone, pin, name: adminName };
-            document.getElementById('adminLoginBox').style.display = 'none';
-            document.getElementById('adminBookingsBox').style.display = 'block';
-            document.getElementById('adminInfoBanner').textContent = `เข้าสู่ระบบโดย: ${adminName} (${phone})`;
-            renderAdminView();
-        } else {
-            alert(out.message || "เข้าสู่ระบบแอดมินไม่สำเร็จ");
-        }
-    };
-
-    function buildDocButtons(b) {
-        const items = [
-            b.doc1Url && b.doc1Url !== "-" ? `<a class="btn btn-sm btn-outline-secondary me-1 mb-1" href="${b.doc1Url}" target="_blank">เอกสาร 1</a>` : "",
-            b.doc2Url && b.doc2Url !== "-" ? `<a class="btn btn-sm btn-outline-secondary me-1 mb-1" href="${b.doc2Url}" target="_blank">เอกสาร 2</a>` : "",
-            b.doc3Url && b.doc3Url !== "-" ? `<a class="btn btn-sm btn-outline-secondary me-1 mb-1" href="${b.doc3Url}" target="_blank">เอกสาร 3</a>` : "",
-            b.doc4Url && b.doc4Url !== "-" ? `<a class="btn btn-sm btn-outline-secondary me-1 mb-1" href="${b.doc4Url}" target="_blank">เอกสาร 4</a>` : ""
-        ].filter(Boolean).join("");
-        return `<div class="small text-muted mb-1">${b.docCase || "-"}</div>${items || '<span class="text-muted">-</span>'}`;
-    }
-
-    function renderAdminView() {
-        const tbody = document.getElementById('adminTableBody');
-        const mobileCards = document.getElementById('adminMobileCards');
-        if (!monthBookings.length) {
-            tbody.innerHTML = `<tr><td colspan="7" class="text-center text-muted py-3">ไม่มีข้อมูล</td></tr>`;
-            mobileCards.innerHTML = `<div class="text-center text-muted py-3">ไม่มีข้อมูล</div>`;
-            return;
-        }
-        tbody.innerHTML = monthBookings.map(b => `
-            <tr>
-                <td>${b.bookingId}</td>
-                <td>${formatThaiDate(b.startDate)}<br><small class="text-muted">${b.startTime} น.</small></td>
-                <td>${b.name}</td>
-                <td>${b.car}<br><small class="text-muted">${b.location}</small></td>
-                <td>${buildDocButtons(b)}</td>
-                <td>
-                    <span class="badge bg-primary mb-1 d-inline-block">${b.status}</span><br>
-                    ${b.pdfUrl ? `<a class="btn btn-sm btn-outline-primary" href="${b.pdfUrl}" target="_blank"><i class="bi bi-file-pdf"></i> PDF</a>` : "-"}
-                </td>
-                <td class="text-nowrap">
-                    <button class="btn btn-sm btn-warning" onclick='openEdit("${b.bookingId}")'><i class="bi bi-pencil"></i></button>
-                    <button class="btn btn-sm btn-danger" onclick='removeBooking("${b.bookingId}")'><i class="bi bi-trash"></i></button>
-                </td>
-            </tr>
-        `).join('');
-
-        mobileCards.innerHTML = monthBookings.map(b => `
-            <div class="admin-booking-card">
-                <div class="d-flex justify-content-between align-items-start gap-2">
-                    <div>
-                        <div class="fw-bold">${b.car} — ${b.name}</div>
-                        <div class="text-muted">รหัส: ${b.bookingId}</div>
-                        <div class="text-muted">${formatThaiDate(b.startDate)} ${b.startTime} น. | ${b.location}</div>
-                    </div>
-                    <span class="badge bg-primary">${b.status}</span>
-                </div>
-                <div class="mt-2">${buildDocButtons(b)}</div>
-                <div class="d-flex flex-wrap gap-2 mt-3">
-                    ${b.pdfUrl ? `<a class="btn btn-sm btn-outline-primary" href="${b.pdfUrl}" target="_blank"><i class="bi bi-file-pdf"></i> PDF</a>` : ""}
-                    <button class="btn btn-sm btn-warning flex-fill fw-semibold" onclick='openEdit("${b.bookingId}")'>
-                        <i class="bi bi-pencil"></i> แก้ไข
-                    </button>
-                    <button class="btn btn-sm btn-danger flex-fill fw-semibold" onclick='removeBooking("${b.bookingId}")'>
-                        <i class="bi bi-trash"></i> ลบ
-                    </button>
-                </div>
-            </div>
-        `).join('');
-    }
-
-    window.openEdit = (id) => {
-        const b = monthBookings.find(x => x.bookingId === id);
-        if (!b) return;
-        document.getElementById('editId').value = b.bookingId;
-        document.getElementById('editStatus').value = b.status;
-        document.getElementById('editCar').value = b.car;
-        document.getElementById('editLocation').value = b.location;
-        document.getElementById('editStartDate').value = b.startDate;
-        document.getElementById('editStartTime').value = b.startTime;
-        document.getElementById('editEndDate').value = b.endDate;
-        document.getElementById('editEndTime').value = b.endTime;
-        editModal.show();
-    };
-
-    document.getElementById('saveEditBtn').onclick = async () => {
-        if (!adminAuth) return;
-        const id = document.getElementById('editId').value;
-        document.getElementById('loader').style.display = 'flex';
-        const res = await fetch(SCRIPT_URL, {
-            method: 'POST',
-            body: JSON.stringify({
-                action: 'updateBooking',
-                adminPhone: adminAuth.phone,
-                adminPin: adminAuth.pin,
-                id,
-                updates: {
-                    status: document.getElementById('editStatus').value,
-                    car: document.getElementById('editCar').value,
-                    location: document.getElementById('editLocation').value,
-                    startDate: document.getElementById('editStartDate').value,
-                    startTime: document.getElementById('editStartTime').value,
-                    endDate: document.getElementById('editEndDate').value,
-                    endTime: document.getElementById('editEndTime').value
-                }
-            })
-        });
-        const out = await res.json();
-        document.getElementById('loader').style.display = 'none';
-        editModal.hide();
-        if (out.status === "success") loadMonthBookings();
-        else alert(out.message || "แก้ไขไม่สำเร็จ");
-    };
-
-    window.removeBooking = async (id) => {
-        if (!adminAuth || !confirm(`ยืนยันลบรายการ ${id} ใช่หรือไม่?`)) return;
-        document.getElementById('loader').style.display = 'flex';
-        const res = await fetch(SCRIPT_URL, {
-            method: 'POST',
-            body: JSON.stringify({
-                action: 'deleteBooking',
-                adminPhone: adminAuth.phone,
-                adminPin: adminAuth.pin,
-                id
-            })
-        });
-        const out = await res.json();
-        document.getElementById('loader').style.display = 'none';
-        if (out.status === "success") loadMonthBookings();
-        else alert(out.message || "ลบไม่สำเร็จ");
-    };
-
-    syncFormDates(selectedDateStr);
-    updateDocFieldsVisibility();
-    loadMonthBookings();
+  const params = new URLSearchParams(window.location.search);
+  const bId = (params.get("bookingId") || params.get("reviewId") || "").trim();
+  if (bId) {
+    initReviewMode(bId);
+  } else {
+    loadCalendar();
+  }
+});
 </script>
 </body>
 </html>
