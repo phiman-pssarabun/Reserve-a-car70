@@ -187,6 +187,13 @@
             color: #0c4a6e;
         }
 
+        .doc-upload-box {
+            background: #f8fafc;
+            border: 1px dashed #cbd5e1;
+            border-radius: 16px;
+            padding: 14px 16px;
+        }
+
         .btn-grad {
             background: var(--main-gradient);
             color: #ffffff;
@@ -332,7 +339,16 @@
                 <div class="col-md-3"><label class="form-label">วันกลับ</label><input type="date" id="endDate" class="form-control" required></div>
                 <div class="col-md-3"><label class="form-label">เวลากลับ</label><input type="time" id="endTime" class="form-control" value="16:30" required></div>
                 <div class="col-md-6"><label class="form-label">มีนักเรียนร่วมเดินทาง</label><select id="hasStudents" class="form-select"><option value="ไม่มี">ไม่มี</option><option value="มี">มี</option></select></div>
-                <div class="col-md-6"><label class="form-label">กรณีเอกสารแนบ</label><select id="docCase" class="form-select"><option value="ราชการ/กิจกรรมอื่นๆ">ราชการ/กิจกรรมอื่นๆ</option><option value="โครงการ">โครงการ</option></select></div>
+                <div class="col-md-6">
+                    <label class="form-label">กรณีเอกสารแนบ</label>
+                    <select id="docCase" class="form-select" onchange="renderDocInputs()">
+                        <option value="ราชการ/กิจกรรมอื่นๆ">ราชการ/กิจกรรมอื่นๆ</option>
+                        <option value="โครงการ">โครงการ</option>
+                    </select>
+                </div>
+                <div class="col-12">
+                    <div id="docInputsWrap" class="doc-upload-box"></div>
+                </div>
             </div>
             <button type="submit" class="btn btn-grad w-100 py-3 mt-4"><i class="fas fa-eye me-2"></i>พรีวิวรายละเอียดและ PDF ก่อนส่งคำขอ</button>
         </form>
@@ -389,6 +405,35 @@ function fmtDate(ymd) {
     return `${parseInt(d,10)} ${MONTHS_TH[parseInt(m,10)-1]} ${parseInt(y,10)+543}`;
 }
 function isAdmin() { return Boolean(adminSession && adminSession.phone && adminSession.pin); }
+
+function renderDocInputs() {
+    const docCase = document.getElementById("docCase").value;
+    const labels = docCase === "โครงการ"
+        ? [
+            "คำสั่ง / หนังสืออนุมัติโครงการ",
+            "กำหนดการโครงการ",
+            "หนังสือขออนุญาตผู้ปกครอง",
+            "แบบขออนุญาตนำนักเรียนออกนอกสถานศึกษา"
+          ]
+        : [
+            "หนังสือเข้ามอบหมาย ผอ.",
+            "รายชื่อผู้เดินทางทุกคน",
+            "หนังสือขออนุญาตผู้ปกครอง",
+            "แบบขออนุญาตนำนักเรียนออกนอกสถานศึกษา"
+          ];
+
+    document.getElementById("docInputsWrap").innerHTML = `
+        <div class="fw-semibold small text-primary mb-2">
+            <i class="fas fa-paperclip me-1"></i>เอกสารแนบกรณี: ${docCase} (ไฟล์ PDF ไม่เกิน 50 MB ต่อไฟล์)
+        </div>
+        ${labels.map((lbl, idx) => `
+            <div class="mb-2">
+                <label class="form-label small fw-semibold mb-1">${idx + 1}. ${lbl}</label>
+                <input type="file" class="form-control form-control-sm doc-file" data-idx="${idx}" accept="application/pdf,.pdf">
+            </div>
+        `).join("")}
+    `;
+}
 
 function loadUserAndAdmin() {
     const qUser = (new URLSearchParams(window.location.search).get("user") || "").trim();
@@ -563,6 +608,7 @@ function openDayModal(ymd) {
             ["bookDate","startDate","endDate"].forEach(id => document.getElementById(id).value = ymd);
             const savedUser = (localStorage.getItem(USER_STORAGE) || "").trim();
             if (savedUser && !document.getElementById("name").value) document.getElementById("name").value = savedUser;
+            renderDocInputs();
             document.getElementById("mainPortalSection").style.display = "none";
             document.getElementById("bookingFormSection").style.display = "block";
         }
@@ -597,6 +643,27 @@ async function generateOfficialPdfBase64(data) {
 
 document.getElementById("bookingForm").addEventListener("submit", async (e) => {
     e.preventDefault();
+
+    const fileInputs = Array.from(document.querySelectorAll(".doc-file"));
+    for (const inp of fileInputs) {
+        const f = inp.files && inp.files[0];
+        if (f && f.size > 50 * 1024 * 1024) {
+            Swal.fire({ icon: "error", title: "ไฟล์ใหญ่เกินไป", text: `ไฟล์ ${f.name} เกิน 50 MB ค่ะ` });
+            return;
+        }
+    }
+
+    const supportDocs = await Promise.all(fileInputs.map(async (inp) => {
+        const f = inp.files && inp.files[0];
+        if (!f) return { base64: "" };
+        const base64 = await new Promise((resolve) => {
+            const r = new FileReader();
+            r.onload = () => resolve(String(r.result || "").split(",")[1] || "");
+            r.readAsDataURL(f);
+        });
+        return { name: f.name, mimeType: f.type || "application/pdf", base64 };
+    }));
+
     const payload = {
         action: "submit",
         bookDate: document.getElementById("bookDate").value,
@@ -611,7 +678,8 @@ document.getElementById("bookingForm").addEventListener("submit", async (e) => {
         endDate: document.getElementById("endDate").value,
         endTime: document.getElementById("endTime").value,
         hasStudents: document.getElementById("hasStudents").value,
-        docCase: document.getElementById("docCase").value
+        docCase: document.getElementById("docCase").value,
+        supportDocs
     };
 
     localStorage.setItem(USER_STORAGE, payload.name);
@@ -621,6 +689,7 @@ document.getElementById("bookingForm").addEventListener("submit", async (e) => {
     let pdfInfo;
     try { pdfInfo = await generateOfficialPdfBase64(payload); } finally { setLoading(false); }
 
+    const attachedCount = supportDocs.filter(d => d.base64).length;
     const confirm = await Swal.fire({
         title: "พรีวิวรายละเอียดก่อนยืนยันการจอง",
         width: 720,
@@ -630,6 +699,7 @@ document.getElementById("bookingForm").addEventListener("submit", async (e) => {
                 <div><b>รถยนต์ / สถานที่:</b> ${payload.car} — ${payload.location}</div>
                 <div><b>วัตถุประสงค์:</b> ${payload.purpose}</div>
                 <div><b>วันเวลา:</b> ${fmtDate(payload.startDate)} ${payload.startTime} น. ถึง ${fmtDate(payload.endDate)} ${payload.endTime} น.</div>
+                <div><b>เอกสารแนบ (${payload.docCase}):</b> ${attachedCount} ไฟล์</div>
             </div>
             <iframe src="${pdfInfo.previewUrl}" style="width:100%;height:340px;border:1px solid #cbd5e1;border-radius:10px;"></iframe>
         `,
@@ -648,6 +718,7 @@ document.getElementById("bookingForm").addEventListener("submit", async (e) => {
         if (out.status === "success") {
             Swal.fire({ icon: "success", title: "ส่งคำขอเรียบร้อย", text: `รหัส: ${out.result.bookingId}` });
             e.target.reset();
+            renderDocInputs();
             backToMainPortal();
         } else Swal.fire({ icon: "error", title: "ไม่สำเร็จ", text: out.message || "" });
     } finally { setLoading(false); }
@@ -736,6 +807,7 @@ async function deleteBookingById(id) {
 }
 
 window.addEventListener("DOMContentLoaded", () => {
+    renderDocInputs();
     loadUserAndAdmin();
     const bId = (new URLSearchParams(window.location.search).get("bookingId") || "").trim();
     if (bId) initReviewMode(bId); else loadMonthData();
