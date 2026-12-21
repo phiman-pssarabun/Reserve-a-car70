@@ -18,26 +18,33 @@
             flex-direction: column;
             font-family: 'Prompt', sans-serif;
             background-color: #f1f5f9;
+            font-size: 0.94rem;
+            color: #0f172a;
+        }
+        @media (min-width: 768px) {
+            body { font-size: 1rem; }
         }
 
         .app-header {
             background: #ffffff;
             text-align: center;
             border-bottom: 3px solid var(--primary);
-            padding: 10px 12px 8px 12px;
+            padding: 12px 14px 10px 14px;
             flex-shrink: 0;
         }
-        .school-logo { height: 40px; }
-        .app-title { font-size: 1.3rem; font-weight: 600; color: var(--primary); margin: 0; }
-        .app-subtitle { color: #64748b; margin-bottom: 2px; font-size: 0.85rem; font-weight: 600; }
+        .school-logo { height: 42px; }
+        .app-title { font-size: 1.35rem; font-weight: 700; color: var(--primary); margin: 2px 0 0 0; }
+        .app-subtitle { color: #475569; margin: 2px 0 0 0; font-size: 0.88rem; font-weight: 600; }
         @media (min-width: 768px) {
-            .app-subtitle { font-size: 1.05rem; font-weight: 500; }
+            .school-logo { height: 50px; }
+            .app-title { font-size: 1.7rem; }
+            .app-subtitle { font-size: 1.08rem; font-weight: 500; }
         }
 
         .container-main {
-            max-width: 1140px;
-            margin: 14px auto;
-            padding: 0 14px 70px 14px;
+            max-width: 1160px;
+            margin: 16px auto;
+            padding: 0 12px 72px 12px;
             flex: 1 0 auto;
             width: 100%;
         }
@@ -54,7 +61,7 @@
         .card-header-custom {
             background: var(--primary);
             color: #ffffff;
-            padding: 11px 16px;
+            padding: 12px 16px;
             font-weight: 500;
             display: flex;
             align-items: center;
@@ -66,9 +73,10 @@
         .section-title {
             color: var(--primary);
             border-left: 5px solid var(--gold);
-            padding: 4px 12px;
+            padding: 5px 12px;
             margin: 16px 0 10px 0;
             font-weight: 600;
+            font-size: 0.98rem;
             background-color: #f8fafc;
         }
 
@@ -76,7 +84,7 @@
             border-radius: 8px;
             padding: 9px 12px;
             border: 1.5px solid #cbd5e1;
-            font-size: 0.9rem;
+            font-size: 0.92rem;
         }
 
         /* --- ปฏิทินแบบกดเลือกวัน --- */
@@ -92,8 +100,11 @@
             color: #475569;
             padding: 6px 0;
         }
+        @media (min-width: 768px) {
+            .cal-dow { font-size: 0.98rem; }
+        }
         .cal-day {
-            min-height: 82px;
+            min-height: 76px;
             border: 1.5px solid #e2e8f0;
             border-radius: 10px;
             padding: 6px;
@@ -105,11 +116,17 @@
             justify-content: space-between;
             text-align: left;
         }
+        @media (min-width: 768px) {
+            .cal-day { min-height: 98px; padding: 8px; }
+        }
         .cal-day:hover { border-color: var(--accent); background: #f0f9ff; }
         .cal-day.muted { background: #f8fafc; color: #94a3b8; cursor: default; }
         .cal-day.today { border-color: var(--gold); box-shadow: inset 0 0 0 1px var(--gold); }
         .cal-day.selected { border-color: var(--primary); background: #e0f2fe; box-shadow: 0 0 0 2px rgba(26,82,118,0.2); }
-        .cal-day-num { font-weight: 600; font-size: 0.92rem; }
+        .cal-day-num { font-weight: 700; font-size: 0.95rem; }
+        @media (min-width: 768px) {
+            .cal-day-num { font-size: 1.08rem; }
+        }
         .cal-badge {
             font-size: 0.72rem;
             border-radius: 999px;
@@ -118,20 +135,33 @@
             color: #fff;
             display: inline-block;
             width: fit-content;
+            font-weight: 500;
         }
-
-        @media (max-width: 768px) {
-            .cal-day { min-height: 62px; padding: 4px; }
-            .cal-badge { font-size: 0.65rem; padding: 1px 5px; }
+        @media (max-width: 767px) {
+            .cal-day { min-height: 64px; padding: 4px; }
+            .cal-badge { font-size: 0.64rem; padding: 1px 5px; }
         }
 
         .btn-open-booking {
             background-color: var(--primary);
             color: white;
             border: none;
-            padding: 9px 18px;
+            padding: 10px 18px;
             border-radius: 8px;
-            font-weight: 500;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+        .btn-open-booking:hover { background-color: #154360; color: #fff; }
+
+        /* --- การ์ดแอดมินสำหรับมือถือ --- */
+        .admin-booking-card {
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-left: 4px solid var(--primary);
+            border-radius: 12px;
+            padding: 12px 14px;
+            margin-bottom: 10px;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
         }
 
         footer {
@@ -139,9 +169,12 @@
             padding: 20px 15px 32px 15px;
             text-align: center;
             border-top: 1px solid #e2e8f0;
-            font-size: 0.82rem;
-            color: #64748b;
+            font-size: 0.86rem;
+            color: #475569;
             flex-shrink: 0;
+        }
+        @media (min-width: 768px) {
+            footer { font-size: 0.95rem; }
         }
 
         #loader {
@@ -169,7 +202,7 @@
         <div class="card-header-custom">
             <div class="d-flex align-items-center gap-2 flex-wrap">
                 <button class="btn btn-sm btn-light" id="prevMonthBtn"><i class="bi bi-chevron-left"></i></button>
-                <strong id="monthLabel">กำลังโหลด...</strong>
+                <strong id="monthLabel" style="font-size: 1.05rem;">กำลังโหลด...</strong>
                 <button class="btn btn-sm btn-light" id="nextMonthBtn"><i class="bi bi-chevron-right"></i></button>
             </div>
             <div class="d-flex align-items-center gap-2 flex-wrap">
@@ -196,12 +229,15 @@
                     <div class="cal-dow text-primary">ส.</div>
                 </div>
                 <div class="calendar-grid" id="calendarGrid"></div>
+                <div class="text-center text-muted mt-3" style="font-size: 0.9rem;">
+                    <i class="bi bi-hand-index-thumb me-1"></i> กดเลือกวันที่ต้องการในปฏิทินเพื่อดูรายการจองและเปิดฟอร์มจองรถค่ะ
+                </div>
             </div>
 
             <!-- มุมมองรายการจองทั้งเดือน -->
             <div id="listView" style="display:none;">
                 <div class="table-responsive">
-                    <table class="table table-hover align-middle mb-0">
+                    <table class="table table-hover align-middle mb-0" style="font-size: 0.95rem;">
                         <thead class="table-light">
                             <tr>
                                 <th>วันที่เดินทาง</th>
@@ -216,70 +252,6 @@
                     </table>
                 </div>
             </div>
-
-            <!-- แผงรายละเอียดวันที่เลือก + ปุ่มจอง + ฟอร์มจองในตัว -->
-            <div id="dayPanel" class="mt-4 pt-3 border-top">
-                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
-                    <div>
-                        <h6 class="fw-bold mb-0 text-primary" id="selectedDateTitle">เลือกวันที่จากปฏิทิน</h6>
-                        <small class="text-muted" id="selectedDateCount">มีรายการจอง 0 รายการ</small>
-                    </div>
-                    <button type="button" class="btn-open-booking" id="toggleFormBtn">
-                        <i class="bi bi-plus-circle me-1"></i> จองรถวันนี้
-                    </button>
-                </div>
-
-                <div id="dayBookingsList" class="mb-3"></div>
-
-                <!-- ฟอร์มจองในตัว -->
-                <div id="inlineFormBox" style="display:none;" class="p-3 rounded-3 border bg-light">
-                    <form id="carForm">
-                        <div class="section-title">ข้อมูลผู้ขอ</div>
-                        <div class="row g-2">
-                            <div class="col-md-6"><label class="mb-1 small">วันที่จอง</label><input type="date" name="bookDate" id="bookDateInput" class="form-control" required></div>
-                            <div class="col-md-6"><label class="mb-1 small">ชื่อ-นามสกุล</label><input type="text" name="name" class="form-control" required></div>
-                            <div class="col-md-6"><label class="mb-1 small">โทรศัพท์</label><input type="tel" name="tel" class="form-control" required></div>
-                            <div class="col-md-6">
-                                <label class="mb-1 small">ตำแหน่ง</label>
-                                <select name="position" class="form-select" required>
-                                    <option value="">-- เลือก --</option>
-                                    <option value="ผู้บริหาร">ผู้บริหาร</option>
-                                    <option value="ครู">ครู</option>
-                                    <option value="บุคลากร">บุคลากร</option>
-                                </select>
-                            </div>
-                        </div>
-                        <div class="section-title">รายละเอียด</div>
-                        <div class="row g-2">
-                            <div class="col-md-6">
-                                <label class="mb-1 small">รถยนต์</label>
-                                <select name="car" class="form-select" required>
-                                    <option value="">-- เลือก --</option>
-                                    <option value="รถ 4 ประตู">รถ 4 ประตู</option>
-                                    <option value="รถตู้">รถตู้</option>
-                                    <option value="รถ 6 ล้อ">รถ 6 ล้อ</option>
-                                </select>
-                            </div>
-                            <div class="col-md-6"><label class="mb-1 small">สถานที่</label><input type="text" name="location" class="form-control" required></div>
-                            <div class="col-12"><label class="mb-1 small">วัตถุประสงค์</label><textarea name="purpose" class="form-control" rows="2" required></textarea></div>
-                            <div class="col-6 col-md-3"><label class="text-primary mb-1 small">วันเริ่ม</label><input type="date" name="startDate" id="startDateInput" class="form-control" required></div>
-                            <div class="col-6 col-md-3"><label class="text-primary mb-1 small">เวลาเริ่ม</label><input type="time" name="startTime" class="form-control" required></div>
-                            <div class="col-6 col-md-3"><label class="text-danger mb-1 small">วันกลับ</label><input type="date" name="endDate" id="endDateInput" class="form-control" required></div>
-                            <div class="col-6 col-md-3"><label class="text-danger mb-1 small">เวลากลับ</label><input type="time" name="endTime" class="form-control" required></div>
-                        </div>
-                        <div class="section-title">ผู้ร่วมเดินทาง</div>
-                        <div class="row g-2">
-                            <div class="col-md-6"><label class="mb-1 small">จำนวนคน</label><input type="number" name="passengerCount" id="pCount" class="form-control" min="0" value="0"></div>
-                            <div class="col-12"><div class="row g-1" id="pList"></div></div>
-                            <div id="fileUpload" class="col-12" style="display:none;"><input type="file" id="pPdf" class="form-control" accept=".pdf"></div>
-                        </div>
-                        <div class="d-flex gap-2 mt-4">
-                            <button type="submit" class="btn-open-booking flex-grow-1">ยืนยันการจอง 🚕</button>
-                            <button type="button" class="btn btn-outline-secondary" id="cancelFormBtn">ยกเลิก</button>
-                        </div>
-                    </form>
-                </div>
-            </div>
         </div>
     </div>
 
@@ -291,14 +263,19 @@
         </div>
         <div class="p-3">
             <div id="adminLoginBox" class="row g-2 align-items-end mb-3">
-                <div class="col-md-4"><label class="small mb-1">เบอร์โทรแอดมิน</label><input type="tel" id="adminPhoneInput" class="form-control" placeholder="0846332960"></div>
-                <div class="col-md-4"><label class="small mb-1">รหัสผ่านแอดมิน</label><input type="password" id="adminPinInput" class="form-control" placeholder="รหัส PIN"></div>
-                <div class="col-md-4"><button type="button" class="btn btn-primary w-100" id="adminLoginBtn">เข้าสู่ระบบแอดมิน</button></div>
+                <div class="col-md-4"><label class="form-label mb-1">เบอร์โทรแอดมิน</label><input type="tel" id="adminPhoneInput" class="form-control" placeholder="0846332960"></div>
+                <div class="col-md-4"><label class="form-label mb-1">รหัสผ่านแอดมิน</label><input type="password" id="adminPinInput" class="form-control" placeholder="รหัส PIN"></div>
+                <div class="col-md-4"><button type="button" class="btn btn-primary w-100 py-2" id="adminLoginBtn">เข้าสู่ระบบแอดมิน</button></div>
             </div>
             <div id="adminBookingsBox" style="display:none;">
-                <div class="mb-2 small text-muted" id="adminInfoBanner"></div>
-                <div class="table-responsive">
-                    <table class="table table-bordered table-hover align-middle small">
+                <div class="mb-3 fw-medium text-primary" id="adminInfoBanner"></div>
+
+                <!-- มุมมองมือถือ (< 768px): การ์ด -->
+                <div id="adminMobileCards" class="d-md-none"></div>
+
+                <!-- มุมมองคอม/แท็บเล็ต (>= 768px): ตาราง -->
+                <div class="table-responsive d-none d-md-block">
+                    <table class="table table-bordered table-hover align-middle" style="font-size: 0.94rem;">
                         <thead class="table-light">
                             <tr>
                                 <th>รหัส</th>
@@ -327,33 +304,106 @@
     <div class="mt-3 fw-semibold text-primary">กำลังดำเนินการ กรุณารอสักครู่ค่ะ...</div>
 </div>
 
+<!-- Modal แสดงรายการจองของวันที่เลือก + ปุ่มจองรถวันนี้ -->
+<div class="modal fade" id="dayModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header" style="background: var(--primary); color: #fff;">
+                <div>
+                    <h5 class="modal-title fw-semibold mb-0" id="dayModalTitle">รายการจองประจำวัน</h5>
+                    <small id="dayModalSubtitle" style="opacity: 0.9;"></small>
+                </div>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-3 p-md-4">
+                <div id="dayModalBookings"></div>
+
+                <div class="d-grid mt-3" id="dayModalBookBtnWrap">
+                    <button type="button" class="btn-open-booking" id="openBookingFormBtn">
+                        <i class="bi bi-plus-circle me-1"></i> จองรถวันนี้
+                    </button>
+                </div>
+
+                <!-- ฟอร์มจองในตัว (ซ่อนจนกว่าจะกดปุ่ม "จองรถวันนี้") -->
+                <div id="inlineFormBox" style="display:none;" class="mt-3 p-3 rounded-3 border bg-light">
+                    <form id="carForm">
+                        <div class="section-title mt-0">ข้อมูลผู้ขอ</div>
+                        <div class="row g-2">
+                            <div class="col-md-6"><label class="form-label mb-1">วันที่จอง</label><input type="date" name="bookDate" id="bookDateInput" class="form-control" required></div>
+                            <div class="col-md-6"><label class="form-label mb-1">ชื่อ-นามสกุล</label><input type="text" name="name" class="form-control" required></div>
+                            <div class="col-md-6"><label class="form-label mb-1">โทรศัพท์</label><input type="tel" name="tel" class="form-control" required></div>
+                            <div class="col-md-6">
+                                <label class="form-label mb-1">ตำแหน่ง</label>
+                                <select name="position" class="form-select" required>
+                                    <option value="">-- เลือก --</option>
+                                    <option value="ผู้บริหาร">ผู้บริหาร</option>
+                                    <option value="ครู">ครู</option>
+                                    <option value="บุคลากร">บุคลากร</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="section-title">รายละเอียด</div>
+                        <div class="row g-2">
+                            <div class="col-md-6">
+                                <label class="form-label mb-1">รถยนต์</label>
+                                <select name="car" class="form-select" required>
+                                    <option value="">-- เลือก --</option>
+                                    <option value="รถ 4 ประตู">รถ 4 ประตู</option>
+                                    <option value="รถตู้">รถตู้</option>
+                                    <option value="รถ 6 ล้อ">รถ 6 ล้อ</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6"><label class="form-label mb-1">สถานที่</label><input type="text" name="location" class="form-control" required></div>
+                            <div class="col-12"><label class="form-label mb-1">วัตถุประสงค์</label><textarea name="purpose" class="form-control" rows="2" required></textarea></div>
+                            <div class="col-6 col-md-3"><label class="form-label text-primary mb-1">วันเริ่ม</label><input type="date" name="startDate" id="startDateInput" class="form-control" required></div>
+                            <div class="col-6 col-md-3"><label class="form-label text-primary mb-1">เวลาเริ่ม</label><input type="time" name="startTime" class="form-control" required></div>
+                            <div class="col-6 col-md-3"><label class="form-label text-danger mb-1">วันกลับ</label><input type="date" name="endDate" id="endDateInput" class="form-control" required></div>
+                            <div class="col-6 col-md-3"><label class="form-label text-danger mb-1">เวลากลับ</label><input type="time" name="endTime" class="form-control" required></div>
+                        </div>
+                        <div class="section-title">ผู้ร่วมเดินทาง</div>
+                        <div class="row g-2">
+                            <div class="col-md-6"><label class="form-label mb-1">จำนวนคน</label><input type="number" name="passengerCount" id="pCount" class="form-control" min="0" value="0"></div>
+                            <div class="col-12"><div class="row g-1" id="pList"></div></div>
+                            <div id="fileUpload" class="col-12" style="display:none;"><input type="file" id="pPdf" class="form-control" accept=".pdf"></div>
+                        </div>
+                        <div class="d-flex gap-2 mt-4">
+                            <button type="submit" class="btn-open-booking flex-grow-1">ยืนยันการจอง 🚕</button>
+                            <button type="button" class="btn btn-outline-secondary" id="cancelFormBtn">ยกเลิก</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
 <!-- Modal แก้ไขรายการจอง -->
 <div class="modal fade" id="editModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog">
+    <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
             <div class="modal-header"><h6 class="modal-title fw-bold">แก้ไขรายการจอง</h6><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
             <div class="modal-body">
                 <input type="hidden" id="editId">
-                <div class="mb-2"><label class="small">สถานะ</label>
+                <div class="mb-2"><label class="form-label">สถานะ</label>
                     <select id="editStatus" class="form-select">
                         <option value="รออนุมัติ">รออนุมัติ</option>
                         <option value="อนุมัติแล้ว">อนุมัติแล้ว</option>
                         <option value="ไม่อนุมัติ">ไม่อนุมัติ</option>
                     </select>
                 </div>
-                <div class="mb-2"><label class="small">รถยนต์</label>
+                <div class="mb-2"><label class="form-label">รถยนต์</label>
                     <select id="editCar" class="form-select">
                         <option value="รถ 4 ประตู">รถ 4 ประตู</option>
                         <option value="รถตู้">รถตู้</option>
                         <option value="รถ 6 ล้อ">รถ 6 ล้อ</option>
                     </select>
                 </div>
-                <div class="mb-2"><label class="small">สถานที่</label><input type="text" id="editLocation" class="form-control"></div>
+                <div class="mb-2"><label class="form-label">สถานที่</label><input type="text" id="editLocation" class="form-control"></div>
                 <div class="row g-2">
-                    <div class="col-6"><label class="small">วันเริ่ม</label><input type="date" id="editStartDate" class="form-control"></div>
-                    <div class="col-6"><label class="small">เวลาเริ่ม</label><input type="time" id="editStartTime" class="form-control"></div>
-                    <div class="col-6"><label class="small">วันกลับ</label><input type="date" id="editEndDate" class="form-control"></div>
-                    <div class="col-6"><label class="small">เวลากลับ</label><input type="time" id="editEndTime" class="form-control"></div>
+                    <div class="col-6"><label class="form-label">วันเริ่ม</label><input type="date" id="editStartDate" class="form-control"></div>
+                    <div class="col-6"><label class="form-label">เวลาเริ่ม</label><input type="time" id="editStartTime" class="form-control"></div>
+                    <div class="col-6"><label class="form-label">วันกลับ</label><input type="date" id="editEndDate" class="form-control"></div>
+                    <div class="col-6"><label class="form-label">เวลากลับ</label><input type="time" id="editEndTime" class="form-control"></div>
                 </div>
             </div>
             <div class="modal-footer">
@@ -367,10 +417,11 @@
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script>
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxBMpF8HThsoJU6fdDMmAjt0cR3sL3X4tRmSdvujYrgDls-SSiz__O94bESnXpAnzXX/exec";
+    const dayModal = new bootstrap.Modal(document.getElementById('dayModal'));
     const editModal = new bootstrap.Modal(document.getElementById('editModal'));
 
     let currentYear = new Date().getFullYear();
-    let currentMonth = new Date().getMonth(); // 0-11
+    let currentMonth = new Date().getMonth();
     let selectedDateStr = toYMD(new Date());
     let monthBookings = [];
     let adminAuth = null;
@@ -396,8 +447,7 @@
         }
         renderCalendar();
         renderMonthList();
-        renderDayPanel();
-        if (adminAuth) renderAdminTable();
+        if (adminAuth) renderAdminView();
     }
 
     function bookingsOnDate(ymd) {
@@ -431,16 +481,43 @@
             cell.className = 'cal-day' + (ymd === todayStr ? ' today' : '') + (ymd === selectedDateStr ? ' selected' : '');
             cell.innerHTML = `
                 <div class="cal-day-num">${day}</div>
-                ${list.length > 0 ? `<span class="cal-badge">จอง ${list.length} รายการ</span>` : `<small class="text-muted" style="font-size:.7rem;">ว่าง</small>`}
+                ${list.length > 0 ? `<span class="cal-badge">จอง ${list.length} รายการ</span>` : `<small class="text-muted" style="font-size:.74rem;">ว่าง</small>`}
             `;
             cell.onclick = () => {
                 selectedDateStr = ymd;
                 syncFormDates(ymd);
                 renderCalendar();
-                renderDayPanel();
+                openDayModal(ymd);
             };
             grid.appendChild(cell);
         }
+    }
+
+    function openDayModal(ymd) {
+        const list = bookingsOnDate(ymd);
+        document.getElementById('dayModalTitle').textContent = `วันที่ ${ymd}`;
+        document.getElementById('dayModalSubtitle').textContent = list.length > 0
+            ? `มีรายการจองแล้ว ${list.length} รายการ`
+            : `ยังไม่มีรายการจองในวันนี้`;
+
+        const container = document.getElementById('dayModalBookings');
+        if (!list.length) {
+            container.innerHTML = `<div class="alert alert-light border text-muted mb-0">ยังไม่มีรายการจองในวันนี้ กดปุ่ม "จองรถวันนี้" ด้านล่างเพื่อกรอกรายละเอียดได้เลยค่ะ</div>`;
+        } else {
+            container.innerHTML = list.map(b => `
+                <div class="border rounded-3 p-3 mb-2 bg-white d-flex justify-content-between align-items-center flex-wrap gap-2">
+                    <div>
+                        <div class="fw-semibold">${b.car} — ${b.name} <span class="badge bg-secondary ms-1">${b.status}</span></div>
+                        <div class="text-muted" style="font-size: 0.88rem;">${b.startDate} ${b.startTime} ถึง ${b.endDate} ${b.endTime} | ไปที่: ${b.location}</div>
+                    </div>
+                    ${b.pdfUrl ? `<a class="btn btn-sm btn-outline-primary" href="${b.pdfUrl}" target="_blank"><i class="bi bi-file-pdf"></i> PDF</a>` : ""}
+                </div>
+            `).join('');
+        }
+
+        document.getElementById('inlineFormBox').style.display = 'none';
+        document.getElementById('dayModalBookBtnWrap').style.display = 'grid';
+        dayModal.show();
     }
 
     function renderMonthList() {
@@ -458,27 +535,6 @@
                 <td>${b.location}</td>
                 <td><span class="badge bg-info text-dark">${b.status}</span></td>
             </tr>
-        `).join('');
-    }
-
-    function renderDayPanel() {
-        const list = bookingsOnDate(selectedDateStr);
-        document.getElementById('selectedDateTitle').textContent = `วันที่ ${selectedDateStr}`;
-        document.getElementById('selectedDateCount').textContent = `มีรายการจอง ${list.length} รายการ`;
-
-        const container = document.getElementById('dayBookingsList');
-        if (!list.length) {
-            container.innerHTML = `<div class="alert alert-light border py-2 mb-0 small text-muted">ยังไม่มีรายการจองในวันนี้ สามารถกด "จองรถวันนี้" ได้เลยค่ะ</div>`;
-            return;
-        }
-        container.innerHTML = list.map(b => `
-            <div class="border rounded-3 p-2 mb-2 bg-white d-flex justify-content-between align-items-center flex-wrap gap-2">
-                <div>
-                    <div class="fw-semibold">${b.car} — ${b.name} <span class="badge bg-secondary">${b.status}</span></div>
-                    <div class="small text-muted">${b.startDate} ${b.startTime} ถึง ${b.endDate} ${b.endTime} | ไปที่: ${b.location}</div>
-                </div>
-                ${b.pdfUrl ? `<a class="btn btn-sm btn-outline-primary" href="${b.pdfUrl}" target="_blank"><i class="bi bi-file-pdf"></i> PDF</a>` : ""}
-            </div>
         `).join('');
     }
 
@@ -511,12 +567,14 @@
         document.getElementById('viewMonthBtn').className = 'btn btn-outline-light';
     };
 
-    document.getElementById('toggleFormBtn').onclick = () => {
+    document.getElementById('openBookingFormBtn').onclick = () => {
         syncFormDates(selectedDateStr);
+        document.getElementById('dayModalBookBtnWrap').style.display = 'none';
         document.getElementById('inlineFormBox').style.display = 'block';
     };
     document.getElementById('cancelFormBtn').onclick = () => {
         document.getElementById('inlineFormBox').style.display = 'none';
+        document.getElementById('dayModalBookBtnWrap').style.display = 'grid';
     };
 
     const pCount = document.getElementById('pCount');
@@ -567,6 +625,7 @@
                 alert("จองรถยนต์สำเร็จแล้วค่ะ");
                 carForm.reset();
                 document.getElementById('inlineFormBox').style.display = 'none';
+                dayModal.hide();
                 loadMonthBookings();
             } else {
                 alert("ผิดพลาด: " + out.message);
@@ -599,16 +658,18 @@
             document.getElementById('adminLoginBox').style.display = 'none';
             document.getElementById('adminBookingsBox').style.display = 'block';
             document.getElementById('adminInfoBanner').textContent = `เข้าสู่ระบบโดย: ${adminName} (${phone})`;
-            renderAdminTable();
+            renderAdminView();
         } else {
             alert(out.message || "เข้าสู่ระบบแอดมินไม่สำเร็จ");
         }
     };
 
-    function renderAdminTable() {
+    function renderAdminView() {
         const tbody = document.getElementById('adminTableBody');
+        const mobileCards = document.getElementById('adminMobileCards');
         if (!monthBookings.length) {
-            tbody.innerHTML = `<tr><td colspan="6" class="text-center text-muted">ไม่มีข้อมูล</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="6" class="text-center text-muted py-3">ไม่มีข้อมูล</td></tr>`;
+            mobileCards.innerHTML = `<div class="text-center text-muted py-3">ไม่มีข้อมูล</div>`;
             return;
         }
         tbody.innerHTML = monthBookings.map(b => `
@@ -623,6 +684,27 @@
                     <button class="btn btn-sm btn-danger" onclick='removeBooking("${b.bookingId}")'><i class="bi bi-trash"></i></button>
                 </td>
             </tr>
+        `).join('');
+
+        mobileCards.innerHTML = monthBookings.map(b => `
+            <div class="admin-booking-card">
+                <div class="d-flex justify-content-between align-items-start gap-2">
+                    <div>
+                        <div class="fw-bold">${b.car} — ${b.name}</div>
+                        <div class="text-muted" style="font-size: 0.86rem;">รหัส: ${b.bookingId}</div>
+                        <div class="text-muted" style="font-size: 0.86rem;">${b.startDate} ${b.startTime} | ${b.location}</div>
+                    </div>
+                    <span class="badge bg-primary">${b.status}</span>
+                </div>
+                <div class="d-flex gap-2 mt-3">
+                    <button class="btn btn-sm btn-warning flex-fill fw-semibold" onclick='openEdit("${b.bookingId}")'>
+                        <i class="bi bi-pencil"></i> แก้ไข
+                    </button>
+                    <button class="btn btn-sm btn-danger flex-fill fw-semibold" onclick='removeBooking("${b.bookingId}")'>
+                        <i class="bi bi-trash"></i> ลบ
+                    </button>
+                </div>
+            </div>
         `).join('');
     }
 
