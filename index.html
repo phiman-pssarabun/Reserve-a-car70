@@ -1,494 +1,744 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ระบบจองรถยนต์ส่วนราชการ - โรงเรียนพิมานพิทยาสรรค์</title>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
-  <style>
-    :root { --primary: #1a5276; --primary-light: #2980b9; --bg: #f0f4f8; --grad: linear-gradient(135deg, #1a5276, #2980b9); }
-    body { font-family: 'Prompt', sans-serif; background: var(--bg); color: #334155; margin: 0; padding-bottom: 40px; }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ระบบจองรถยนต์ส่วนราชการ ประจำปี 2570 - PS-Sarabun</title>
 
-    .top-linear-progress {
-      position: fixed; top: 0; left: 0; width: 100%; height: 4px;
-      background: rgba(26, 82, 118, 0.14); z-index: 10000; display: none; overflow: hidden;
-    }
-    .top-linear-progress.is-active { display: block; }
-    .top-linear-progress-bar {
-      width: 42%; height: 100%;
-      background: linear-gradient(90deg, #1a5276, #2980b9, #38bdf8, #1a5276);
-      animation: linearBarSlide 1.05s ease-in-out infinite;
-    }
-    @keyframes linearBarSlide { 0% { transform: translateX(-110%); } 100% { transform: translateX(310%); } }
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
 
-    /* แบนเนอร์รูปแบบเดิมเหมือนระบบอื่น ๆ */
-    .app-header {
-      background: #ffffff; text-align: center;
-      border-bottom: 3px solid var(--primary);
-      padding: 14px 14px 12px 14px;
-      box-shadow: 0 4px 10px rgba(0,0,0,0.04);
-    }
-    .school-logo { height: 50px; }
-    .app-title { font-size: 1.55rem; font-weight: 700; color: var(--primary); margin: 4px 0 0 0; }
-    .app-subtitle { color: #64748b; font-size: 0.9rem; margin: 2px 0 0 0; }
+    <style>
+        :root {
+            --primary: #1a5276;
+            --primary-light: #2980b9;
+            --bg: #f0f4f8;
+            --white: #ffffff;
+            --main-gradient: linear-gradient(135deg, #1a5276, #2980b9);
+        }
 
-    .container-main { max-width: 1220px; margin: 20px auto; padding: 0 14px; }
-    .surface-card {
-      background: #fff; border-radius: 22px; padding: 22px;
-      box-shadow: 0 12px 30px rgba(15,23,42,0.06); border: 1px solid #e2e8f0;
-    }
-    .toolbar-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
-    .month-label { font-size: 1.2rem; font-weight: 700; color: var(--primary); min-width: 190px; text-align: center; }
+        body {
+            font-family: 'Prompt', sans-serif;
+            background-color: var(--bg);
+            color: #334155;
+            margin: 0;
+            padding-bottom: 40px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            font-size: 0.96rem;
+        }
 
-    .cal-weekdays, .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
-    .cal-weekdays div { text-align: center; font-weight: 700; font-size: 0.86rem; color: var(--primary); background: #eef6fc; padding: 8px 4px; border-radius: 10px; }
-    .cal-day { min-height: 98px; background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 8px; cursor: pointer; transition: all .16s ease; display: flex; flex-direction: column; gap: 4px; }
-    .cal-day:hover { border-color: var(--primary-light); transform: translateY(-2px); }
-    .cal-day.muted { background: #f8fafc; color: #94a3b8; cursor: default; transform: none; }
-    .cal-day.today { border: 2px solid var(--primary); background: #f0f9ff; }
-    .day-num { font-weight: 700; font-size: 0.9rem; display: flex; justify-content: space-between; }
-    .ev-chip { font-size: 0.74rem; font-weight: 600; padding: 2px 6px; border-radius: 7px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: #e0f2fe; color: #0c4a6e; }
+        .top-linear-progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: rgba(26, 82, 118, 0.14);
+            z-index: 10000;
+            overflow: hidden;
+            display: none;
+        }
 
-    /* ฟอร์มราชการ A4 สำหรับสร้าง PDF ฟอนต์สารบรรณ */
-    #officialPdfTemplate {
-      position: fixed; left: -9999px; top: 0;
-      width: 794px; min-height: 1123px; background: #fff; color: #000;
-      padding: 56px 64px; font-family: 'Sarabun', 'TH Sarabun PSK', sans-serif;
-      font-size: 16pt; line-height: 1.5;
-    }
-    .pdf-title { text-align: center; font-size: 21pt; font-weight: 700; margin-bottom: 18px; }
-    .pdf-line { margin-bottom: 8px; }
-    .pdf-sign { margin-top: 42px; text-align: center; width: 320px; margin-left: auto; }
+        .top-linear-progress.is-active { display: block; }
 
-    .review-card { max-width: 820px; margin: 0 auto; background: #fff; border-radius: 22px; padding: 24px 28px; border-top: 6px solid var(--primary); box-shadow: 0 12px 30px rgba(15,23,42,0.08); }
-    .detail-row { padding: 10px 0; border-bottom: 1px dashed #e2e8f0; }
-    .detail-row:last-child { border-bottom: none; }
-    .detail-label { font-size: 0.85rem; color: #64748b; font-weight: 600; display: block; }
-    .detail-val { font-size: 1.02rem; font-weight: 600; color: #0f172a; }
-    .btn-grad { background: var(--grad); color: #fff; border: none; border-radius: 14px; font-weight: 700; }
-  </style>
+        .top-linear-progress-bar {
+            width: 42%;
+            height: 100%;
+            background: linear-gradient(90deg, #1a5276, #2980b9, #38bdf8, #1a5276);
+            background-size: 200% 100%;
+            animation: linearBarSlide 1.05s ease-in-out infinite;
+        }
+
+        @keyframes linearBarSlide {
+            0% { transform: translateX(-110%); background-position: 0% 50%; }
+            100% { transform: translateX(310%); background-position: 100% 50%; }
+        }
+
+        .app-header {
+            background: #ffffff;
+            text-align: center;
+            border-bottom: 3px solid var(--primary);
+            padding: 12px 12px 10px 12px;
+            flex-shrink: 0;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.04);
+        }
+
+        .school-logo { height: 42px; }
+        .app-title { font-size: 1.35rem; font-weight: 700; color: var(--primary); margin: 3px 0 0 0; }
+        .app-subtitle {
+            color: #64748b;
+            margin-bottom: 4px;
+            font-size: 0.84rem;
+            font-weight: 600;
+        }
+
+        .user-badge {
+            display: none;
+            align-items: center;
+            gap: 6px;
+            background: #e0f2fe;
+            color: var(--primary);
+            padding: 3px 12px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            margin-top: 4px;
+        }
+
+        .btn-logout-mini {
+            background: transparent;
+            border: none;
+            color: inherit;
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 0 0 0 4px;
+            cursor: pointer;
+        }
+
+        @media (min-width: 768px) {
+            body { font-size: 1.08rem; }
+            .school-logo { height: 56px; }
+            .app-title { font-size: 1.95rem; }
+            .app-subtitle { font-size: 1.14rem; font-weight: 500; }
+        }
+
+        .main-container {
+            flex: 1;
+            width: 100%;
+            max-width: 1240px;
+            margin: 20px auto;
+            padding: 0 14px;
+        }
+
+        .surface-card {
+            background: var(--white);
+            border-radius: 22px;
+            padding: 22px;
+            box-shadow: 0 12px 30px rgba(15,23,42,0.06);
+            border: 1px solid #e2e8f0;
+        }
+
+        .toolbar-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+
+        .month-label {
+            font-size: 1.18rem;
+            font-weight: 700;
+            color: var(--primary);
+            min-width: 185px;
+            text-align: center;
+        }
+
+        .cal-weekdays, .cal-grid {
+            display: grid;
+            grid-template-columns: repeat(7, minmax(0, 1fr));
+            gap: 8px;
+        }
+
+        .cal-weekdays div {
+            text-align: center;
+            font-weight: 700;
+            font-size: 0.86rem;
+            color: var(--primary);
+            background: #eef6fc;
+            padding: 8px 4px;
+            border-radius: 10px;
+        }
+
+        .cal-day {
+            min-height: 98px;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 8px;
+            cursor: pointer;
+            transition: all 0.16s ease;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .cal-day:hover { border-color: var(--primary-light); transform: translateY(-2px); }
+        .cal-day.muted { background: #f8fafc; color: #94a3b8; cursor: default; transform: none; }
+        .cal-day.today { border: 2px solid var(--primary); background: #f0f9ff; }
+        .day-num { font-weight: 700; font-size: 0.9rem; display: flex; justify-content: space-between; }
+
+        .ev-chip {
+            font-size: 0.74rem;
+            font-weight: 600;
+            padding: 2px 6px;
+            border-radius: 7px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            background: #e0f2fe;
+            color: #0c4a6e;
+        }
+
+        .btn-grad {
+            background: var(--main-gradient);
+            color: #ffffff;
+            border: none;
+            border-radius: 14px;
+            font-weight: 700;
+        }
+        .btn-grad:hover { color: #ffffff; filter: brightness(1.06); }
+
+        .review-card {
+            max-width: 820px;
+            margin: 0 auto;
+            background: #ffffff;
+            border-radius: 22px;
+            padding: 24px 28px;
+            border-top: 6px solid var(--primary);
+            box-shadow: 0 12px 30px rgba(15,23,42,0.08);
+        }
+
+        .detail-row { padding: 10px 0; border-bottom: 1px dashed #e2e8f0; }
+        .detail-row:last-child { border-bottom: none; }
+        .detail-label { font-size: 0.85rem; color: #64748b; font-weight: 600; display: block; }
+        .detail-val { font-size: 1.02rem; font-weight: 600; color: #0f172a; }
+
+        #officialPdfTemplate {
+            position: fixed;
+            left: -9999px;
+            top: 0;
+            width: 794px;
+            min-height: 1123px;
+            background: #ffffff;
+            color: #000000;
+            padding: 56px 64px;
+            font-family: 'Sarabun', 'TH Sarabun PSK', sans-serif;
+            font-size: 16pt;
+            line-height: 1.5;
+        }
+
+        .pdf-title { text-align: center; font-size: 21pt; font-weight: 700; margin-bottom: 18px; }
+        .pdf-line { margin-bottom: 8px; }
+        .pdf-sign { margin-top: 42px; text-align: center; width: 320px; margin-left: auto; }
+
+        .site-footer {
+            padding: 24px 10px 12px;
+            text-align: center;
+            font-size: 0.8rem;
+            color: #94a3b8;
+        }
+    </style>
 </head>
 <body>
-<div id="topLinearProgress" class="top-linear-progress"><div class="top-linear-progress-bar"></div></div>
+
+<div id="topLinearProgress" class="top-linear-progress">
+    <div class="top-linear-progress-bar"></div>
+</div>
 
 <header class="app-header">
-  <img src="https://raw.githubusercontent.com/joodami/school-assets/main/logo.png" alt="Logo" class="school-logo">
-  <h1 class="app-title">ระบบจองรถยนต์ส่วนราชการ</h1>
-  <p class="app-subtitle">โรงเรียนพิมานพิทยาสรรค์ • PS-Sarabun</p>
-  <div id="adminSessionBar" class="mt-2" style="display:none;">
-    <span class="badge rounded-pill text-bg-primary px-3 py-2" id="adminSessionLabel"></span>
-    <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill ms-1" onclick="logoutAdmin()">ออกจากระบบแอดมิน</button>
-  </div>
+    <img src="https://raw.githubusercontent.com/joodami/school-assets/main/logo.png" alt="Logo" class="school-logo">
+    <h1 class="app-title">PS-Sarabun</h1>
+    <p class="app-subtitle">ระบบจองรถยนต์ส่วนราชการ โรงเรียนพิมานพิทยาสรรค์ ประจำปี 2570</p>
+    <div>
+        <span id="userBadge" class="user-badge">
+            <i class="fas fa-user-check"></i>
+            <span id="displayUserName">ผู้ใช้งาน</span>
+            <button type="button" id="logoutAdminHeaderBtn" class="btn-logout-mini" onclick="logoutAdmin()" title="ออกจากระบบแอดมิน" style="display:none;">
+                <i class="fas fa-right-from-bracket"></i>
+            </button>
+        </span>
+    </div>
 </header>
 
-<main class="container-main">
-  <section id="mainPortalSection" class="surface-card">
-    <div class="toolbar-row">
-      <div class="d-flex align-items-center gap-2">
-        <button type="button" class="btn btn-outline-primary rounded-pill px-3" onclick="moveMonth(-1)"><i class="fa-solid fa-chevron-left"></i></button>
-        <div class="month-label" id="monthLabel">-</div>
-        <button type="button" class="btn btn-outline-primary rounded-pill px-3" onclick="moveMonth(1)"><i class="fa-solid fa-chevron-right"></i></button>
-        <button type="button" class="btn btn-light border rounded-pill px-3" onclick="goToday()">วันนี้</button>
-      </div>
-      <div class="btn-group">
-        <button type="button" class="btn btn-primary active" id="btnViewCal" onclick="setViewMode('calendar')"><i class="fa-solid fa-calendar-days me-1"></i> ปฏิทิน</button>
-        <button type="button" class="btn btn-outline-primary" id="btnViewList" onclick="setViewMode('list')"><i class="fa-solid fa-list me-1"></i> รายการทั้งเดือน</button>
-      </div>
-    </div>
+<main class="main-container">
+    <!-- โหมดปกติ: ปฏิทินภาพรวมทั้งเดือน + รายการทั้งเดือน (ซ่อนปุ่มจองรถบนหน้าหลัก) -->
+    <section id="mainPortalSection" class="surface-card">
+        <div class="toolbar-row">
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+                <button type="button" class="btn btn-outline-primary rounded-pill px-3" onclick="moveMonth(-1)">
+                    <i class="fas fa-chevron-left"></i>
+                </button>
+                <div class="month-label" id="monthLabel">-</div>
+                <button type="button" class="btn btn-outline-primary rounded-pill px-3" onclick="moveMonth(1)">
+                    <i class="fas fa-chevron-right"></i>
+                </button>
+                <button type="button" class="btn btn-light border rounded-pill px-3" onclick="goToday()">วันนี้</button>
+            </div>
 
-    <div id="calendarViewWrap">
-      <div class="cal-weekdays"><div>อา.</div><div>จ.</div><div>อ.</div><div>พ.</div><div>พฤ.</div><div>ศ.</div><div>ส.</div></div>
-      <div class="cal-grid mt-2" id="calendarGrid"></div>
-    </div>
-
-    <div id="listViewWrap" style="display:none;">
-      <div class="table-responsive">
-        <table class="table table-hover align-middle">
-          <thead class="table-light" id="monthListHead"></thead>
-          <tbody id="monthListBody"></tbody>
-        </table>
-      </div>
-    </div>
-  </section>
-
-  <section id="bookingFormSection" class="surface-card" style="display:none;max-width:860px;margin:0 auto;">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-      <h4 class="fw-bold m-0" style="color:var(--primary);">แบบฟอร์มขออนุญาตใช้รถยนต์</h4>
-      <button type="button" class="btn btn-outline-secondary rounded-pill px-3" onclick="backToMainPortal()">กลับปฏิทิน</button>
-    </div>
-    <form id="bookingForm">
-      <div class="row g-3">
-        <div class="col-md-6"><label class="form-label">วันที่จอง</label><input type="date" id="bookDate" class="form-control" required></div>
-        <div class="col-md-6"><label class="form-label">ประเภทรถยนต์</label>
-          <select id="car" class="form-select" required>
-            <option value="">-- เลือกรถยนต์ --</option>
-            <option>รถยนต์ตู้ส่วนกลาง</option>
-            <option>รถยนต์กระบะส่วนกลาง</option>
-            <option>รถยนต์เก๋งส่วนกลาง</option>
-          </select>
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+                <div class="btn-group" role="group">
+                    <button type="button" class="btn btn-primary active" id="btnViewCal" onclick="setViewMode('calendar')">
+                        <i class="fas fa-calendar-days me-1"></i> ปฏิทิน
+                    </button>
+                    <button type="button" class="btn btn-outline-primary" id="btnViewList" onclick="setViewMode('list')">
+                        <i class="fas fa-list me-1"></i> รายการทั้งเดือน
+                    </button>
+                </div>
+                <button type="button" class="btn btn-outline-secondary rounded-pill px-3" id="btnAdminAuth" onclick="ensureAdminAuth()">
+                    <i class="fas fa-user-shield me-1"></i> แอดมิน
+                </button>
+            </div>
         </div>
-        <div class="col-md-6"><label class="form-label">ชื่อ-นามสกุลผู้ขอ</label><input id="name" class="form-control" required></div>
-        <div class="col-md-3"><label class="form-label">เบอร์โทร</label><input id="tel" class="form-control" required></div>
-        <div class="col-md-3"><label class="form-label">ตำแหน่ง</label><select id="position" class="form-select"><option>ครู</option><option>ผู้บริหาร</option><option>บุคลากร</option></select></div>
-        <div class="col-md-6"><label class="form-label">สถานที่เดินทาง</label><input id="location" class="form-control" required></div>
-        <div class="col-md-6"><label class="form-label">วัตถุประสงค์</label><input id="purpose" class="form-control" required></div>
-        <div class="col-md-3"><label class="form-label">วันเริ่ม</label><input type="date" id="startDate" class="form-control" required></div>
-        <div class="col-md-3"><label class="form-label">เวลาเริ่ม</label><input type="time" id="startTime" class="form-control" value="08:00" required></div>
-        <div class="col-md-3"><label class="form-label">วันกลับ</label><input type="date" id="endDate" class="form-control" required></div>
-        <div class="col-md-3"><label class="form-label">เวลากลับ</label><input type="time" id="endTime" class="form-control" value="16:30" required></div>
-        <div class="col-md-6"><label class="form-label">มีนักเรียนร่วมเดินทาง</label><select id="hasStudents" class="form-select"><option value="ไม่มี">ไม่มี</option><option value="มี">มี</option></select></div>
-        <div class="col-md-6"><label class="form-label">กรณีเอกสารแนบ</label><select id="docCase" class="form-select"><option value="ราชการ/กิจกรรมอื่นๆ">ราชการ/กิจกรรมอื่นๆ</option><option value="โครงการ">โครงการ</option></select></div>
-      </div>
-      <button type="submit" class="btn btn-grad w-100 py-3 mt-4"><i class="fa-solid fa-eye me-2"></i>พรีวิวรายละเอียดและ PDF ก่อนส่งคำขอ</button>
-    </form>
-  </section>
 
-  <section id="reviewSection" style="display:none;">
-    <div class="review-card">
-      <div class="d-flex justify-content-between align-items-center mb-3">
-        <h4 class="fw-bold m-0" style="color:var(--primary);">เกษียณคำขอใช้รถยนต์</h4>
-        <span id="revStatusBadge" class="badge text-bg-warning">รออนุมัติ</span>
-      </div>
-      <div id="revDetails"></div>
-      <div id="revNoteDisplay" class="text-danger fw-bold mt-2" style="display:none;"></div>
-      <div id="revActions" class="mt-3 d-grid gap-2"></div>
-    </div>
-  </section>
+        <div id="calendarViewWrap">
+            <div class="cal-weekdays">
+                <div>อา.</div><div>จ.</div><div>อ.</div><div>พ.</div><div>พฤ.</div><div>ศ.</div><div>ส.</div>
+            </div>
+            <div class="cal-grid mt-2" id="calendarGrid"></div>
+        </div>
+
+        <div id="listViewWrap" style="display:none;">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light" id="monthListHead"></thead>
+                    <tbody id="monthListBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- โหมดฟอร์มจองรถ (เปิดจากปุ่มในโมเดลเมื่อกดเลือกวันที่เท่านั้น) -->
+    <section id="bookingFormSection" class="surface-card" style="display:none;max-width:860px;margin:0 auto;">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h4 class="fw-bold m-0" style="color:var(--primary);">แบบฟอร์มขออนุญาตใช้รถยนต์</h4>
+            <button type="button" class="btn btn-outline-secondary rounded-pill px-3" onclick="backToMainPortal()">กลับปฏิทิน</button>
+        </div>
+        <form id="bookingForm">
+            <div class="row g-3">
+                <div class="col-md-6"><label class="form-label">วันที่จอง</label><input type="date" id="bookDate" class="form-control" required></div>
+                <div class="col-md-6"><label class="form-label">ประเภทรถยนต์</label>
+                    <select id="car" class="form-select" required>
+                        <option value="">-- เลือกรถยนต์ --</option>
+                        <option>รถยนต์ตู้ส่วนกลาง</option>
+                        <option>รถยนต์กระบะส่วนกลาง</option>
+                        <option>รถยนต์เก๋งส่วนกลาง</option>
+                    </select>
+                </div>
+                <div class="col-md-6"><label class="form-label">ชื่อ-นามสกุลผู้ขอ</label><input id="name" class="form-control" required></div>
+                <div class="col-md-3"><label class="form-label">เบอร์โทร</label><input id="tel" class="form-control" required></div>
+                <div class="col-md-3"><label class="form-label">ตำแหน่ง</label><select id="position" class="form-select"><option>ครู</option><option>ผู้บริหาร</option><option>บุคลากร</option></select></div>
+                <div class="col-md-6"><label class="form-label">สถานที่เดินทาง</label><input id="location" class="form-control" required></div>
+                <div class="col-md-6"><label class="form-label">วัตถุประสงค์</label><input id="purpose" class="form-control" required></div>
+                <div class="col-md-3"><label class="form-label">วันเริ่ม</label><input type="date" id="startDate" class="form-control" required></div>
+                <div class="col-md-3"><label class="form-label">เวลาเริ่ม</label><input type="time" id="startTime" class="form-control" value="08:00" required></div>
+                <div class="col-md-3"><label class="form-label">วันกลับ</label><input type="date" id="endDate" class="form-control" required></div>
+                <div class="col-md-3"><label class="form-label">เวลากลับ</label><input type="time" id="endTime" class="form-control" value="16:30" required></div>
+                <div class="col-md-6"><label class="form-label">มีนักเรียนร่วมเดินทาง</label><select id="hasStudents" class="form-select"><option value="ไม่มี">ไม่มี</option><option value="มี">มี</option></select></div>
+                <div class="col-md-6"><label class="form-label">กรณีเอกสารแนบ</label><select id="docCase" class="form-select"><option value="ราชการ/กิจกรรมอื่นๆ">ราชการ/กิจกรรมอื่นๆ</option><option value="โครงการ">โครงการ</option></select></div>
+            </div>
+            <button type="submit" class="btn btn-grad w-100 py-3 mt-4"><i class="fas fa-eye me-2"></i>พรีวิวรายละเอียดและ PDF ก่อนส่งคำขอ</button>
+        </form>
+    </section>
+
+    <!-- โหมดเกษียณคำขอ (เปิดด้วย ?bookingId=... ในไฟล์เดียว) -->
+    <section id="reviewSection" style="display:none;">
+        <div class="review-card">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h4 class="fw-bold m-0" style="color:var(--primary);">เกษียณคำขอใช้รถยนต์</h4>
+                <span id="revStatusBadge" class="badge text-bg-warning">รออนุมัติ</span>
+            </div>
+            <div id="revDetails"></div>
+            <div id="revNoteDisplay" class="text-danger fw-bold mt-2" style="display:none;"></div>
+            <div id="revActions" class="mt-3 d-grid gap-2"></div>
+        </div>
+    </section>
+
+    <footer class="site-footer">
+        <div>@2027 งานสารบรรณ โรงเรียนพิมานพิทยาสรรค์</div>
+    </footer>
 </main>
 
 <!-- แม่แบบเอกสารราชการ A4 ฟอนต์สารบรรณสำหรับเรนเดอร์เป็น PDF -->
 <div id="officialPdfTemplate">
-  <div class="pdf-title">บันทึกขออนุญาตใช้รถยนต์ส่วนราชการ</div>
-  <div class="pdf-line"><strong>ส่วนราชการ</strong> โรงเรียนพิมานพิทยาสรรค์ สังกัดสำนักงานเขตพื้นที่การศึกษามัธยมศึกษาสตูล</div>
-  <div class="pdf-line"><strong>วันที่</strong> <span id="pdfBookDate">-</span></div>
-  <div class="pdf-line"><strong>ข้าพเจ้า</strong> <span id="pdfName">-</span> &nbsp;&nbsp;<strong>ตำแหน่ง</strong> <span id="pdfPos">-</span> &nbsp;&nbsp;<strong>โทร.</strong> <span id="pdfTel">-</span></div>
-  <div class="pdf-line"><strong>ขออนุญาตใช้</strong> <span id="pdfCar">-</span> &nbsp;&nbsp;<strong>สถานที่</strong> <span id="pdfLoc">-</span></div>
-  <div class="pdf-line"><strong>เพื่อ</strong> <span id="pdfPurpose">-</span></div>
-  <div class="pdf-line"><strong>ตั้งแต่วันที่</strong> <span id="pdfStart">-</span> &nbsp;&nbsp;<strong>ถึงวันที่</strong> <span id="pdfEnd">-</span></div>
-  <div class="pdf-line"><strong>ผู้ร่วมเดินทาง</strong> <span id="pdfStudents">-</span> &nbsp;&nbsp;(กรณีแนบ: <span id="pdfCase">-</span>)</div>
-  <div class="pdf-sign">
-    <div>ลงชื่อ .......................................................</div>
-    <div id="pdfSigner">-</div>
-    <div>ผู้ขออนุญาตใช้รถยนต์</div>
-  </div>
+    <div class="pdf-title">บันทึกขออนุญาตใช้รถยนต์ส่วนราชการ</div>
+    <div class="pdf-line"><strong>ส่วนราชการ</strong> โรงเรียนพิมานพิทยาสรรค์ สังกัดสำนักงานเขตพื้นที่การศึกษามัธยมศึกษาสตูล</div>
+    <div class="pdf-line"><strong>วันที่</strong> <span id="pdfBookDate">-</span></div>
+    <div class="pdf-line"><strong>ข้าพเจ้า</strong> <span id="pdfName">-</span> &nbsp;&nbsp;<strong>ตำแหน่ง</strong> <span id="pdfPos">-</span> &nbsp;&nbsp;<strong>โทร.</strong> <span id="pdfTel">-</span></div>
+    <div class="pdf-line"><strong>ขออนุญาตใช้</strong> <span id="pdfCar">-</span> &nbsp;&nbsp;<strong>สถานที่</strong> <span id="pdfLoc">-</span></div>
+    <div class="pdf-line"><strong>เพื่อ</strong> <span id="pdfPurpose">-</span></div>
+    <div class="pdf-line"><strong>ตั้งแต่วันที่</strong> <span id="pdfStart">-</span> &nbsp;&nbsp;<strong>ถึงวันที่</strong> <span id="pdfEnd">-</span></div>
+    <div class="pdf-line"><strong>ผู้ร่วมเดินทาง</strong> <span id="pdfStudents">-</span> &nbsp;&nbsp;(กรณีแนบ: <span id="pdfCase">-</span>)</div>
+    <div class="pdf-sign">
+        <div>ลงชื่อ .......................................................</div>
+        <div id="pdfSigner">-</div>
+        <div>ผู้ขออนุญาตใช้รถยนต์</div>
+    </div>
 </div>
 
 <script>
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxBMpF8HThsoJU6fdDMmAjt0cR3sL3X4tRmSdvujYrgDls-SSiz__O94bESnXpAnzXX/exec";
 const MONTHS_TH = ["มกราคม","กุมภาพันธ์","มีนาคม","เมษายน","พฤษภาคม","มิถุนายน","กรกฎาคม","สิงหาคม","กันยายน","ตุลาคม","พฤศจิกายน","ธันวาคม"];
 const ADMIN_STORAGE = "ps_car_admin_session";
+const USER_STORAGE = "ps_sarabun_user_name";
+
 let currentYear = new Date().getFullYear(), currentMonth = new Date().getMonth();
 let bookingsCache = [], viewMode = "calendar", adminSession = null, reviewId = "", currentReviewBooking = null;
 
 function setLoading(on) { document.getElementById("topLinearProgress").classList.toggle("is-active", on); }
 function fmtDate(ymd) {
-  if (!ymd || !ymd.includes("-")) return ymd || "-";
-  const [y, m, d] = ymd.split("-");
-  return `${parseInt(d,10)} ${MONTHS_TH[parseInt(m,10)-1]} ${parseInt(y,10)+543}`;
+    if (!ymd || !ymd.includes("-")) return ymd || "-";
+    const [y, m, d] = ymd.split("-");
+    return `${parseInt(d,10)} ${MONTHS_TH[parseInt(m,10)-1]} ${parseInt(y,10)+543}`;
 }
 function isAdmin() { return Boolean(adminSession && adminSession.phone && adminSession.pin); }
 
-function loadAdminSession() {
-  try { adminSession = JSON.parse(sessionStorage.getItem(ADMIN_STORAGE) || "null"); } catch (e) { adminSession = null; }
-  renderAdminBar();
+function loadUserAndAdmin() {
+    const qUser = (new URLSearchParams(window.location.search).get("user") || "").trim();
+    if (qUser) localStorage.setItem(USER_STORAGE, qUser);
+    try { adminSession = JSON.parse(sessionStorage.getItem(ADMIN_STORAGE) || "null"); } catch (e) { adminSession = null; }
+    renderHeaderBadge();
 }
-function renderAdminBar() {
-  const bar = document.getElementById("adminSessionBar");
-  if (isAdmin()) {
-    bar.style.display = "block";
-    document.getElementById("adminSessionLabel").textContent = `แอดมิน: ${adminSession.name || adminSession.phone}`;
-  } else bar.style.display = "none";
+
+function renderHeaderBadge() {
+    const badge = document.getElementById("userBadge");
+    const label = document.getElementById("displayUserName");
+    const logoutBtn = document.getElementById("logoutAdminHeaderBtn");
+    const authBtn = document.getElementById("btnAdminAuth");
+    if (!badge || !label) return;
+
+    if (reviewId) {
+        badge.style.display = "none";
+        return;
+    }
+
+    if (isAdmin()) {
+        label.textContent = `${adminSession.name || adminSession.phone} (แอดมิน)`;
+        badge.style.display = "inline-flex";
+        if (logoutBtn) logoutBtn.style.display = "inline-flex";
+        if (authBtn) authBtn.style.display = "none";
+        return;
+    }
+
+    if (logoutBtn) logoutBtn.style.display = "none";
+    if (authBtn) authBtn.style.display = "inline-flex";
+
+    const savedUser = (localStorage.getItem(USER_STORAGE) || "").trim();
+    if (savedUser) {
+        label.textContent = savedUser;
+        badge.style.display = "inline-flex";
+    } else {
+        badge.style.display = "none";
+    }
 }
-function logoutAdmin() { sessionStorage.removeItem(ADMIN_STORAGE); adminSession = null; renderAdminBar(); renderMonthList(); }
+
+function logoutAdmin() {
+    sessionStorage.removeItem(ADMIN_STORAGE);
+    adminSession = null;
+    renderHeaderBadge();
+    renderMonthList();
+}
 
 async function ensureAdminAuth() {
-  if (isAdmin()) return adminSession;
-  const { value } = await Swal.fire({
-    title: "ยืนยันตัวตนแอดมิน",
-    html: `<input id="admP" class="form-control mb-2" placeholder="เบอร์โทรแอดมิน"><input id="admK" type="password" class="form-control" placeholder="รหัส PIN">`,
-    showCancelButton: true, confirmButtonText: "ยืนยัน", confirmButtonColor: "#1a5276",
-    preConfirm: () => {
-      const phone = document.getElementById("admP").value.trim(), pin = document.getElementById("admK").value.trim();
-      if (!phone || !pin) { Swal.showValidationMessage("กรอกเบอร์และ PIN"); return false; }
-      return { phone, pin };
-    }
-  });
-  if (!value) return null;
-  setLoading(true);
-  try {
-    const res = await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify({ action: "adminLogin", ...value }) });
-    const out = await res.json();
-    if (out.status === "success") {
-      adminSession = { phone: value.phone, pin: value.pin, name: out.admin?.name || value.phone };
-      sessionStorage.setItem(ADMIN_STORAGE, JSON.stringify(adminSession));
-      renderAdminBar();
-      return adminSession;
-    }
-    Swal.fire({ icon: "error", title: "ยืนยันไม่สำเร็จ", text: out.message || "" });
-    return null;
-  } finally { setLoading(false); }
+    if (isAdmin()) return adminSession;
+    const { value } = await Swal.fire({
+        title: "ยืนยันตัวตนแอดมิน",
+        html: `<input id="admP" class="form-control mb-2" placeholder="เบอร์โทรแอดมิน"><input id="admK" type="password" class="form-control" placeholder="รหัส PIN">`,
+        showCancelButton: true, confirmButtonText: "ยืนยัน", cancelButtonText: "ยกเลิก", confirmButtonColor: "#1a5276",
+        preConfirm: () => {
+            const phone = document.getElementById("admP").value.trim(), pin = document.getElementById("admK").value.trim();
+            if (!phone || !pin) { Swal.showValidationMessage("กรอกเบอร์และ PIN"); return false; }
+            return { phone, pin };
+        }
+    });
+    if (!value) return null;
+    setLoading(true);
+    try {
+        const res = await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify({ action: "adminLogin", ...value }) });
+        const out = await res.json();
+        if (out.status === "success") {
+            adminSession = { phone: value.phone, pin: value.pin, name: out.admin?.name || value.phone };
+            sessionStorage.setItem(ADMIN_STORAGE, JSON.stringify(adminSession));
+            renderHeaderBadge();
+            renderMonthList();
+            return adminSession;
+        }
+        Swal.fire({ icon: "error", title: "ยืนยันไม่สำเร็จ", text: out.message || "" });
+        return null;
+    } finally { setLoading(false); }
 }
 
 function setViewMode(m) {
-  viewMode = m;
-  document.getElementById("calendarViewWrap").style.display = m === "calendar" ? "block" : "none";
-  document.getElementById("listViewWrap").style.display = m === "list" ? "block" : "none";
-  document.getElementById("btnViewCal").classList.toggle("active", m === "calendar");
-  document.getElementById("btnViewList").classList.toggle("active", m === "list");
-  if (m === "list") renderMonthList();
+    viewMode = m;
+    document.getElementById("calendarViewWrap").style.display = m === "calendar" ? "block" : "none";
+    document.getElementById("listViewWrap").style.display = m === "list" ? "block" : "none";
+    document.getElementById("btnViewCal").classList.toggle("active", m === "calendar");
+    document.getElementById("btnViewList").classList.toggle("active", m === "list");
+    if (m === "list") renderMonthList();
 }
+
 function backToMainPortal() {
-  document.getElementById("bookingFormSection").style.display = "none";
-  document.getElementById("reviewSection").style.display = "none";
-  document.getElementById("mainPortalSection").style.display = "block";
-  loadMonthData();
+    document.getElementById("bookingFormSection").style.display = "none";
+    document.getElementById("reviewSection").style.display = "none";
+    document.getElementById("mainPortalSection").style.display = "block";
+    renderHeaderBadge();
+    loadMonthData();
 }
+
 function moveMonth(d) { currentMonth += d; if (currentMonth < 0) { currentMonth = 11; currentYear--; } if (currentMonth > 11) { currentMonth = 0; currentYear++; } loadMonthData(); }
 function goToday() { currentYear = new Date().getFullYear(); currentMonth = new Date().getMonth(); loadMonthData(); }
 
 async function loadMonthData() {
-  const ym = `${currentYear}-${String(currentMonth + 1).padStart(2, "0")}`;
-  document.getElementById("monthLabel").textContent = `${MONTHS_TH[currentMonth]} ${currentYear + 543}`;
-  setLoading(true);
-  try {
-    const res = await fetch(`${SCRIPT_URL}?action=bookings&month=${ym}&_=${Date.now()}`, { cache: "no-store" });
-    const data = await res.json();
-    bookingsCache = Array.isArray(data.bookings) ? data.bookings : [];
-    renderCalendarGrid();
-    if (viewMode === "list") renderMonthList();
-  } finally { setLoading(false); }
+    const ym = `${currentYear}-${String(currentMonth + 1).padStart(2, "0")}`;
+    document.getElementById("monthLabel").textContent = `${MONTHS_TH[currentMonth]} ${currentYear + 543}`;
+    setLoading(true);
+    try {
+        const res = await fetch(`${SCRIPT_URL}?action=bookings&month=${ym}&_=${Date.now()}`, { cache: "no-store" });
+        const data = await res.json();
+        bookingsCache = Array.isArray(data.bookings) ? data.bookings : [];
+        renderCalendarGrid();
+        if (viewMode === "list") renderMonthList();
+    } finally { setLoading(false); }
 }
 
 function renderCalendarGrid() {
-  const grid = document.getElementById("calendarGrid");
-  const firstDay = new Date(currentYear, currentMonth, 1).getDay();
-  const days = new Date(currentYear, currentMonth + 1, 0).getDate();
-  const todayStr = new Date().toISOString().slice(0, 10);
-  let html = "";
-  for (let i = 0; i < firstDay; i++) html += `<div class="cal-day muted"></div>`;
-  for (let d = 1; d <= days; d++) {
-    const ymd = `${currentYear}-${String(currentMonth + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
-    const items = bookingsCache.filter(b => b.startDate <= ymd && b.endDate >= ymd);
-    const chips = items.slice(0, 3).map(b => `<div class="ev-chip">${b.car} • ${b.name}</div>`).join("");
-    html += `<div class="cal-day ${ymd === todayStr ? "today" : ""}" onclick="openDayModal('${ymd}')"><div class="day-num"><span>${d}</span>${items.length ? `<span class="badge rounded-pill text-bg-light">${items.length}</span>` : ""}</div>${chips}</div>`;
-  }
-  grid.innerHTML = html;
+    const grid = document.getElementById("calendarGrid");
+    const firstDay = new Date(currentYear, currentMonth, 1).getDay();
+    const days = new Date(currentYear, currentMonth + 1, 0).getDate();
+    const todayStr = new Date().toISOString().slice(0, 10);
+    let html = "";
+    for (let i = 0; i < firstDay; i++) html += `<div class="cal-day muted"></div>`;
+    for (let d = 1; d <= days; d++) {
+        const ymd = `${currentYear}-${String(currentMonth + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+        const items = bookingsCache.filter(b => b.startDate <= ymd && b.endDate >= ymd);
+        const chips = items.slice(0, 3).map(b => `<div class="ev-chip">${b.car} • ${b.name}</div>`).join("");
+        html += `<div class="cal-day ${ymd === todayStr ? "today" : ""}" onclick="openDayModal('${ymd}')"><div class="day-num"><span>${d}</span>${items.length ? `<span class="badge rounded-pill text-bg-light">${items.length}</span>` : ""}</div>${chips}</div>`;
+    }
+    grid.innerHTML = html;
 }
 
 function renderMonthList() {
-  const admin = isAdmin();
-  document.getElementById("monthListHead").innerHTML = admin
-    ? `<tr><th>วันเวลาเดินทาง</th><th>ผู้ขอ / รถยนต์</th><th>สถานที่ / วัตถุประสงค์</th><th>สถานะ / หมายเหตุ</th><th class="text-end">จัดการ</th></tr>`
-    : `<tr><th>วันเวลาเดินทาง</th><th>ผู้ขอ / รถยนต์</th><th>สถานที่ / วัตถุประสงค์</th></tr>`;
+    const admin = isAdmin();
+    document.getElementById("monthListHead").innerHTML = admin
+        ? `<tr><th>วันเวลาเดินทาง</th><th>ผู้ขอ / รถยนต์</th><th>สถานที่ / วัตถุประสงค์</th><th>สถานะ / หมายเหตุ</th><th class="text-end">จัดการ</th></tr>`
+        : `<tr><th>วันเวลาเดินทาง</th><th>ผู้ขอ / รถยนต์</th><th>สถานที่ / วัตถุประสงค์</th></tr>`;
 
-  const body = document.getElementById("monthListBody");
-  if (!bookingsCache.length) {
-    body.innerHTML = `<tr><td colspan="${admin ? 5 : 3}" class="text-center text-muted py-4">ไม่มีรายการจองในเดือนนี้</td></tr>`;
-    return;
-  }
-  body.innerHTML = bookingsCache.map(b => {
-    if (!admin) {
-      return `<tr>
-        <td><div class="fw-semibold">${fmtDate(b.startDate)}</div><small class="text-muted">${b.startTime} - ${b.endTime} น.</small></td>
-        <td><div class="fw-bold">${b.name}</div><small class="text-muted">${b.car}</small></td>
-        <td><div>${b.location}</div><small class="text-muted">${b.purpose}</small></td>
-      </tr>`;
+    const body = document.getElementById("monthListBody");
+    if (!bookingsCache.length) {
+        body.innerHTML = `<tr><td colspan="${admin ? 5 : 3}" class="text-center text-muted py-4">ไม่มีรายการจองในเดือนนี้</td></tr>`;
+        return;
     }
-    return `<tr>
-      <td><div class="fw-semibold">${fmtDate(b.startDate)}</div><small class="text-muted">${b.startTime} - ${b.endTime} น.</small></td>
-      <td><div class="fw-bold">${b.name}</div><small class="text-muted">${b.car}</small></td>
-      <td><div>${b.location}</div><small class="text-muted">${b.purpose}</small></td>
-      <td><span class="badge text-bg-secondary">${b.status}</span>${b.reviewNote ? `<div class="small text-danger fw-bold mt-1">${b.reviewNote}</div>` : ""}</td>
-      <td class="text-end text-nowrap">
-        <a href="?bookingId=${encodeURIComponent(b.bookingId)}&openExternalBrowser=1" class="btn btn-sm btn-outline-primary">เกษียณ</a>
-        <button type="button" class="btn btn-sm btn-outline-danger" onclick="deleteBookingById('${b.bookingId}')">ลบ</button>
-      </td>
-    </tr>`;
-  }).join("");
+    body.innerHTML = bookingsCache.map(b => {
+        if (!admin) {
+            return `<tr>
+                <td><div class="fw-semibold">${fmtDate(b.startDate)}</div><small class="text-muted">${b.startTime} - ${b.endTime} น.</small></td>
+                <td><div class="fw-bold">${b.name}</div><small class="text-muted">${b.car}</small></td>
+                <td><div>${b.location}</div><small class="text-muted">${b.purpose}</small></td>
+            </tr>`;
+        }
+        return `<tr>
+            <td><div class="fw-semibold">${fmtDate(b.startDate)}</div><small class="text-muted">${b.startTime} - ${b.endTime} น.</small></td>
+            <td><div class="fw-bold">${b.name}</div><small class="text-muted">${b.car}</small></td>
+            <td><div>${b.location}</div><small class="text-muted">${b.purpose}</small></td>
+            <td><span class="badge text-bg-secondary">${b.status}</span>${b.reviewNote ? `<div class="small text-danger fw-bold mt-1">${b.reviewNote}</div>` : ""}</td>
+            <td class="text-end text-nowrap">
+                <a href="?bookingId=${encodeURIComponent(b.bookingId)}&openExternalBrowser=1" class="btn btn-sm btn-outline-primary">เกษียณ</a>
+                <button type="button" class="btn btn-sm btn-outline-danger" onclick="deleteBookingById('${b.bookingId}')">ลบ</button>
+            </td>
+        </tr>`;
+    }).join("");
 }
 
 function openDayModal(ymd) {
-  const items = bookingsCache.filter(b => b.startDate <= ymd && b.endDate >= ymd);
-  const html = items.length
-    ? items.map(b => `<div class="border rounded-3 p-2 mb-2 text-start"><div class="fw-bold">${b.car} — ${b.name}</div><div class="small text-muted">${b.location} (${b.startTime}–${b.endTime} น.)</div></div>`).join("")
-    : `<p class="text-muted">ยังไม่มีรายการจองในวันนี้</p>`;
-  Swal.fire({
-    title: `รายการวันที่ ${fmtDate(ymd)}`, html, showCancelButton: true,
-    confirmButtonText: '<i class="fa-solid fa-plus me-1"></i> จองรถยนต์วันนี้', cancelButtonText: "ปิด", confirmButtonColor: "#1a5276"
-  }).then(r => {
-    if (r.isConfirmed) {
-      ["bookDate","startDate","endDate"].forEach(id => document.getElementById(id).value = ymd);
-      document.getElementById("mainPortalSection").style.display = "none";
-      document.getElementById("bookingFormSection").style.display = "block";
-    }
-  });
+    const items = bookingsCache.filter(b => b.startDate <= ymd && b.endDate >= ymd);
+    const html = items.length
+        ? items.map(b => `<div class="border rounded-3 p-2 mb-2 text-start"><div class="fw-bold">${b.car} — ${b.name}</div><div class="small text-muted">${b.location} (${b.startTime}–${b.endTime} น.)</div></div>`).join("")
+        : `<p class="text-muted">ยังไม่มีรายการจองในวันนี้</p>`;
+    Swal.fire({
+        title: `รายการวันที่ ${fmtDate(ymd)}`,
+        html,
+        showCancelButton: true,
+        confirmButtonText: '<i class="fas fa-plus me-1"></i> จองรถยนต์วันนี้',
+        cancelButtonText: "ปิด",
+        confirmButtonColor: "#1a5276"
+    }).then(r => {
+        if (r.isConfirmed) {
+            ["bookDate","startDate","endDate"].forEach(id => document.getElementById(id).value = ymd);
+            const savedUser = (localStorage.getItem(USER_STORAGE) || "").trim();
+            if (savedUser && !document.getElementById("name").value) document.getElementById("name").value = savedUser;
+            document.getElementById("mainPortalSection").style.display = "none";
+            document.getElementById("bookingFormSection").style.display = "block";
+        }
+    });
 }
 
 async function generateOfficialPdfBase64(data) {
-  document.getElementById("pdfBookDate").textContent = fmtDate(data.bookDate);
-  document.getElementById("pdfName").textContent = data.name;
-  document.getElementById("pdfPos").textContent = data.position;
-  document.getElementById("pdfTel").textContent = data.tel;
-  document.getElementById("pdfCar").textContent = data.car;
-  document.getElementById("pdfLoc").textContent = data.location;
-  document.getElementById("pdfPurpose").textContent = data.purpose;
-  document.getElementById("pdfStart").textContent = `${fmtDate(data.startDate)} ${data.startTime} น.`;
-  document.getElementById("pdfEnd").textContent = `${fmtDate(data.endDate)} ${data.endTime} น.`;
-  document.getElementById("pdfStudents").textContent = data.hasStudents === "มี" ? "มีนักเรียนร่วมเดินทาง" : "ตามเอกสารแนบ";
-  document.getElementById("pdfCase").textContent = data.docCase;
-  document.getElementById("pdfSigner").textContent = `(${data.name})`;
+    document.getElementById("pdfBookDate").textContent = fmtDate(data.bookDate);
+    document.getElementById("pdfName").textContent = data.name;
+    document.getElementById("pdfPos").textContent = data.position;
+    document.getElementById("pdfTel").textContent = data.tel;
+    document.getElementById("pdfCar").textContent = data.car;
+    document.getElementById("pdfLoc").textContent = data.location;
+    document.getElementById("pdfPurpose").textContent = data.purpose;
+    document.getElementById("pdfStart").textContent = `${fmtDate(data.startDate)} ${data.startTime} น.`;
+    document.getElementById("pdfEnd").textContent = `${fmtDate(data.endDate)} ${data.endTime} น.`;
+    document.getElementById("pdfStudents").textContent = data.hasStudents === "มี" ? "มีนักเรียนร่วมเดินทาง" : "ตามเอกสารแนบ";
+    document.getElementById("pdfCase").textContent = data.docCase;
+    document.getElementById("pdfSigner").textContent = `(${data.name})`;
 
-  const el = document.getElementById("officialPdfTemplate");
-  const canvas = await html2canvas(el, { scale: 2, useCORS: true });
-  const imgData = canvas.toDataURL("image/jpeg", 0.92);
-  const { jsPDF } = window.jspdf;
-  const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
-  const w = pdf.internal.pageSize.getWidth();
-  const h = (canvas.height * w) / canvas.width;
-  pdf.addImage(imgData, "JPEG", 0, 0, w, Math.min(h, 297));
-  const dataUri = pdf.output("datauristring");
-  return { base64: dataUri.split(",")[1] || "", previewUrl: URL.createObjectURL(pdf.output("blob")) };
+    const el = document.getElementById("officialPdfTemplate");
+    const canvas = await html2canvas(el, { scale: 2, useCORS: true });
+    const imgData = canvas.toDataURL("image/jpeg", 0.92);
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+    const w = pdf.internal.pageSize.getWidth();
+    const h = (canvas.height * w) / canvas.width;
+    pdf.addImage(imgData, "JPEG", 0, 0, w, Math.min(h, 297));
+    const dataUri = pdf.output("datauristring");
+    return { base64: dataUri.split(",")[1] || "", previewUrl: URL.createObjectURL(pdf.output("blob")) };
 }
 
 document.getElementById("bookingForm").addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const payload = {
-    action: "submit",
-    bookDate: document.getElementById("bookDate").value,
-    car: document.getElementById("car").value,
-    name: document.getElementById("name").value.trim(),
-    tel: document.getElementById("tel").value.trim(),
-    position: document.getElementById("position").value,
-    location: document.getElementById("location").value.trim(),
-    purpose: document.getElementById("purpose").value.trim(),
-    startDate: document.getElementById("startDate").value,
-    startTime: document.getElementById("startTime").value,
-    endDate: document.getElementById("endDate").value,
-    endTime: document.getElementById("endTime").value,
-    hasStudents: document.getElementById("hasStudents").value,
-    docCase: document.getElementById("docCase").value
-  };
+    e.preventDefault();
+    const payload = {
+        action: "submit",
+        bookDate: document.getElementById("bookDate").value,
+        car: document.getElementById("car").value,
+        name: document.getElementById("name").value.trim(),
+        tel: document.getElementById("tel").value.trim(),
+        position: document.getElementById("position").value,
+        location: document.getElementById("location").value.trim(),
+        purpose: document.getElementById("purpose").value.trim(),
+        startDate: document.getElementById("startDate").value,
+        startTime: document.getElementById("startTime").value,
+        endDate: document.getElementById("endDate").value,
+        endTime: document.getElementById("endTime").value,
+        hasStudents: document.getElementById("hasStudents").value,
+        docCase: document.getElementById("docCase").value
+    };
 
-  setLoading(true);
-  let pdfInfo;
-  try { pdfInfo = await generateOfficialPdfBase64(payload); } finally { setLoading(false); }
+    localStorage.setItem(USER_STORAGE, payload.name);
+    renderHeaderBadge();
 
-  const confirm = await Swal.fire({
-    title: "พรีวิวรายละเอียดก่อนยืนยันการจอง",
-    width: 720,
-    html: `
-      <div class="text-start small mb-2">
-        <div><b>ผู้ขอ:</b> ${payload.name} (${payload.position}) โทร. ${payload.tel}</div>
-        <div><b>รถยนต์ / สถานที่:</b> ${payload.car} — ${payload.location}</div>
-        <div><b>วัตถุประสงค์:</b> ${payload.purpose}</div>
-        <div><b>วันเวลา:</b> ${fmtDate(payload.startDate)} ${payload.startTime} น. ถึง ${fmtDate(payload.endDate)} ${payload.endTime} น.</div>
-      </div>
-      <iframe src="${pdfInfo.previewUrl}" style="width:100%;height:340px;border:1px solid #cbd5e1;border-radius:10px;"></iframe>
-    `,
-    showCancelButton: true, confirmButtonText: "ยืนยันส่งคำขอจอง", cancelButtonText: "กลับไปแก้ไข", confirmButtonColor: "#1a5276"
-  });
-  if (!confirm.isConfirmed) return;
+    setLoading(true);
+    let pdfInfo;
+    try { pdfInfo = await generateOfficialPdfBase64(payload); } finally { setLoading(false); }
 
-  payload.pdfBase64 = pdfInfo.base64;
-  setLoading(true);
-  try {
-    const res = await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify(payload) });
-    const out = await res.json();
-    if (out.status === "success") {
-      Swal.fire({ icon: "success", title: "ส่งคำขอเรียบร้อย", text: `รหัส: ${out.result.bookingId}` });
-      e.target.reset();
-      backToMainPortal();
-    } else Swal.fire({ icon: "error", title: "ไม่สำเร็จ", text: out.message || "" });
-  } finally { setLoading(false); }
+    const confirm = await Swal.fire({
+        title: "พรีวิวรายละเอียดก่อนยืนยันการจอง",
+        width: 720,
+        html: `
+            <div class="text-start small mb-2">
+                <div><b>ผู้ขอ:</b> ${payload.name} (${payload.position}) โทร. ${payload.tel}</div>
+                <div><b>รถยนต์ / สถานที่:</b> ${payload.car} — ${payload.location}</div>
+                <div><b>วัตถุประสงค์:</b> ${payload.purpose}</div>
+                <div><b>วันเวลา:</b> ${fmtDate(payload.startDate)} ${payload.startTime} น. ถึง ${fmtDate(payload.endDate)} ${payload.endTime} น.</div>
+            </div>
+            <iframe src="${pdfInfo.previewUrl}" style="width:100%;height:340px;border:1px solid #cbd5e1;border-radius:10px;"></iframe>
+        `,
+        showCancelButton: true,
+        confirmButtonText: "ยืนยันส่งคำขอจอง",
+        cancelButtonText: "กลับไปแก้ไข",
+        confirmButtonColor: "#1a5276"
+    });
+    if (!confirm.isConfirmed) return;
+
+    payload.pdfBase64 = pdfInfo.base64;
+    setLoading(true);
+    try {
+        const res = await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify(payload) });
+        const out = await res.json();
+        if (out.status === "success") {
+            Swal.fire({ icon: "success", title: "ส่งคำขอเรียบร้อย", text: `รหัส: ${out.result.bookingId}` });
+            e.target.reset();
+            backToMainPortal();
+        } else Swal.fire({ icon: "error", title: "ไม่สำเร็จ", text: out.message || "" });
+    } finally { setLoading(false); }
 });
 
 async function initReviewMode(id) {
-  reviewId = id;
-  document.getElementById("mainPortalSection").style.display = "none";
-  document.getElementById("bookingFormSection").style.display = "none";
-  document.getElementById("reviewSection").style.display = "block";
-  setLoading(true);
-  try {
-    const res = await fetch(`${SCRIPT_URL}?action=booking&id=${encodeURIComponent(id)}&_=${Date.now()}`, { cache: "no-store" });
-    const data = await res.json();
-    if (data.status === "success" && data.booking) { currentReviewBooking = data.booking; renderReviewSection(currentReviewBooking); }
-  } finally { setLoading(false); }
+    reviewId = id;
+    renderHeaderBadge();
+    document.getElementById("mainPortalSection").style.display = "none";
+    document.getElementById("bookingFormSection").style.display = "none";
+    document.getElementById("reviewSection").style.display = "block";
+    setLoading(true);
+    try {
+        const res = await fetch(`${SCRIPT_URL}?action=booking&id=${encodeURIComponent(id)}&_=${Date.now()}`, { cache: "no-store" });
+        const data = await res.json();
+        if (data.status === "success" && data.booking) {
+            currentReviewBooking = data.booking;
+            renderReviewSection(currentReviewBooking);
+        }
+    } finally { setLoading(false); }
 }
 
 function renderReviewSection(b) {
-  document.getElementById("revStatusBadge").textContent = b.status || "รออนุมัติ";
-  document.getElementById("revDetails").innerHTML = `
-    <div class="detail-row"><span class="detail-label">รหัสคำขอ</span><span class="detail-val">${b.bookingId}</span></div>
-    <div class="detail-row"><span class="detail-label">ผู้ขอใช้รถ</span><span class="detail-val">${b.name} (${b.position}) โทร. ${b.tel}</span></div>
-    <div class="detail-row"><span class="detail-label">รถยนต์ / สถานที่</span><span class="detail-val">${b.car} — ${b.location}</span></div>
-    <div class="detail-row"><span class="detail-label">วันเวลาเดินทาง</span><span class="detail-val">${fmtDate(b.startDate)} ${b.startTime} น. ถึง ${fmtDate(b.endDate)} ${b.endTime} น.</span></div>
-  `;
-  const noteEl = document.getElementById("revNoteDisplay");
-  if (b.reviewNote) { noteEl.textContent = `หมายเหตุ: ${b.reviewNote}`; noteEl.style.display = "block"; } else noteEl.style.display = "none";
-  const pdfUrl = b.pdfUrl ? `${b.pdfUrl}${b.pdfUrl.includes("?") ? "&" : "?"}v=${Date.now()}` : "#";
-  document.getElementById("revActions").innerHTML = `
-    <a href="${pdfUrl}" target="_blank" class="btn btn-outline-primary py-2 fw-bold">ดูไฟล์ PDF ปัจจุบัน</a>
-    <button type="button" class="btn btn-grad py-2" onclick="uploadReplaceFile()">อัปโหลดไฟล์เกษียณทับไฟล์เดิม</button>
-    <textarea id="revNoteInput" class="form-control" rows="2" placeholder="หมายเหตุ...">${b.reviewNote || ""}</textarea>
-    <div class="row g-2">
-      <div class="col-6"><button type="button" class="btn btn-success w-100 py-2 fw-bold" onclick="decideReview('อนุมัติแล้ว')">อนุมัติแล้ว</button></div>
-      <div class="col-6"><button type="button" class="btn btn-danger w-100 py-2 fw-bold" onclick="decideReview('ไม่อนุมัติ')">ไม่อนุมัติ</button></div>
-    </div>
-    <button type="button" class="btn btn-outline-warning py-2 fw-bold" onclick="reopenReview()">พิจารณาใหม่ (เรียกไฟล์ต้นฉบับ)</button>
-  `;
+    document.getElementById("revStatusBadge").textContent = b.status || "รออนุมัติ";
+    document.getElementById("revDetails").innerHTML = `
+        <div class="detail-row"><span class="detail-label">รหัสคำขอ</span><span class="detail-val">${b.bookingId}</span></div>
+        <div class="detail-row"><span class="detail-label">ผู้ขอใช้รถ</span><span class="detail-val">${b.name} (${b.position}) โทร. ${b.tel}</span></div>
+        <div class="detail-row"><span class="detail-label">รถยนต์ / สถานที่</span><span class="detail-val">${b.car} — ${b.location}</span></div>
+        <div class="detail-row"><span class="detail-label">วันเวลาเดินทาง</span><span class="detail-val">${fmtDate(b.startDate)} ${b.startTime} น. ถึง ${fmtDate(b.endDate)} ${b.endTime} น.</span></div>
+    `;
+    const noteEl = document.getElementById("revNoteDisplay");
+    if (b.reviewNote) { noteEl.textContent = `หมายเหตุ: ${b.reviewNote}`; noteEl.style.display = "block"; } else noteEl.style.display = "none";
+    const pdfUrl = b.pdfUrl ? `${b.pdfUrl}${b.pdfUrl.includes("?") ? "&" : "?"}v=${Date.now()}` : "#";
+    document.getElementById("revActions").innerHTML = `
+        <a href="${pdfUrl}" target="_blank" class="btn btn-outline-primary py-2 fw-bold">ดูไฟล์ PDF ปัจจุบัน</a>
+        <button type="button" class="btn btn-grad py-2" onclick="uploadReplaceFile()">อัปโหลดไฟล์เกษียณทับไฟล์เดิม</button>
+        <textarea id="revNoteInput" class="form-control" rows="2" placeholder="หมายเหตุ...">${b.reviewNote || ""}</textarea>
+        <div class="row g-2">
+            <div class="col-6"><button type="button" class="btn btn-success w-100 py-2 fw-bold" onclick="decideReview('อนุมัติแล้ว')">อนุมัติแล้ว</button></div>
+            <div class="col-6"><button type="button" class="btn btn-danger w-100 py-2 fw-bold" onclick="decideReview('ไม่อนุมัติ')">ไม่อนุมัติ</button></div>
+        </div>
+        <button type="button" class="btn btn-outline-warning py-2 fw-bold" onclick="reopenReview()">พิจารณาใหม่ (เรียกไฟล์ต้นฉบับ)</button>
+    `;
 }
 
 async function uploadReplaceFile() {
-  const auth = await ensureAdminAuth(); if (!auth) return;
-  const { value: f } = await Swal.fire({ title: "เลือกไฟล์ PDF ที่เกษียณแล้ว", input: "file", inputAttributes: { accept: "application/pdf" } });
-  if (!f) return;
-  const base64 = await new Promise(res => { const r = new FileReader(); r.onload = () => res(String(r.result || "").split(",")[1] || ""); r.readAsDataURL(f); });
-  setLoading(true);
-  try {
-    const res = await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify({ action: "replaceReviewedFile", id: reviewId, adminPhone: auth.phone, adminPin: auth.pin, reviewNote: document.getElementById("revNoteInput").value.trim(), fileName: f.name, fileType: f.type || "application/pdf", fileData: base64 }) });
-    const out = await res.json();
-    if (out.status === "success") { currentReviewBooking = out.booking; renderReviewSection(currentReviewBooking); }
-  } finally { setLoading(false); }
+    const auth = await ensureAdminAuth(); if (!auth) return;
+    const { value: f } = await Swal.fire({ title: "เลือกไฟล์ PDF ที่เกษียณแล้ว", input: "file", inputAttributes: { accept: "application/pdf" } });
+    if (!f) return;
+    const base64 = await new Promise(res => { const r = new FileReader(); r.onload = () => res(String(r.result || "").split(",")[1] || ""); r.readAsDataURL(f); });
+    setLoading(true);
+    try {
+        const res = await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify({ action: "replaceReviewedFile", id: reviewId, adminPhone: auth.phone, adminPin: auth.pin, reviewNote: document.getElementById("revNoteInput").value.trim(), fileName: f.name, fileType: f.type || "application/pdf", fileData: base64 }) });
+        const out = await res.json();
+        if (out.status === "success") { currentReviewBooking = out.booking; renderReviewSection(currentReviewBooking); }
+    } finally { setLoading(false); }
 }
 
 async function decideReview(status) {
-  const auth = await ensureAdminAuth(); if (!auth) return;
-  setLoading(true);
-  try {
-    const res = await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify({ action: "updateBooking", id: reviewId, adminPhone: auth.phone, adminPin: auth.pin, updates: { status, reviewNote: document.getElementById("revNoteInput").value.trim() } }) });
-    const out = await res.json();
-    if (out.status === "success") { currentReviewBooking = out.booking; renderReviewSection(currentReviewBooking); }
-  } finally { setLoading(false); }
+    const auth = await ensureAdminAuth(); if (!auth) return;
+    setLoading(true);
+    try {
+        const res = await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify({ action: "updateBooking", id: reviewId, adminPhone: auth.phone, adminPin: auth.pin, updates: { status, reviewNote: document.getElementById("revNoteInput").value.trim() } }) });
+        const out = await res.json();
+        if (out.status === "success") { currentReviewBooking = out.booking; renderReviewSection(currentReviewBooking); }
+    } finally { setLoading(false); }
 }
 
 async function reopenReview() {
-  const auth = await ensureAdminAuth(); if (!auth) return;
-  setLoading(true);
-  try {
-    const res = await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify({ action: "reopenReview", id: reviewId, adminPhone: auth.phone, adminPin: auth.pin }) });
-    const out = await res.json();
-    if (out.status === "success") { currentReviewBooking = out.booking; renderReviewSection(currentReviewBooking); }
-  } finally { setLoading(false); }
+    const auth = await ensureAdminAuth(); if (!auth) return;
+    setLoading(true);
+    try {
+        const res = await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify({ action: "reopenReview", id: reviewId, adminPhone: auth.phone, adminPin: auth.pin }) });
+        const out = await res.json();
+        if (out.status === "success") { currentReviewBooking = out.booking; renderReviewSection(currentReviewBooking); }
+    } finally { setLoading(false); }
 }
 
 async function deleteBookingById(id) {
-  const auth = await ensureAdminAuth(); if (!auth) return;
-  setLoading(true);
-  try {
-    await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify({ action: "deleteBooking", id, adminPhone: auth.phone, adminPin: auth.pin }) });
-    loadMonthData();
-  } finally { setLoading(false); }
+    const auth = await ensureAdminAuth(); if (!auth) return;
+    setLoading(true);
+    try {
+        await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify({ action: "deleteBooking", id, adminPhone: auth.phone, adminPin: auth.pin }) });
+        loadMonthData();
+    } finally { setLoading(false); }
 }
 
 window.addEventListener("DOMContentLoaded", () => {
-  loadAdminSession();
-  const bId = (new URLSearchParams(window.location.search).get("bookingId") || "").trim();
-  if (bId) initReviewMode(bId); else loadMonthData();
+    loadUserAndAdmin();
+    const bId = (new URLSearchParams(window.location.search).get("bookingId") || "").trim();
+    if (bId) initReviewMode(bId); else loadMonthData();
 });
 </script>
 </body>
