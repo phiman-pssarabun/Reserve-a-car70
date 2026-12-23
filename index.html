@@ -258,12 +258,12 @@
 
         #officialPdfTemplate {
             position: fixed; left: -9999px; top: 0; width: 794px; min-height: 1123px;
-            background: #ffffff; color: #000000; padding: 56px 64px;
-            font-family: 'Sarabun', 'TH Sarabun PSK', sans-serif; font-size: 16pt; line-height: 1.5;
+            background: #ffffff; color: #000000; padding: 40px 56px;
+            font-family: 'Sarabun', 'TH Sarabun PSK', sans-serif; font-size: 15.5pt; line-height: 1.42;
         }
-        .pdf-title { text-align: center; font-size: 21pt; font-weight: 700; margin-bottom: 18px; }
-        .pdf-line { margin-bottom: 8px; }
-        .pdf-sign { margin-top: 42px; text-align: center; width: 320px; margin-left: auto; }
+        .pdf-title { text-align: center; font-size: 19pt; font-weight: 700; margin-bottom: 8px; }
+        .pdf-line { margin-bottom: 5px; }
+        .pdf-sign { margin-top: 14px; margin-bottom: 10px; text-align: center; width: 320px; margin-left: auto; }
 
         .site-footer { padding: 20px 10px 10px; text-align: center; font-size: 0.8rem; color: #64748b; }
     </style>
@@ -411,19 +411,62 @@
     </footer>
 </main>
 
+<!-- แม่แบบเอกสารราชการ A4 ฟอนต์สารบรรณ (ปรับเฉพาะส่วนบน ไม่มีรายชื่อผู้ร่วมเดินทาง 1-6) -->
 <div id="officialPdfTemplate">
-    <div class="pdf-title">บันทึกขออนุญาตใช้รถยนต์ส่วนราชการ</div>
-    <div class="pdf-line"><strong>ส่วนราชการ</strong> โรงเรียนพิมานพิทยาสรรค์ สังกัดสำนักงานเขตพื้นที่การศึกษามัธยมศึกษาสตูล</div>
-    <div class="pdf-line"><strong>วันที่</strong> <span id="pdfBookDate">-</span></div>
-    <div class="pdf-line"><strong>ข้าพเจ้า</strong> <span id="pdfName">-</span> &nbsp;&nbsp;<strong>ตำแหน่ง</strong> <span id="pdfPos">-</span> &nbsp;&nbsp;<strong>โทร.</strong> <span id="pdfTel">-</span></div>
-    <div class="pdf-line"><strong>ขออนุญาตใช้</strong> <span id="pdfCar">-</span> &nbsp;&nbsp;<strong>สถานที่</strong> <span id="pdfLoc">-</span></div>
+    <div class="pdf-title">แบบขออนุญาตใช้รถส่วนกลาง</div>
+    <div class="pdf-line" style="text-align:right;"><strong>วันที่</strong> <span id="pdfBookDate">-</span></div>
+    <div class="pdf-line"><strong>เรื่อง</strong> ขออนุญาตใช้รถ</div>
+    <div class="pdf-line"><strong>เรียน</strong> ผู้อำนวยการโรงเรียนพิมานพิทยาสรรค์</div>
+    <div class="pdf-line">
+        ด้วยข้าพเจ้า <span id="pdfName">-</span> &nbsp;&nbsp;<strong>โทร.</strong> <span id="pdfTel">-</span> &nbsp;&nbsp;<strong>ตำแหน่ง</strong> <span id="pdfPos">-</span>
+    </div>
+    <div class="pdf-line">
+        มีความประสงค์จะขออนุญาตใช้ <span id="pdfCar">-</span> &nbsp;&nbsp;<strong>เดินทางไป (สถานที่)</strong> <span id="pdfLoc">-</span>
+    </div>
     <div class="pdf-line"><strong>เพื่อ</strong> <span id="pdfPurpose">-</span></div>
-    <div class="pdf-line"><strong>ตั้งแต่วันที่</strong> <span id="pdfStart">-</span> &nbsp;&nbsp;<strong>ถึงวันที่</strong> <span id="pdfEnd">-</span></div>
-    <div class="pdf-line"><strong>ผู้ร่วมเดินทาง</strong> <span id="pdfStudents">-</span> &nbsp;&nbsp;(กรณีแนบ: <span id="pdfCase">-</span>)</div>
+    <div class="pdf-line">
+        <strong>ในวันที่</strong> <span id="pdfStartDate">-</span> &nbsp;<strong>เวลา</strong> <span id="pdfStartTime">-</span> น. &nbsp;
+        <strong>ถึงวันที่</strong> <span id="pdfEndDate">-</span> &nbsp;<strong>เวลา</strong> <span id="pdfEndTime">-</span> น.
+    </div>
+    <div class="pdf-line">
+        <strong>มีผู้ร่วมเดินทางหรือไม่ :</strong> <span id="pdfStudents">-</span> &nbsp;&nbsp;
+        <strong>(กรณีแนบ :</strong> <span id="pdfCase">-</span> / รายชื่อแนบตามเอกสาร)
+    </div>
     <div class="pdf-sign">
         <div>ลงชื่อ .......................................................</div>
         <div id="pdfSigner">-</div>
-        <div>ผู้ขออนุญาตใช้รถยนต์</div>
+        <div>ผู้ขออนุญาต</div>
+    </div>
+
+    <div style="border-top:1.5px solid #000;padding-top:10px;font-size:14pt;line-height:1.38;">
+        <div style="font-weight:700;margin-bottom:4px;">สำหรับเจ้าหน้าที่</div>
+        <div style="display:flex;justify-content:space-between;gap:12px;">
+            <div>
+                <div>รถตู้โตโยต้า &nbsp; ☐ ว่าง &nbsp; ☐ ไม่ว่าง</div>
+                <div>รถกระบะ 4 ประตู &nbsp; ☐ ว่าง &nbsp; ☐ ไม่ว่าง</div>
+                <div>รถ 6 ล้อ &nbsp; ☐ ว่าง &nbsp; ☐ ไม่ว่าง</div>
+            </div>
+            <div>
+                <div>นายอนุชา อิสระทะ &nbsp; ☐ ว่าง &nbsp; ☐ ไม่ว่าง</div>
+                <div>นายปราโมทย์ แก้วจันทร์ &nbsp; ☐ ว่าง &nbsp; ☐ ไม่ว่าง</div>
+            </div>
+        </div>
+        <div class="pdf-sign" style="margin-top:12px;margin-bottom:8px;">
+            <div>ลงชื่อ .......................................................</div>
+            <div>หัวหน้างานยานพาหนะ</div>
+            <div>(นางสาวกฤษณา เด่นกาญจนศักดิ์)</div>
+        </div>
+
+        <div style="border-top:1px solid #666;padding-top:8px;margin-top:6px;">
+            <div style="font-weight:700;margin-bottom:3px;">ความเห็นผู้อำนวยการ</div>
+            <div>☐ อนุญาตรถ/พนักงานขับรถยนต์ ตามเสนอ</div>
+            <div>☐ ไม่อนุญาต เหตุผลเพราะ .............................................................................</div>
+            <div class="pdf-sign" style="margin-top:12px;margin-bottom:0;">
+                <div>ลงชื่อ .......................................................</div>
+                <div>(นางวนิดา แดงคง)</div>
+                <div>รองผู้อำนวยการโรงเรียนพิมานพิทยาสรรค์</div>
+            </div>
+        </div>
     </div>
 </div>
 
@@ -655,14 +698,16 @@ function openDayModal(ymd) {
 async function generateOfficialPdfBase64(data) {
     document.getElementById("pdfBookDate").textContent = fmtDate(data.bookDate);
     document.getElementById("pdfName").textContent = data.name;
-    document.getElementById("pdfPos").textContent = data.position;
     document.getElementById("pdfTel").textContent = data.tel;
+    document.getElementById("pdfPos").textContent = data.position;
     document.getElementById("pdfCar").textContent = data.car;
     document.getElementById("pdfLoc").textContent = data.location;
     document.getElementById("pdfPurpose").textContent = data.purpose;
-    document.getElementById("pdfStart").textContent = `${fmtDate(data.startDate)} ${data.startTime} น.`;
-    document.getElementById("pdfEnd").textContent = `${fmtDate(data.endDate)} ${data.endTime} น.`;
-    document.getElementById("pdfStudents").textContent = data.hasStudents === "มี" ? "มีนักเรียนร่วมเดินทาง" : "ไม่มีนักเรียนร่วมเดินทาง";
+    document.getElementById("pdfStartDate").textContent = fmtDate(data.startDate);
+    document.getElementById("pdfStartTime").textContent = data.startTime;
+    document.getElementById("pdfEndDate").textContent = fmtDate(data.endDate);
+    document.getElementById("pdfEndTime").textContent = data.endTime;
+    document.getElementById("pdfStudents").textContent = data.hasStudents === "มี" ? "มี" : "ไม่มี";
     document.getElementById("pdfCase").textContent = data.docCase;
     document.getElementById("pdfSigner").textContent = `(${data.name})`;
 
