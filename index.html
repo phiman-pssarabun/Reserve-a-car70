@@ -130,7 +130,7 @@
             justify-content: space-between;
             gap: 10px;
             flex-wrap: wrap;
-            margin-bottom: 16px;
+            margin-bottom: 12px;
         }
 
         .month-label {
@@ -139,6 +139,53 @@
             color: var(--primary);
             min-width: 185px;
             text-align: center;
+        }
+
+        .cal-hint-banner {
+            background: linear-gradient(90deg, #eff6ff, #e0f2fe);
+            border: 1px solid #bae6fd;
+            border-left: 5px solid var(--primary);
+            border-radius: 14px;
+            padding: 10px 14px;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+            color: #0f3d5e;
+            font-size: 0.92rem;
+            font-weight: 600;
+        }
+
+        .legend-wrap {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            font-size: 0.82rem;
+            color: #475569;
+        }
+
+        .legend-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .legend-swatch {
+            width: 14px;
+            height: 14px;
+            border-radius: 4px;
+            border: 1.5px solid #0284c7;
+            background: #e0f2fe;
+            display: inline-block;
+        }
+
+        .legend-swatch.today-swatch {
+            border-color: var(--primary);
+            background: #dbeafe;
+            box-shadow: inset 0 0 0 2px #fff;
         }
 
         .cal-weekdays, .cal-grid {
@@ -158,7 +205,7 @@
         }
 
         .cal-day {
-            min-height: 98px;
+            min-height: 100px;
             background: #ffffff;
             border: 1px solid #e2e8f0;
             border-radius: 14px;
@@ -172,8 +219,35 @@
 
         .cal-day:hover { border-color: var(--primary-light); transform: translateY(-2px); }
         .cal-day.muted { background: #f8fafc; color: #94a3b8; cursor: default; transform: none; }
-        .cal-day.today { border: 2px solid var(--primary); background: #f0f9ff; }
-        .day-num { font-weight: 700; font-size: 0.9rem; display: flex; justify-content: space-between; }
+
+        /* ไฮไลท์วันที่มีการจองแล้ว */
+        .cal-day.has-booking {
+            background: linear-gradient(180deg, #e0f2fe 0%, #f0f9ff 100%);
+            border: 1.5px solid #0284c7;
+            box-shadow: 0 4px 12px rgba(2, 132, 199, 0.12);
+        }
+
+        .cal-day.today {
+            border: 2.5px solid var(--primary);
+            background: #dbeafe;
+        }
+
+        .day-num {
+            font-weight: 700;
+            font-size: 0.92rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .booking-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #0284c7;
+            display: inline-block;
+            margin-right: 4px;
+        }
 
         .ev-chip {
             font-size: 0.74rem;
@@ -183,13 +257,14 @@
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
-            background: #e0f2fe;
+            background: #ffffff;
             color: #0c4a6e;
+            border: 1px solid #bae6fd;
         }
 
         .doc-upload-box {
             background: #f8fafc;
-            border: 1px dashed #cbd5e1;
+            border: 1px dashed #94a3b8;
             border-radius: 16px;
             padding: 14px 16px;
         }
@@ -295,6 +370,17 @@
             </div>
         </div>
 
+        <div class="cal-hint-banner">
+            <div>
+                <i class="fas fa-hand-pointer me-2 text-primary"></i>
+                กดเลือกวันจากปฏิทินเพื่อดูรายการหรือจองรถได้เลยค่ะ
+            </div>
+            <div class="legend-wrap">
+                <span class="legend-item"><span class="legend-swatch"></span> วันที่มีการจองแล้ว</span>
+                <span class="legend-item"><span class="legend-swatch today-swatch"></span> วันนี้</span>
+            </div>
+        </div>
+
         <div id="calendarViewWrap">
             <div class="cal-weekdays">
                 <div>อา.</div><div>จ.</div><div>อ.</div><div>พ.</div><div>พฤ.</div><div>ศ.</div><div>ส.</div>
@@ -338,11 +424,19 @@
                 <div class="col-md-3"><label class="form-label">เวลาเริ่ม</label><input type="time" id="startTime" class="form-control" value="08:00" required></div>
                 <div class="col-md-3"><label class="form-label">วันกลับ</label><input type="date" id="endDate" class="form-control" required></div>
                 <div class="col-md-3"><label class="form-label">เวลากลับ</label><input type="time" id="endTime" class="form-control" value="16:30" required></div>
-                <div class="col-md-6"><label class="form-label">มีนักเรียนร่วมเดินทาง</label><select id="hasStudents" class="form-select"><option value="ไม่มี">ไม่มี</option><option value="มี">มี</option></select></div>
+
+                <!-- เลือก "มีนักเรียนร่วมเดินทางหรือไม่" ก่อน แล้วจึงเลือก "กรณีขอใช้รถ" -->
                 <div class="col-md-6">
-                    <label class="form-label">กรณีเอกสารแนบ</label>
+                    <label class="form-label fw-semibold">1. มีนักเรียนร่วมเดินทางหรือไม่</label>
+                    <select id="hasStudents" class="form-select" onchange="renderDocInputs()">
+                        <option value="ไม่มี">ไม่มีนักเรียนร่วมเดินทาง</option>
+                        <option value="มี">มีนักเรียนร่วมเดินทาง</option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">2. กรณีขอใช้รถ</label>
                     <select id="docCase" class="form-select" onchange="renderDocInputs()">
-                        <option value="ราชการ/กิจกรรมอื่นๆ">ราชการ/กิจกรรมอื่นๆ</option>
+                        <option value="ราชการ/กิจกรรมอื่นๆ">เดินทางไปราชการ/กิจกรรมอื่นๆ</option>
                         <option value="โครงการ">โครงการ</option>
                     </select>
                 </div>
@@ -406,29 +500,44 @@ function fmtDate(ymd) {
 }
 function isAdmin() { return Boolean(adminSession && adminSession.phone && adminSession.pin); }
 
-function renderDocInputs() {
+function getRequiredDocsConfig() {
+    const hasStudents = document.getElementById("hasStudents").value === "มี";
     const docCase = document.getElementById("docCase").value;
-    const labels = docCase === "โครงการ"
-        ? [
-            "คำสั่ง / หนังสืออนุมัติโครงการ",
-            "กำหนดการโครงการ",
-            "หนังสือขออนุญาตผู้ปกครอง",
-            "แบบขออนุญาตนำนักเรียนออกนอกสถานศึกษา"
-          ]
-        : [
-            "หนังสือเข้ามอบหมาย ผอ.",
-            "รายชื่อผู้เดินทางทุกคน",
-            "หนังสือขออนุญาตผู้ปกครอง",
-            "แบบขออนุญาตนำนักเรียนออกนอกสถานศึกษา"
-          ];
+
+    if (docCase === "โครงการ") {
+        const docs = [
+            "คำสั่ง",
+            "กำหนดการ"
+        ];
+        if (hasStudents) {
+            docs.push("หนังสือขออนุญาตผู้ปกครอง", "แบบขออนุญาตนำนักเรียนออกนอกสถานศึกษา");
+        }
+        return docs;
+    }
+
+    const docs = [
+        "หนังสือเข้าที่ ผอ.มอบหมาย",
+        "รายชื่อผู้เดินทางทุกคน"
+    ];
+    if (hasStudents) {
+        docs.push("หนังสือขออนุญาตผู้ปกครอง");
+    }
+    return docs;
+}
+
+function renderDocInputs() {
+    const hasStudents = document.getElementById("hasStudents").value === "มี";
+    const docCase = document.getElementById("docCase").value;
+    const docs = getRequiredDocsConfig();
 
     document.getElementById("docInputsWrap").innerHTML = `
         <div class="fw-semibold small text-primary mb-2">
-            <i class="fas fa-paperclip me-1"></i>เอกสารแนบกรณี: ${docCase} (ไฟล์ PDF ไม่เกิน 50 MB ต่อไฟล์)
+            <i class="fas fa-paperclip me-1"></i>
+            เอกสารแนบสำหรับ: ${docCase} (${hasStudents ? "มีนักเรียนร่วมเดินทาง" : "ไม่มีนักเรียนร่วมเดินทาง"}) — แนบ ${docs.length} รายการ
         </div>
-        ${labels.map((lbl, idx) => `
+        ${docs.map((lbl, idx) => `
             <div class="mb-2">
-                <label class="form-label small fw-semibold mb-1">${idx + 1}. ${lbl}</label>
+                <label class="form-label small fw-semibold mb-1">${idx + 1}. ${lbl} (PDF)</label>
                 <input type="file" class="form-control form-control-sm doc-file" data-idx="${idx}" accept="application/pdf,.pdf">
             </div>
         `).join("")}
@@ -553,8 +662,24 @@ function renderCalendarGrid() {
     for (let d = 1; d <= days; d++) {
         const ymd = `${currentYear}-${String(currentMonth + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
         const items = bookingsCache.filter(b => b.startDate <= ymd && b.endDate >= ymd);
+        const hasBooking = items.length > 0;
         const chips = items.slice(0, 3).map(b => `<div class="ev-chip">${b.car} • ${b.name}</div>`).join("");
-        html += `<div class="cal-day ${ymd === todayStr ? "today" : ""}" onclick="openDayModal('${ymd}')"><div class="day-num"><span>${d}</span>${items.length ? `<span class="badge rounded-pill text-bg-light">${items.length}</span>` : ""}</div>${chips}</div>`;
+        const more = items.length > 3 ? `<div class="small fw-semibold text-primary">+${items.length - 3} รายการ</div>` : "";
+        const cls = [
+            "cal-day",
+            hasBooking ? "has-booking" : "",
+            ymd === todayStr ? "today" : ""
+        ].filter(Boolean).join(" ");
+
+        html += `
+            <div class="${cls}" onclick="openDayModal('${ymd}')">
+                <div class="day-num">
+                    <span>${hasBooking ? `<span class="booking-dot" title="มีการจอง"></span>` : ""}${d}</span>
+                    ${hasBooking ? `<span class="badge rounded-pill text-bg-primary">${items.length}</span>` : ""}
+                </div>
+                ${chips}${more}
+            </div>
+        `;
     }
     grid.innerHTML = html;
 }
@@ -594,7 +719,7 @@ function renderMonthList() {
 function openDayModal(ymd) {
     const items = bookingsCache.filter(b => b.startDate <= ymd && b.endDate >= ymd);
     const html = items.length
-        ? items.map(b => `<div class="border rounded-3 p-2 mb-2 text-start"><div class="fw-bold">${b.car} — ${b.name}</div><div class="small text-muted">${b.location} (${b.startTime}–${b.endTime} น.)</div></div>`).join("")
+        ? items.map(b => `<div class="border rounded-3 p-2 mb-2 text-start bg-light"><div class="fw-bold">${b.car} — ${b.name}</div><div class="small text-muted">${b.location} (${b.startTime}–${b.endTime} น.)</div></div>`).join("")
         : `<p class="text-muted">ยังไม่มีรายการจองในวันนี้</p>`;
     Swal.fire({
         title: `รายการวันที่ ${fmtDate(ymd)}`,
@@ -625,7 +750,7 @@ async function generateOfficialPdfBase64(data) {
     document.getElementById("pdfPurpose").textContent = data.purpose;
     document.getElementById("pdfStart").textContent = `${fmtDate(data.startDate)} ${data.startTime} น.`;
     document.getElementById("pdfEnd").textContent = `${fmtDate(data.endDate)} ${data.endTime} น.`;
-    document.getElementById("pdfStudents").textContent = data.hasStudents === "มี" ? "มีนักเรียนร่วมเดินทาง" : "ตามเอกสารแนบ";
+    document.getElementById("pdfStudents").textContent = data.hasStudents === "มี" ? "มีนักเรียนร่วมเดินทาง" : "ไม่มีนักเรียนร่วมเดินทาง";
     document.getElementById("pdfCase").textContent = data.docCase;
     document.getElementById("pdfSigner").textContent = `(${data.name})`;
 
@@ -699,7 +824,7 @@ document.getElementById("bookingForm").addEventListener("submit", async (e) => {
                 <div><b>รถยนต์ / สถานที่:</b> ${payload.car} — ${payload.location}</div>
                 <div><b>วัตถุประสงค์:</b> ${payload.purpose}</div>
                 <div><b>วันเวลา:</b> ${fmtDate(payload.startDate)} ${payload.startTime} น. ถึง ${fmtDate(payload.endDate)} ${payload.endTime} น.</div>
-                <div><b>เอกสารแนบ (${payload.docCase}):</b> ${attachedCount} ไฟล์</div>
+                <div><b>นักเรียนร่วมเดินทาง:</b> ${payload.hasStudents === "มี" ? "มี" : "ไม่มี"} • <b>กรณี:</b> ${payload.docCase} (แนบ ${attachedCount} ไฟล์)</div>
             </div>
             <iframe src="${pdfInfo.previewUrl}" style="width:100%;height:340px;border:1px solid #cbd5e1;border-radius:10px;"></iframe>
         `,
