@@ -293,7 +293,7 @@
     <section id="mainPortalSection" class="surface-card">
         <div class="toolbar-row">
             <div class="d-flex align-items-center gap-1 gap-md-2 flex-wrap">
-                <button type="button" class="btn btn-sm btn-md-normal btn-outline-primary rounded-pill px-3" onclick="moveMonth(-1)">
+                <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3" onclick="moveMonth(-1)">
                     <i class="fas fa-chevron-left"></i>
                 </button>
                 <div class="month-label" id="monthLabel">-</div>
@@ -579,7 +579,7 @@ function renderCalendarGrid() {
         const hasBooking = items.length > 0;
         const isToday = ymd === todayStr;
 
-        const chips = items.slice(0, 3).map(b => `<div class="ev-chip">${b.car} • ${b.name}</div>`).join("");
+        const chips = items.slice(0, 3).map(b => `<div class="ev-chip">${b.bookingId} • ${b.car} • ${b.name}</div>`).join("");
         const more = items.length > 3 ? `<div class="small fw-bold text-primary">+${items.length - 3} รายการ</div>` : "";
         const dots = hasBooking
             ? `<div class="mobile-dots">${items.slice(0, 3).map(() => `<span class="mobile-dot"></span>`).join("")}${items.length > 3 ? `<span class="mobile-count-badge">${items.length}</span>` : ""}</div>`
@@ -603,7 +603,7 @@ function renderCalendarGrid() {
 function renderMonthList() {
     const admin = isAdmin();
     document.getElementById("monthListHead").innerHTML = admin
-        ? `<tr><th>วันเวลาเดินทาง</th><th>ผู้ขอ / รถยนต์</th><th>สถานที่ / วัตถุประสงค์</th><th>สถานะ / หมายเหตุ</th><th class="text-end">จัดการ</th></tr>`
+        ? `<tr><th>รหัส / วันเวลา</th><th>ผู้ขอ / รถยนต์</th><th>สถานที่ / วัตถุประสงค์</th><th>สถานะ / หมายเหตุ</th><th class="text-end">จัดการ</th></tr>`
         : `<tr><th>วันเวลาเดินทาง</th><th>ผู้ขอ / รถยนต์</th><th>สถานที่ / วัตถุประสงค์</th></tr>`;
 
     const body = document.getElementById("monthListBody");
@@ -620,7 +620,7 @@ function renderMonthList() {
             </tr>`;
         }
         return `<tr>
-            <td><div class="fw-semibold">${fmtDate(b.startDate)}</div><small class="text-muted">${b.startTime} - ${b.endTime} น.</small></td>
+            <td><div class="fw-bold text-primary">${b.bookingId}</div><div class="fw-semibold">${fmtDate(b.startDate)}</div><small class="text-muted">${b.startTime} - ${b.endTime} น.</small></td>
             <td><div class="fw-bold">${b.name}</div><small class="text-muted">${b.car}</small></td>
             <td><div>${b.location}</div><small class="text-muted">${b.purpose}</small></td>
             <td><span class="badge text-bg-secondary">${b.status}</span>${b.reviewNote ? `<div class="small text-danger fw-bold mt-1">${b.reviewNote}</div>` : ""}</td>
@@ -635,7 +635,7 @@ function renderMonthList() {
 function openDayModal(ymd) {
     const items = bookingsCache.filter(b => b.startDate <= ymd && b.endDate >= ymd);
     const html = items.length
-        ? items.map(b => `<div class="border rounded-3 p-2 mb-2 text-start bg-light"><div class="fw-bold">${b.car} — ${b.name}</div><div class="small text-muted">${b.location} (${b.startTime}–${b.endTime} น.)</div></div>`).join("")
+        ? items.map(b => `<div class="border rounded-3 p-2 mb-2 text-start bg-light"><div class="fw-bold">${b.bookingId} • ${b.car} — ${b.name}</div><div class="small text-muted">${b.location} (${b.startTime}–${b.endTime} น.)</div></div>`).join("")
         : `<p class="text-muted">ยังไม่มีรายการจองในวันนี้</p>`;
     Swal.fire({
         title: `รายการวันที่ ${fmtDate(ymd)}`, html, showCancelButton: true,
@@ -779,55 +779,92 @@ function renderReviewSection(b) {
     if (b.reviewNote) { noteEl.textContent = `หมายเหตุ: ${b.reviewNote}`; noteEl.style.display = "block"; } else noteEl.style.display = "none";
     const pdfUrl = b.pdfUrl ? `${b.pdfUrl}${b.pdfUrl.includes("?") ? "&" : "?"}v=${Date.now()}` : "#";
     document.getElementById("revActions").innerHTML = `
-        <a href="${pdfUrl}" target="_blank" class="btn btn-outline-primary py-2 fw-bold">ดูไฟล์ PDF ปัจจุบัน</a>
+        <a href="${pdfUrl}" target="_blank" class="btn btn-outline-primary py-2 fw-bold">ดูไฟล์ PDF ปัจจุบัน (ลิงก์เดิม)</a>
         <button type="button" class="btn btn-grad py-2" onclick="uploadReplaceFile()">อัปโหลดไฟล์เกษียณทับไฟล์เดิม</button>
         <textarea id="revNoteInput" class="form-control" rows="2" placeholder="หมายเหตุ...">${b.reviewNote || ""}</textarea>
         <div class="row g-2">
             <div class="col-6"><button type="button" class="btn btn-success w-100 py-2 fw-bold" onclick="decideReview('อนุมัติแล้ว')">อนุมัติแล้ว</button></div>
             <div class="col-6"><button type="button" class="btn btn-danger w-100 py-2 fw-bold" onclick="decideReview('ไม่อนุมัติ')">ไม่อนุมัติ</button></div>
         </div>
-        <button type="button" class="btn btn-outline-warning py-2 fw-bold" onclick="reopenReview()">พิจารณาใหม่ (เรียกไฟล์ต้นฉบับ)</button>
+        <button type="button" class="btn btn-outline-warning py-2 fw-bold" onclick="reopenReview()">พิจารณาใหม่ (ทับกลับด้วยไฟล์ต้นฉบับ)</button>
     `;
 }
 
 async function uploadReplaceFile() {
-    const auth = await ensureAdminAuth(); if (!auth) return;
     const { value: f } = await Swal.fire({ title: "เลือกไฟล์ PDF ที่เกษียณแล้ว", input: "file", inputAttributes: { accept: "application/pdf" } });
     if (!f) return;
     const base64 = await new Promise(res => { const r = new FileReader(); r.onload = () => res(String(r.result || "").split(",")[1] || ""); r.readAsDataURL(f); });
     setLoading(true);
     try {
-        const res = await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify({ action: "replaceReviewedFile", id: reviewId, adminPhone: auth.phone, adminPin: auth.pin, reviewNote: document.getElementById("revNoteInput").value.trim(), fileName: f.name, fileType: f.type || "application/pdf", fileData: base64 }) });
+        const res = await fetch(SCRIPT_URL, {
+            method: "POST",
+            body: JSON.stringify({
+                action: "replaceReviewedFile",
+                id: reviewId,
+                reviewNote: document.getElementById("revNoteInput").value.trim(),
+                fileName: f.name,
+                fileType: f.type || "application/pdf",
+                fileData: base64
+            })
+        });
         const out = await res.json();
-        if (out.status === "success") { currentReviewBooking = out.booking; renderReviewSection(currentReviewBooking); }
+        if (out.status === "success") {
+            currentReviewBooking = out.booking;
+            renderReviewSection(currentReviewBooking);
+            Swal.fire({ icon: "success", title: "ทับไฟล์เดิมเรียบร้อย", text: "ลิงก์ Google Drive คงเดิมค่ะ" });
+        } else Swal.fire({ icon: "error", title: "ไม่สำเร็จ", text: out.message || "" });
     } finally { setLoading(false); }
 }
 
 async function decideReview(status) {
-    const auth = await ensureAdminAuth(); if (!auth) return;
     setLoading(true);
     try {
-        const res = await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify({ action: "updateBooking", id: reviewId, adminPhone: auth.phone, adminPin: auth.pin, updates: { status, reviewNote: document.getElementById("revNoteInput").value.trim() } }) });
+        const res = await fetch(SCRIPT_URL, {
+            method: "POST",
+            body: JSON.stringify({
+                action: "updateBooking",
+                id: reviewId,
+                updates: { status, reviewNote: document.getElementById("revNoteInput").value.trim() }
+            })
+        });
         const out = await res.json();
-        if (out.status === "success") { currentReviewBooking = out.booking; renderReviewSection(currentReviewBooking); }
+        if (out.status === "success") {
+            currentReviewBooking = out.booking;
+            renderReviewSection(currentReviewBooking);
+            Swal.fire({ icon: "success", title: "บันทึกสถานะแล้ว" });
+        } else Swal.fire({ icon: "error", title: "ไม่สำเร็จ", text: out.message || "" });
     } finally { setLoading(false); }
 }
 
 async function reopenReview() {
-    const auth = await ensureAdminAuth(); if (!auth) return;
     setLoading(true);
     try {
-        const res = await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify({ action: "reopenReview", id: reviewId, adminPhone: auth.phone, adminPin: auth.pin }) });
+        const res = await fetch(SCRIPT_URL, {
+            method: "POST",
+            body: JSON.stringify({ action: "reopenReview", id: reviewId })
+        });
         const out = await res.json();
-        if (out.status === "success") { currentReviewBooking = out.booking; renderReviewSection(currentReviewBooking); }
+        if (out.status === "success") {
+            currentReviewBooking = out.booking;
+            renderReviewSection(currentReviewBooking);
+            Swal.fire({ icon: "success", title: "กู้ไฟล์ต้นฉบับทับเรียบร้อย" });
+        } else Swal.fire({ icon: "error", title: "ไม่สำเร็จ", text: out.message || "" });
     } finally { setLoading(false); }
 }
 
 async function deleteBookingById(id) {
-    const auth = await ensureAdminAuth(); if (!auth) return;
+    const confirm = await Swal.fire({
+        icon: "warning",
+        title: "ยืนยันลบรายการนี้?",
+        text: `รหัส ${id}`,
+        showCancelButton: true,
+        confirmButtonText: "ลบ",
+        cancelButtonText: "ยกเลิก"
+    });
+    if (!confirm.isConfirmed) return;
     setLoading(true);
     try {
-        await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify({ action: "deleteBooking", id, adminPhone: auth.phone, adminPin: auth.pin }) });
+        await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify({ action: "deleteBooking", id }) });
         loadMonthData();
     } finally { setLoading(false); }
 }
