@@ -58,60 +58,70 @@
         }
         @media (min-width: 768px) { .surface-card { padding: 22px; border-radius: 20px; } }
 
-        /* ส่วนหัวปฏิทิน */
-        .cal-hero-header { margin-bottom: 10px; }
+        /* ส่วนหัวปฏิทินสไตล์ภาพตัวอย่าง */
+        .cal-hero-header { margin-bottom: 12px; }
         .cal-hero-title {
-            display: flex; align-items: center; gap: 7px;
-            font-size: 1.18rem; font-weight: 700; color: #0f3d68; margin: 0; white-space: nowrap;
+            display: flex; align-items: center; gap: 8px;
+            font-size: 1.24rem; font-weight: 700; color: #0f3d68; margin: 0; white-space: nowrap;
         }
-        .cal-hero-sub { font-size: 0.8rem; color: #475569; margin-top: 2px; line-height: 1.4; }
+        .cal-hero-sub { font-size: 0.84rem; color: #475569; margin-top: 2px; line-height: 1.4; }
         @media (min-width: 768px) {
             .cal-hero-title { font-size: 1.65rem; }
             .cal-hero-sub { font-size: 0.96rem; }
         }
         .cal-nav-panel {
-            background: #f3f8fc; border: 1px solid #c9e0f2; border-radius: 12px;
-            padding: 9px 11px; margin-bottom: 12px;
+            background: #f6fafe; border: 1.5px solid #cfe2f3; border-radius: 16px;
+            padding: 16px 16px 14px; margin-bottom: 14px;
+            box-shadow: 0 4px 14px rgba(15, 61, 104, 0.04);
         }
         .cal-nav-top {
             display: flex; align-items: center; justify-content: space-between;
-            gap: 8px; flex-wrap: wrap;
+            gap: 10px; flex-wrap: wrap;
         }
-        .cal-nav-btns { display: flex; align-items: center; gap: 5px; flex-wrap: nowrap; }
+        .cal-nav-btns { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; }
         .cal-nav-btn {
-            border: 1px solid #9ec5e3; background: #e8f2fa; color: #0f3d68;
-            font-weight: 600; font-size: 0.78rem; padding: 4px 10px; border-radius: 8px;
+            border: 1.5px solid #a8cde9; background: #e8f2fa; color: #0f3d68;
+            font-weight: 700; font-size: 0.9rem; padding: 8px 16px; border-radius: 12px;
             cursor: pointer; white-space: nowrap; transition: all 0.14s ease;
         }
-        .cal-nav-btn:hover { background: #d4e8f7; }
+        .cal-nav-btn:hover { background: #d8eaf8; }
         .cal-nav-btn.is-active {
-            background: #1a5276; border-color: #1a5276; color: #ffffff;
+            background: #1b4f72; border-color: #1b4f72; color: #ffffff;
+        }
+        .month-label {
+            font-size: 1.32rem; font-weight: 700; color: #0f3d68;
+            white-space: nowrap; width: 100%; text-align: left; margin-top: 12px;
         }
         @media (min-width: 768px) {
-            .cal-nav-btn { font-size: 0.88rem; padding: 5px 13px; }
+            .month-label { width: auto; margin-top: 0; font-size: 1.48rem; text-align: right; }
+            .cal-nav-btn { font-size: 0.95rem; padding: 8px 18px; }
         }
-        .month-label { font-size: 1.06rem; font-weight: 700; color: #0f3d68; text-align: right; white-space: nowrap; }
-        @media (min-width: 768px) { .month-label { font-size: 1.38rem; } }
         .cal-nav-bottom {
             display: flex; align-items: center; justify-content: space-between;
-            gap: 8px; flex-wrap: wrap; margin-top: 8px;
+            gap: 10px; flex-wrap: wrap; margin-top: 12px;
         }
-        .mode-tabs { display: inline-flex; align-items: center; gap: 5px; flex-wrap: nowrap; }
+        .mode-tabs { display: inline-flex; align-items: center; gap: 8px; flex-wrap: nowrap; }
         .mode-tab-btn {
-            border: 1px solid #9ec5e3; background: #e8f2fa; color: #0f3d68;
-            font-weight: 600; font-size: 0.78rem; padding: 5px 11px; border-radius: 8px;
+            border: 1.5px solid #a8cde9; background: #e8f2fa; color: #0f3d68;
+            font-weight: 700; font-size: 0.9rem; padding: 8px 16px; border-radius: 12px;
             cursor: pointer; white-space: nowrap; transition: all 0.14s ease;
         }
-        .mode-tab-btn:hover { background: #d4e8f7; }
+        .mode-tab-btn:hover { background: #d8eaf8; }
         .mode-tab-btn.active {
-            background: #1a5276; color: #ffffff; border-color: #1a5276;
+            background: #1b4f72; color: #ffffff; border-color: #1b4f72;
         }
         @media (min-width: 768px) {
-            .mode-tab-btn { font-size: 0.88rem; padding: 6px 14px; }
+            .mode-tab-btn { font-size: 0.95rem; padding: 8px 18px; }
         }
-        .legend-wrap { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; font-size: 0.74rem; color: #334155; }
-        .legend-item { display: inline-flex; align-items: center; gap: 4px; font-weight: 600; white-space: nowrap; }
-        .legend-dot { width: 8px; height: 8px; border-radius: 999px; display: inline-block; }
+        .legend-wrap {
+            display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+            font-size: 0.86rem; color: #1e293b; width: 100%; margin-top: 10px;
+        }
+        @media (min-width: 768px) {
+            .legend-wrap { width: auto; margin-top: 0; font-size: 0.9rem; }
+        }
+        .legend-item { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; white-space: nowrap; }
+        .legend-dot { width: 11px; height: 11px; border-radius: 999px; display: inline-block; }
         .legend-dot.car-sedan { background: #0284c7; }
         .legend-dot.car-van { background: #0d9488; }
         .legend-dot.car-truck { background: #d97706; }
