@@ -181,11 +181,16 @@
         .swal-classic-cancel { font-size: 0.78rem !important; padding: 7px 14px !important; border-radius: 8px !important; }
         @media (min-width: 768px) {
             .swal-classic-popup { padding: 20px 24px 22px !important; }
+            .swal-detail-wide { width: 92vw !important; max-width: 680px !important; padding: 22px 28px 24px !important; }
             .swal-classic-title { font-size: 1.35rem !important; }
             .swal-classic-confirm, .swal-classic-cancel { font-size: 0.96rem !important; padding: 9px 18px !important; }
         }
         .classic-detail-text { text-align: left; font-size: 0.78rem; line-height: 1.5; color: #1e293b; }
-        @media (min-width: 768px) { .classic-detail-text { font-size: 0.98rem; line-height: 1.65; } }
+        .classic-detail-time { line-height: 1.5; }
+        @media (min-width: 768px) {
+            .classic-detail-text { font-size: 0.98rem; line-height: 1.65; }
+            .classic-detail-time { white-space: nowrap; }
+        }
         .day-car-card {
             background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #0284c7;
             border-radius: 9px; padding: 7px 10px; margin-bottom: 8px; text-align: left;
@@ -811,12 +816,12 @@ function openBookingDetailModal(bookingId, ymd) {
     const driverRow = driverText ? `<div><strong>พนักงานขับรถยนต์:</strong> ${driverText}</div>` : "";
     Swal.fire({
         title: `${b.car} — ${b.name}`,
-        customClass: { popup: "swal-classic-popup", title: "swal-classic-title", confirmButton: "swal-classic-confirm", cancelButton: "swal-classic-cancel" },
+        customClass: { popup: "swal-classic-popup swal-detail-wide", title: "swal-classic-title", confirmButton: "swal-classic-confirm", cancelButton: "swal-classic-cancel" },
         html: `
             <div class="classic-detail-text">
                 <div><strong>สถานที่:</strong> ${b.location}</div>
                 <div><strong>วัตถุประสงค์:</strong> ${b.purpose}</div>
-                <div><strong>วันเวลา:</strong> ${fmtDate(b.startDate)} ${b.startTime} น. – ${fmtDate(b.endDate)} ${b.endTime} น.</div>
+                <div class="classic-detail-time"><strong>วันเวลา:</strong> ${fmtDate(b.startDate)} ${b.startTime} น. – ${fmtDate(b.endDate)} ${b.endTime} น.</div>
                 ${driverRow}
             </div>`,
         showCancelButton: true,
@@ -890,7 +895,7 @@ function openDayModal(ymd) {
                     <div><span class="day-car-badge">${b.car}</span><strong>${b.name}</strong></div>
                     <div><strong>สถานที่:</strong> ${b.location}</div>
                     <div><strong>วัตถุประสงค์:</strong> ${b.purpose}</div>
-                    <div><strong>วันเวลา:</strong> ${fmtDate(b.startDate)} ${b.startTime} น. – ${fmtDate(b.endDate)} ${b.endTime} น.</div>
+                    <div class="classic-detail-time"><strong>วันเวลา:</strong> ${fmtDate(b.startDate)} ${b.startTime} น. – ${fmtDate(b.endDate)} ${b.endTime} น.</div>
                     ${driverLine}
                 </div>`;
         }).join("")
@@ -898,7 +903,7 @@ function openDayModal(ymd) {
 
     Swal.fire({
         title: `วันที่ ${fmtDate(ymd)}`,
-        customClass: { popup: "swal-classic-popup", title: "swal-classic-title", confirmButton: "swal-classic-confirm", cancelButton: "swal-classic-cancel" },
+        customClass: { popup: "swal-classic-popup swal-detail-wide", title: "swal-classic-title", confirmButton: "swal-classic-confirm", cancelButton: "swal-classic-cancel" },
         html,
         showCancelButton: true,
         confirmButtonText: '<i class="fas fa-plus me-1"></i> จองรถวันนี้เพิ่ม',
@@ -1256,14 +1261,17 @@ async function saveDirectorStep() {
             currentReviewBooking = {
                 ...(currentReviewBooking || {}),
                 ...(out.booking || {}),
-                status: (out.booking && out.booking.status) || finalStatus,
+                status: finalStatus,
                 reviewNote: (out.booking && out.booking.reviewNote) || noteText,
                 pdfUrl: (out.booking && out.booking.pdfUrl) || prevUrl
             };
             directorSavedThisSession = true;
+            document.getElementById("revWorkflowBox").innerHTML = "";
             renderReviewSection(currentReviewBooking);
             window.scrollTo({ top: 0, behavior: "smooth" });
             Swal.fire({ icon: "success", title: "บันทึกความเห็นแล้ว", customClass: { popup: "swal-classic-popup", title: "swal-classic-title" } });
+        } else {
+            Swal.fire({ icon: "error", title: "บันทึกไม่สำเร็จ", text: out.message || "", customClass: { popup: "swal-classic-popup", title: "swal-classic-title" } });
         }
     } finally { setLoading(false); }
 }
