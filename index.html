@@ -116,23 +116,24 @@
         .doc-link-item a:hover { color: #1a5276; }
 
         .sig-canvas {
-            width: 100%; height: 155px; border: 2px solid #334155; border-radius: 14px;
+            width: 100%; height: 155px; border: 2px solid #0b3d91; border-radius: 14px;
             background: #ffffff; touch-action: none; cursor: crosshair; display: block;
         }
         .step-box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 16px; padding: 16px; margin-top: 14px; }
 
-        /* แม่แบบ PDF A4: เพิ่มขอบซ้าย-ขวา ลดขนาดหัวข้อลงนิดหน่อย และเพิ่มระยะห่างก่อนลายเซ็น */
+        /* แม่แบบ PDF A4: เพิ่มขอบบน ซ้าย-ขวา ตัวหนาเฉพาะหัวข้อ และเว้นวรรคระหว่างหัวข้อกับเนื้อหา */
         #officialPdfTemplate {
             position: fixed; left: -9999px; top: 0; width: 794px; min-height: 1123px;
-            background: #ffffff; color: #000000; padding: 48px 70px 38px;
-            font-family: 'Sarabun', 'TH Sarabun PSK', sans-serif; font-size: 12pt; line-height: 1.56;
+            background: #ffffff; color: #000000; padding: 62px 82px 42px;
+            font-family: 'Sarabun', 'TH Sarabun PSK', sans-serif; font-size: 12pt; line-height: 1.58;
         }
-        .pdf-title { text-align: center; font-size: 14.5pt; font-weight: 700; margin-bottom: 10px; }
-        .pdf-section-title { font-weight: 700; margin-bottom: 6px; }
-        .pdf-line { margin-bottom: 6px; }
-        .pdf-sign-box { margin-top: 22px; margin-bottom: 12px; text-align: center; width: 310px; margin-left: auto; line-height: 1.45; }
-        .pdf-sig-img { height: 50px; width: auto; max-width: 210px; display: block; margin: 0 auto 2px; object-fit: contain; }
-        .pdf-section { border-top: 1.2px solid #334155; padding-top: 12px; margin-top: 14px; font-size: 11.6pt; line-height: 1.5; }
+        .pdf-title { text-align: center; font-size: 14.5pt; font-weight: 700; margin-bottom: 12px; }
+        .pdf-lbl { font-weight: 700; }
+        .pdf-section-title { font-weight: 700; margin-bottom: 8px; }
+        .pdf-line { margin-bottom: 7px; }
+        .pdf-sign-box { margin-top: 24px; margin-bottom: 12px; text-align: center; width: 310px; margin-left: auto; line-height: 1.48; }
+        .pdf-sig-img { height: 52px; width: auto; max-width: 215px; display: block; margin: 0 auto 2px; object-fit: contain; }
+        .pdf-section { border-top: 1.2px solid #334155; padding-top: 12px; margin-top: 14px; font-size: 11.6pt; line-height: 1.52; }
         .pdf-grid-2 { display: flex; justify-content: space-between; gap: 18px; }
         .pdf-col { flex: 1; }
         .pdf-row-chk { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; }
@@ -167,7 +168,7 @@
 <main class="main-container">
     <section id="mainPortalSection" class="surface-card">
         <div class="toolbar-row">
-            <div class="d-flex align-items-center gap-1 gap-md-2 flex-wrap">
+            <div class="d-flex align-items: center gap-1 gap-md-2 flex-wrap">
                 <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3" onclick="moveMonth(-1)"><i class="fas fa-chevron-left"></i></button>
                 <div class="month-label" id="monthLabel">-</div>
                 <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3" onclick="moveMonth(1)"><i class="fas fa-chevron-right"></i></button>
@@ -252,7 +253,7 @@
                 <div class="col-12">
                     <div class="doc-upload-box">
                         <div class="d-flex justify-content-between align-items-center mb-2">
-                            <span class="fw-semibold text-primary"><i class="fas fa-pen-nib me-1"></i> วาดลายเซ็นผู้ขออนุญาตใช้รถยนต์</span>
+                            <span class="fw-semibold text-primary"><i class="fas fa-pen-nib me-1"></i> วาดลายเซ็นผู้ขออนุญาตใช้รถยนต์ (หมึกสีน้ำเงิน)</span>
                             <button type="button" class="btn btn-sm btn-outline-secondary" onclick="clearPad('requesterPad')">ล้างลายเซ็น</button>
                         </div>
                         <canvas id="requesterPad" class="sig-canvas"></canvas>
@@ -281,38 +282,38 @@
 <!-- แม่แบบ PDF A4 -->
 <div id="officialPdfTemplate">
     <div class="pdf-title">แบบขออนุญาตใช้รถส่วนกลาง</div>
-    <div class="pdf-line" style="text-align:right;">วันที่ <span id="pdfBookDate">-</span></div>
-    <div class="pdf-line">เรื่อง ขอใช้รถ</div>
-    <div class="pdf-line">เรียน ผู้อำนวยการโรงเรียนพิมานพิทยาสรรค์</div>
-    <div class="pdf-line">ด้วยข้าพเจ้า <span id="pdfName">-</span> &nbsp;&nbsp;โทร. <span id="pdfTel">-</span> &nbsp;&nbsp;ตำแหน่ง <span id="pdfPos">-</span></div>
-    <div class="pdf-line">มีความประสงค์ขอใช้รถ <span id="pdfCar">-</span> &nbsp;&nbsp;เดินทางไปสถานที่ <span id="pdfLoc">-</span></div>
-    <div class="pdf-line">เพื่อ <span id="pdfPurpose">-</span></div>
-    <div class="pdf-line">ในวันที่ <span id="pdfStartDate">-</span> &nbsp;&nbsp;เวลา <span id="pdfStartTime">-</span> น. &nbsp;&nbsp;ถึงวันที่ <span id="pdfEndDate">-</span> &nbsp;&nbsp;เวลา <span id="pdfEndTime">-</span> น.</div>
-    <div class="pdf-line">มีผู้ร่วมเดินทางหรือไม่ : <span id="pdfStudents">-</span> &nbsp;&nbsp;(กรณีแนบ : <span id="pdfCase">-</span>)</div>
+    <div class="pdf-line" style="text-align:right;"><span class="pdf-lbl">วันที่</span> <span id="pdfBookDate">-</span></div>
+    <div class="pdf-line"><span class="pdf-lbl">เรื่อง</span> <span id="pdfSubject">ขอใช้รถ</span></div>
+    <div class="pdf-line"><span class="pdf-lbl">เรียน</span> <span id="pdfTo">ผู้อำนวยการโรงเรียนพิมานพิทยาสรรค์</span></div>
+    <div class="pdf-line"><span class="pdf-lbl">ด้วยข้าพเจ้า</span> <span id="pdfName">-</span> &nbsp;&nbsp;<span class="pdf-lbl">โทร.</span> <span id="pdfTel">-</span> &nbsp;&nbsp;<span class="pdf-lbl">ตำแหน่ง</span> <span id="pdfPos">-</span></div>
+    <div class="pdf-line"><span class="pdf-lbl">มีความประสงค์ขอใช้รถ</span> <span id="pdfCar">-</span> &nbsp;&nbsp;<span class="pdf-lbl">เดินทางไปสถานที่</span> <span id="pdfLoc">-</span></div>
+    <div class="pdf-line"><span class="pdf-lbl">เพื่อ</span> <span id="pdfPurpose">-</span></div>
+    <div class="pdf-line"><span class="pdf-lbl">ในวันที่</span> <span id="pdfStartDate">-</span> &nbsp;&nbsp;<span class="pdf-lbl">เวลา</span> <span id="pdfStartTime">-</span> น. &nbsp;&nbsp;<span class="pdf-lbl">ถึงวันที่</span> <span id="pdfEndDate">-</span> &nbsp;&nbsp;<span class="pdf-lbl">เวลา</span> <span id="pdfEndTime">-</span> น.</div>
+    <div class="pdf-line"><span class="pdf-lbl">มีผู้ร่วมเดินทางหรือไม่ :</span> <span id="pdfStudents">-</span> &nbsp;&nbsp;(<span class="pdf-lbl">กรณีแนบ :</span> <span id="pdfCase">-</span>)</div>
 
     <div class="pdf-sign-box">
-        <div>ลงชื่อ <img id="pdfReqSigImg" class="pdf-sig-img" style="display:none;"></div>
+        <div><span class="pdf-lbl">ลงชื่อ</span> <img id="pdfReqSigImg" class="pdf-sig-img" style="display:none;"></div>
         <div id="pdfSigner">-</div>
-        <div>ผู้ขออนุญาต</div>
+        <div class="pdf-lbl">ผู้ขออนุญาต</div>
     </div>
 
     <div id="pdfStaffSection" class="pdf-section" style="display:none;">
         <div class="pdf-section-title">สำหรับเจ้าหน้าที่</div>
         <div class="pdf-grid-2">
             <div class="pdf-col">
-                <div class="pdf-row-chk"><span>รถตู้โตโยต้า</span><span id="chkVan">-</span></div>
-                <div class="pdf-row-chk"><span>รถกระบะ 4 ประตู</span><span id="chkPickup">-</span></div>
-                <div class="pdf-row-chk"><span>รถ 6 ล้อ</span><span id="chkTruck">-</span></div>
+                <div class="pdf-row-chk"><span class="pdf-lbl">รถตู้โตโยต้า</span><span id="chkVan">-</span></div>
+                <div class="pdf-row-chk"><span class="pdf-lbl">รถกระบะ 4 ประตู</span><span id="chkPickup">-</span></div>
+                <div class="pdf-row-chk"><span class="pdf-lbl">รถ 6 ล้อ</span><span id="chkTruck">-</span></div>
             </div>
             <div class="pdf-col">
-                <div class="pdf-row-chk"><span>นายอนุชา อิสระทะ</span><span id="chkDriver1">-</span></div>
-                <div class="pdf-row-chk"><span>นายปราโมทย์ แก้วจันทร์</span><span id="chkDriver2">-</span></div>
+                <div class="pdf-row-chk"><span class="pdf-lbl">นายอนุชา อิสระทะ</span><span id="chkDriver1">-</span></div>
+                <div class="pdf-row-chk"><span class="pdf-lbl">นายปราโมทย์ แก้วจันทร์</span><span id="chkDriver2">-</span></div>
             </div>
         </div>
         <div class="pdf-sign-box">
-            <div>ลงชื่อ <img id="pdfStaffSigImg" class="pdf-sig-img" style="display:none;"></div>
+            <div><span class="pdf-lbl">ลงชื่อ</span> <img id="pdfStaffSigImg" class="pdf-sig-img" style="display:none;"></div>
             <div>(นางสาวกฤษณา เด่นกาญจนศักดิ์)</div>
-            <div>หัวหน้างานยานพาหนะ</div>
+            <div class="pdf-lbl">หัวหน้างานยานพาหนะ</div>
         </div>
     </div>
 
@@ -321,9 +322,9 @@
         <div id="pdfDirDecisionLine" class="pdf-line"></div>
         <div id="pdfDirReasonLine" class="pdf-line" style="display:none;"></div>
         <div class="pdf-sign-box">
-            <div>ลงชื่อ <img id="pdfDirSigImg" class="pdf-sig-img" style="display:none;"></div>
+            <div><span class="pdf-lbl">ลงชื่อ</span> <img id="pdfDirSigImg" class="pdf-sig-img" style="display:none;"></div>
             <div>(นางวนิดา แดงคง)</div>
-            <div>รองผู้อำนวยการโรงเรียนพิมานพิทยาสรรค์</div>
+            <div class="pdf-lbl">รองผู้อำนวยการโรงเรียนพิมานพิทยาสรรค์</div>
         </div>
     </div>
 </div>
@@ -393,7 +394,7 @@ function renderAttachedDocsHtml(b) {
     return `<ul class="doc-link-list">${items}</ul>`;
 }
 
-/* ลายเซ็นคมชัด สีดำหนา และวาดลื่นด้วย midpoint smoothing */
+/* ลายเซ็นหมึกสีน้ำเงินเข้ม เส้นหนาขึ้น และวาดลื่นด้วย midpoint smoothing */
 function initSignaturePad(canvasId) {
     const canvas = document.getElementById(canvasId);
     if (!canvas) return;
@@ -404,10 +405,11 @@ function initSignaturePad(canvasId) {
     canvas.width = cssW * dpr;
     canvas.height = cssH * dpr;
 
+    const inkColor = "#0b3d91";
     const ctx = canvas.getContext("2d");
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.strokeStyle = "#000000";
-    ctx.lineWidth = 3.8;
+    ctx.strokeStyle = inkColor;
+    ctx.lineWidth = 4.6;
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
 
@@ -427,8 +429,8 @@ function initSignaturePad(canvasId) {
         padState[canvasId].lastPt = pt;
         padState[canvasId].lastMid = pt;
         ctx.beginPath();
-        ctx.arc(pt.x, pt.y, 1.9, 0, Math.PI * 2);
-        ctx.fillStyle = "#000000";
+        ctx.arc(pt.x, pt.y, 2.3, 0, Math.PI * 2);
+        ctx.fillStyle = inkColor;
         ctx.fill();
     };
 
@@ -622,7 +624,6 @@ function loadImgPromise(imgEl, dataUrl) {
     });
 }
 
-/* กรณี "ไม่ว่าง" ไม่ใส่เครื่องหมายติ๊กในช่อง */
 function chkPairHtml(status) {
     if (status === "ว่าง") {
         return `<span class="chk-box">✓</span>ว่าง &nbsp; <span class="chk-box"></span>ไม่ว่าง`;
@@ -671,7 +672,7 @@ async function buildPdfFromState(state) {
             ? `<span class="chk-box">✓</span>อนุญาตรถ/พนักงานขับรถยนต์ ตามเสนอ<br><span class="chk-box"></span>ไม่อนุญาต`
             : `<span class="chk-box"></span>อนุญาตรถ/พนักงานขับรถยนต์ ตามเสนอ<br><span class="chk-box">✓</span>ไม่อนุญาต`;
         const reasonEl = document.getElementById("pdfDirReasonLine");
-        if (!ok && state.director.reason) { reasonEl.textContent = `เหตุผลเพราะ : ${state.director.reason}`; reasonEl.style.display = "block"; }
+        if (!ok && state.director.reason) { reasonEl.innerHTML = `<span class="pdf-lbl">เหตุผลเพราะ :</span> ${state.director.reason}`; reasonEl.style.display = "block"; }
         else { reasonEl.textContent = ""; reasonEl.style.display = "none"; }
         await loadImgPromise(document.getElementById("pdfDirSigImg"), state.director.sig || "");
     } else {
@@ -798,7 +799,7 @@ function renderReviewSection(b) {
                     <div class="col-md-5"><select id="driver2Status" class="form-select form-select-sm"><option value="ว่าง">ว่าง</option><option value="ไม่ว่าง">ไม่ว่าง</option></select></div>
                 </div>
                 <div class="d-flex justify-content-between align-items-center mb-1">
-                    <span class="small fw-semibold">วาดลายเซ็นเจ้าหน้าที่</span>
+                    <span class="small fw-semibold">วาดลายเซ็นเจ้าหน้าที่ (หมึกสีน้ำเงิน)</span>
                     <button type="button" class="btn btn-sm btn-outline-secondary" onclick="clearPad('staffPad')">ล้างลายเซ็น</button>
                 </div>
                 <canvas id="staffPad" class="sig-canvas mb-3"></canvas>
@@ -827,7 +828,7 @@ function renderReviewSection(b) {
                     <input id="dirReasonInput" class="form-control" placeholder="ระบุเหตุผลที่ไม่สามารถอนุญาตได้..." style="display:none;">
                 </div>
                 <div class="d-flex justify-content-between align-items-center mb-1">
-                    <span class="small fw-semibold">วาดลายเซ็นลงนามผู้อำนวยการ</span>
+                    <span class="small fw-semibold">วาดลายเซ็นลงนามผู้อำนวยการ (หมึกสีน้ำเงิน)</span>
                     <button type="button" class="btn btn-sm btn-outline-secondary" onclick="clearPad('dirPad')">ล้างลายเซ็น</button>
                 </div>
                 <canvas id="dirPad" class="sig-canvas mb-3"></canvas>
