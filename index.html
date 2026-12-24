@@ -121,7 +121,7 @@
         }
         .step-box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 16px; padding: 16px; margin-top: 14px; }
 
-        /* แม่แบบ PDF A4: เพิ่มขอบบน ซ้าย-ขวา ตัวหนาเฉพาะหัวข้อ และเว้นวรรคระหว่างหัวข้อกับเนื้อหา */
+        /* แม่แบบ PDF A4 */
         #officialPdfTemplate {
             position: fixed; left: -9999px; top: 0; width: 794px; min-height: 1123px;
             background: #ffffff; color: #000000; padding: 62px 82px 42px;
@@ -131,17 +131,19 @@
         .pdf-lbl { font-weight: 700; }
         .pdf-section-title { font-weight: 700; margin-bottom: 8px; }
         .pdf-line { margin-bottom: 7px; }
+        .pdf-dir-decision { line-height: 2.15; margin-bottom: 8px; }
         .pdf-sign-box { margin-top: 24px; margin-bottom: 12px; text-align: center; width: 310px; margin-left: auto; line-height: 1.48; }
         .pdf-sig-img { height: 52px; width: auto; max-width: 215px; display: block; margin: 0 auto 2px; object-fit: contain; }
         .pdf-section { border-top: 1.2px solid #334155; padding-top: 12px; margin-top: 14px; font-size: 11.6pt; line-height: 1.52; }
         .pdf-grid-2 { display: flex; justify-content: space-between; gap: 18px; }
         .pdf-col { flex: 1; }
-        .pdf-row-chk { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; }
+        .pdf-row-chk { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
         .chk-box {
             display: inline-flex; align-items: center; justify-content: center;
-            width: 15px; height: 15px; border: 1.6px solid #000; font-size: 12px; font-weight: 700;
-            line-height: 1; margin-right: 4px; vertical-align: -2px;
+            width: 18px; height: 18px; border: 1.8px solid #000;
+            margin-right: 5px; vertical-align: -4px;
         }
+        .chk-mark { font-size: 16px; font-weight: 700; line-height: 1; transform: translateY(-0.5px); }
 
         .site-footer { padding: 20px 10px 10px; text-align: center; font-size: 0.8rem; color: #64748b; }
     </style>
@@ -292,7 +294,7 @@
     <div class="pdf-line"><span class="pdf-lbl">มีผู้ร่วมเดินทางหรือไม่ :</span> <span id="pdfStudents">-</span> &nbsp;&nbsp;(<span class="pdf-lbl">กรณีแนบ :</span> <span id="pdfCase">-</span>)</div>
 
     <div class="pdf-sign-box">
-        <div><span class="pdf-lbl">ลงชื่อ</span> <img id="pdfReqSigImg" class="pdf-sig-img" style="display:none;"></div>
+        <div><img id="pdfReqSigImg" class="pdf-sig-img" style="display:none;"></div>
         <div id="pdfSigner">-</div>
         <div class="pdf-lbl">ผู้ขออนุญาต</div>
     </div>
@@ -311,7 +313,7 @@
             </div>
         </div>
         <div class="pdf-sign-box">
-            <div><span class="pdf-lbl">ลงชื่อ</span> <img id="pdfStaffSigImg" class="pdf-sig-img" style="display:none;"></div>
+            <div><img id="pdfStaffSigImg" class="pdf-sig-img" style="display:none;"></div>
             <div>(นางสาวกฤษณา เด่นกาญจนศักดิ์)</div>
             <div class="pdf-lbl">หัวหน้างานยานพาหนะ</div>
         </div>
@@ -319,10 +321,10 @@
 
     <div id="pdfDirectorSection" class="pdf-section" style="display:none;">
         <div class="pdf-section-title">ความเห็นผู้อำนวยการ</div>
-        <div id="pdfDirDecisionLine" class="pdf-line"></div>
+        <div id="pdfDirDecisionLine" class="pdf-dir-decision"></div>
         <div id="pdfDirReasonLine" class="pdf-line" style="display:none;"></div>
         <div class="pdf-sign-box">
-            <div><span class="pdf-lbl">ลงชื่อ</span> <img id="pdfDirSigImg" class="pdf-sig-img" style="display:none;"></div>
+            <div><img id="pdfDirSigImg" class="pdf-sig-img" style="display:none;"></div>
             <div>(นางวนิดา แดงคง)</div>
             <div class="pdf-lbl">รองผู้อำนวยการโรงเรียนพิมานพิทยาสรรค์</div>
         </div>
@@ -394,7 +396,6 @@ function renderAttachedDocsHtml(b) {
     return `<ul class="doc-link-list">${items}</ul>`;
 }
 
-/* ลายเซ็นหมึกสีน้ำเงินเข้ม เส้นหนาขึ้น และวาดลื่นด้วย midpoint smoothing */
 function initSignaturePad(canvasId) {
     const canvas = document.getElementById(canvasId);
     if (!canvas) return;
@@ -624,11 +625,13 @@ function loadImgPromise(imgEl, dataUrl) {
     });
 }
 
+function chkBoxHtml(checked) {
+    return `<span class="chk-box">${checked ? `<span class="chk-mark">✓</span>` : ""}</span>`;
+}
+
 function chkPairHtml(status) {
-    if (status === "ว่าง") {
-        return `<span class="chk-box">✓</span>ว่าง &nbsp; <span class="chk-box"></span>ไม่ว่าง`;
-    }
-    return `<span class="chk-box"></span>ว่าง &nbsp; <span class="chk-box"></span>ไม่ว่าง`;
+    const isFree = status === "ว่าง";
+    return `${chkBoxHtml(isFree)}ว่าง &nbsp; ${chkBoxHtml(false)}ไม่ว่าง`;
 }
 
 async function buildPdfFromState(state) {
@@ -653,7 +656,7 @@ async function buildPdfFromState(state) {
     if (state.staff && state.staff.signed) {
         staffSec.style.display = "block";
         const carSt = state.staff.carStatus || "ว่าง";
-        const blankPair = `<span class="chk-box"></span>ว่าง &nbsp; <span class="chk-box"></span>ไม่ว่าง`;
+        const blankPair = `${chkBoxHtml(false)}ว่าง &nbsp; ${chkBoxHtml(false)}ไม่ว่าง`;
         document.getElementById("chkVan").innerHTML = state.car === "รถตู้" ? chkPairHtml(carSt) : blankPair;
         document.getElementById("chkPickup").innerHTML = state.car === "รถ 4 ประตู" ? chkPairHtml(carSt) : blankPair;
         document.getElementById("chkTruck").innerHTML = state.car === "รถ 6 ล้อ" ? chkPairHtml(carSt) : blankPair;
@@ -668,9 +671,9 @@ async function buildPdfFromState(state) {
     if (state.director && state.director.decision) {
         dirSec.style.display = "block";
         const ok = state.director.decision === "อนุญาต";
-        document.getElementById("pdfDirDecisionLine").innerHTML = ok
-            ? `<span class="chk-box">✓</span>อนุญาตรถ/พนักงานขับรถยนต์ ตามเสนอ<br><span class="chk-box"></span>ไม่อนุญาต`
-            : `<span class="chk-box"></span>อนุญาตรถ/พนักงานขับรถยนต์ ตามเสนอ<br><span class="chk-box">✓</span>ไม่อนุญาต`;
+        document.getElementById("pdfDirDecisionLine").innerHTML =
+            `${chkBoxHtml(ok)}อนุญาตรถ/พนักงานขับรถยนต์ ตามเสนอ<br>` +
+            `${chkBoxHtml(!ok)}ไม่อนุญาต`;
         const reasonEl = document.getElementById("pdfDirReasonLine");
         if (!ok && state.director.reason) { reasonEl.innerHTML = `<span class="pdf-lbl">เหตุผลเพราะ :</span> ${state.director.reason}`; reasonEl.style.display = "block"; }
         else { reasonEl.textContent = ""; reasonEl.style.display = "none"; }
