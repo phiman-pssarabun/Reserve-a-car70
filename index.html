@@ -14,7 +14,7 @@
 
     <style>
         :root {
-            --primary: #1a5276; --primary-light: #0284c7; --bg: #eef3f8; --white: #ffffff;
+            --primary: #1a5276; --primary-dark: #0f3d5e; --primary-light: #0284c7; --bg: #eef3f8; --white: #ffffff;
             --main-gradient: linear-gradient(135deg, #1a5276, #0284c7);
         }
         body {
@@ -58,45 +58,55 @@
         }
         @media (min-width: 768px) { .surface-card { padding: 22px; border-radius: 20px; } }
 
-        /* ส่วนหัวปฏิทินสไตล์คล้ายภาพแนบ */
+        /* ส่วนหัวปฏิทิน */
         .cal-hero-header { margin-bottom: 12px; }
         .cal-hero-title {
             display: flex; align-items: center; gap: 8px;
-            font-size: 1.32rem; font-weight: 700; color: #0f3d68; margin: 0;
+            font-size: 1.24rem; font-weight: 700; color: #0f3d68; margin: 0; white-space: nowrap;
         }
-        .cal-hero-sub { font-size: 0.86rem; color: #64748b; margin-top: 2px; }
+        .cal-hero-sub { font-size: 0.84rem; color: #475569; margin-top: 3px; line-height: 1.45; }
         @media (min-width: 768px) {
             .cal-hero-title { font-size: 1.65rem; }
             .cal-hero-sub { font-size: 0.96rem; }
         }
         .cal-nav-panel {
-            background: #f4f9fd; border: 1px solid #c9e2f5; border-radius: 12px;
-            padding: 10px 12px; margin-bottom: 14px;
+            background: #f1f7fc; border: 1.5px solid #bcd9f0; border-radius: 14px;
+            padding: 11px 12px; margin-bottom: 14px;
         }
         .cal-nav-top {
             display: flex; align-items: center; justify-content: space-between;
             gap: 8px; flex-wrap: wrap;
         }
-        .cal-nav-btns { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-        .cal-nav-link {
-            background: transparent; border: none; color: #0f4c81; font-weight: 600;
-            font-size: 0.95rem; padding: 2px 4px; cursor: pointer;
+        .cal-nav-btns { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+        .cal-nav-btn {
+            border: 1.5px solid var(--primary); background: var(--primary); color: #ffffff;
+            font-weight: 600; font-size: 0.86rem; padding: 5px 12px; border-radius: 9px;
+            cursor: pointer; white-space: nowrap; transition: all 0.14s ease;
         }
-        .cal-nav-link:hover { color: #0284c7; text-decoration: underline; }
-        .month-label { font-size: 1.15rem; font-weight: 700; color: #0f3d68; text-align: right; }
+        .cal-nav-btn:hover { background: var(--primary-dark); border-color: var(--primary-dark); }
+        .cal-nav-btn.is-active {
+            background: #082f49; border-color: #082f49;
+            box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.35);
+        }
+        .month-label { font-size: 1.15rem; font-weight: 700; color: #0f3d68; text-align: right; white-space: nowrap; }
         @media (min-width: 768px) { .month-label { font-size: 1.4rem; } }
         .cal-nav-bottom {
             display: flex; align-items: center; justify-content: space-between;
-            gap: 8px; flex-wrap: wrap; margin-top: 8px;
+            gap: 8px; flex-wrap: wrap; margin-top: 10px;
         }
-        .mode-tabs { display: inline-flex; align-items: center; gap: 4px; }
+        .mode-tabs { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
         .mode-tab-btn {
-            border: none; background: transparent; color: #1e3a5f; font-weight: 600;
-            font-size: 0.9rem; padding: 6px 12px; border-radius: 8px; cursor: pointer;
+            border: 1.5px solid var(--primary); background: #e0f0fb; color: #0f3d68;
+            font-weight: 700; font-size: 0.86rem; padding: 6px 13px; border-radius: 9px;
+            cursor: pointer; white-space: nowrap; transition: all 0.14s ease;
         }
-        .mode-tab-btn.active { background: #ffffff; color: #0f3d68; box-shadow: 0 1px 4px rgba(15,23,42,0.08); }
-        .legend-wrap { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 0.76rem; color: #475569; }
-        .legend-item { display: inline-flex; align-items: center; gap: 4px; font-weight: 600; }
+        .mode-tab-btn:hover { background: #cce5f7; }
+        .mode-tab-btn.active {
+            background: var(--primary); color: #ffffff; border-color: var(--primary-dark);
+            box-shadow: 0 3px 8px rgba(15, 61, 104, 0.25);
+        }
+        .legend-wrap { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 0.78rem; color: #334155; }
+        .legend-item { display: inline-flex; align-items: center; gap: 4px; font-weight: 600; white-space: nowrap; }
         .legend-dot { width: 9px; height: 9px; border-radius: 999px; display: inline-block; }
         .legend-dot.car-sedan { background: #0284c7; }
         .legend-dot.car-van { background: #0d9488; }
@@ -106,9 +116,9 @@
         .cal-board { border: 1px solid #d5e0ea; border-radius: 10px; overflow: hidden; background: #ffffff; }
         .cal-weekdays, .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0; }
         .cal-weekdays div {
-            text-align: center; font-weight: 600; font-size: 0.82rem; color: #334155;
-            background: #f8fafc; padding: 9px 2px; border-bottom: 1px solid #d5e0ea;
-            border-right: 1px solid #e6edf3;
+            text-align: center; font-weight: 600; font-size: 0.76rem; color: #334155;
+            background: #f8fafc; padding: 9px 1px; border-bottom: 1px solid #d5e0ea;
+            border-right: 1px solid #e6edf3; white-space: nowrap;
         }
         .cal-weekdays div:last-child { border-right: none; }
         @media (min-width: 768px) { .cal-weekdays div { font-size: 0.96rem; padding: 11px 6px; } }
@@ -116,29 +126,31 @@
         .cal-day {
             min-height: 76px; background: #ffffff;
             border-right: 1px solid #e6edf3; border-bottom: 1px solid #e6edf3;
-            padding: 4px 4px 5px; cursor: pointer; transition: background-color 0.14s ease;
+            padding: 4px 3px 5px; cursor: pointer; transition: background-color 0.14s ease;
             display: flex; flex-direction: column; gap: 3px; min-width: 0;
         }
         .cal-day:nth-child(7n) { border-right: none; }
         .cal-day:hover { background: #f8fbff; }
         .cal-day.muted { background: #fbfcfd; color: #94a3b8; }
         .cal-day.muted .day-num { color: #94a3b8; font-weight: 500; }
-        .cal-day.today { background: #e8f3fc; }
+        .cal-day.today { background: #dceefa; box-shadow: inset 0 0 0 1.5px #0284c7; }
         @media (min-width: 768px) { .cal-day { min-height: 114px; padding: 6px 7px; } }
 
         .day-num {
-            display: flex; align-items: center; justify-content: flex-end; gap: 3px;
-            font-weight: 700; font-size: 0.86rem; color: #1e293b; line-height: 1.1;
+            display: flex; align-items: center; justify-content: flex-end; gap: 2px;
+            font-weight: 700; font-size: 0.84rem; color: #1e293b; line-height: 1.1;
         }
-        @media (min-width: 768px) { .day-num { font-size: 0.98rem; } }
+        @media (min-width: 768px) { .day-num { font-size: 0.98rem; gap: 4px; } }
         .today-pill {
-            background: #0284c7; color: #fff; border-radius: 999px;
-            padding: 1px 5px; font-size: 0.6rem; font-weight: 600;
+            background: #0f3d68; color: #ffffff; border-radius: 999px;
+            padding: 1px 5px; font-size: 0.56rem; font-weight: 600;
+            white-space: nowrap; flex-shrink: 0; line-height: 1.3;
         }
+        @media (min-width: 768px) { .today-pill { font-size: 0.66rem; padding: 1px 6px; } }
 
         .ev-chip {
             display: block; width: 100%; text-align: left; border: none;
-            font-size: 0.68rem; font-weight: 600; padding: 2px 5px; border-radius: 5px;
+            font-size: 0.66rem; font-weight: 600; padding: 2px 4px; border-radius: 5px;
             white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #ffffff;
             line-height: 1.3; cursor: pointer;
         }
@@ -148,6 +160,11 @@
         .ev-chip.car-truck { background: #d97706; }
         .ev-chip.car-other { background: #475569; }
         .more-chip { font-size: 0.66rem; font-weight: 700; color: #0284c7; padding-left: 2px; }
+
+        .form-top-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 14px; }
+        .form-heading { font-size: 1.06rem; font-weight: 700; color: var(--primary); margin: 0; }
+        @media (min-width: 768px) { .form-heading { font-size: 1.3rem; } }
+        .btn-back-cal { white-space: nowrap; flex-shrink: 0; font-size: 0.85rem; }
 
         .doc-upload-box { background: #f8fafc; border: 1.5px dashed #64748b; border-radius: 16px; padding: 14px 16px; }
         .btn-grad { background: var(--main-gradient); color: #ffffff; border: none; border-radius: 14px; font-weight: 700; }
@@ -173,7 +190,7 @@
         }
         .step-box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 16px; padding: 14px 16px; margin-top: 14px; }
         .action-btn-lg { font-size: 0.95rem; white-space: nowrap; }
-        .swal-title-mobile { font-size: 1.25rem !important; line-height: 1.35 !important; }
+        .swal-title-mobile { font-size: 1.15rem !important; line-height: 1.38 !important; }
 
         /* แม่แบบ PDF A4 */
         #officialPdfTemplate {
@@ -232,7 +249,7 @@
                     <h2 class="cal-hero-title"><i class="fas fa-calendar-days text-primary"></i> ปฏิทินจองรถยนต์</h2>
                     <div class="cal-hero-sub">คลิกวันที่หรือรายการจองเพื่อดูรายละเอียดและจองรถได้เลยค่ะ</div>
                 </div>
-                <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3" id="btnAdminAuth" onclick="ensureAdminAuth()">
+                <button type="button" class="btn btn-sm btn-outline-primary fw-semibold rounded-pill px-3" id="btnAdminAuth" onclick="ensureAdminAuth()">
                     <i class="fas fa-user-shield me-1"></i> แอดมิน
                 </button>
             </div>
@@ -241,9 +258,9 @@
         <div class="cal-nav-panel">
             <div class="cal-nav-top">
                 <div class="cal-nav-btns">
-                    <button type="button" class="cal-nav-link" onclick="moveMonth(-1)">ก่อนหน้า</button>
-                    <button type="button" class="cal-nav-link" onclick="goToday()">วันนี้</button>
-                    <button type="button" class="cal-nav-link" onclick="moveMonth(1)">ถัดไป</button>
+                    <button type="button" class="cal-nav-btn" id="btnNavPrev" onclick="moveMonth(-1, 'prev')">ก่อนหน้า</button>
+                    <button type="button" class="cal-nav-btn is-active" id="btnNavToday" onclick="goToday()">วันนี้</button>
+                    <button type="button" class="cal-nav-btn" id="btnNavNext" onclick="moveMonth(1, 'next')">ถัดไป</button>
                 </div>
                 <div class="month-label" id="monthLabel">-</div>
             </div>
@@ -278,9 +295,9 @@
     </section>
 
     <section id="bookingFormSection" class="surface-card" style="display:none;max-width:860px;margin:0 auto;">
-        <div class="d-flex justify-content-between align-items-center mb-3">
-            <h4 class="fw-bold m-0" style="color:var(--primary);">แบบฟอร์มขออนุญาตใช้รถยนต์</h4>
-            <button type="button" class="btn btn-outline-secondary rounded-pill px-3" onclick="backToMainPortal()">กลับปฏิทิน</button>
+        <div class="form-top-bar">
+            <h4 class="form-heading">แบบฟอร์มขออนุญาตใช้รถยนต์</h4>
+            <button type="button" class="btn btn-sm btn-outline-primary fw-semibold rounded-pill px-3 btn-back-cal" onclick="backToMainPortal()">กลับปฏิทิน</button>
         </div>
         <form id="bookingForm">
             <div class="row g-3">
@@ -591,6 +608,7 @@ async function ensureAdminAuth() {
         title: "ยืนยันตัวตนแอดมิน",
         html: `<input id="admP" class="form-control mb-2" placeholder="เบอร์โทรแอดมิน"><input id="admK" type="password" class="form-control" placeholder="รหัส PIN">`,
         showCancelButton: true, confirmButtonText: "ยืนยัน", cancelButtonText: "ยกเลิก", confirmButtonColor: "#1a5276",
+        customClass: { title: "swal-title-mobile" },
         preConfirm: () => {
             const phone = document.getElementById("admP").value.trim(), pin = document.getElementById("admK").value.trim();
             if (!phone || !pin) { Swal.showValidationMessage("กรอกเบอร์และ PIN"); return false; }
@@ -607,8 +625,14 @@ async function ensureAdminAuth() {
             sessionStorage.setItem(ADMIN_STORAGE, JSON.stringify(adminSession));
             renderHeaderBadge(); renderMonthList(); return adminSession;
         }
-        Swal.fire({ icon: "error", title: "ยืนยันไม่สำเร็จ", text: out.message || "" }); return null;
+        Swal.fire({ icon: "error", title: "ยืนยันไม่สำเร็จ", text: out.message || "", customClass: { title: "swal-title-mobile" } }); return null;
     } finally { setLoading(false); }
+}
+
+function setActiveNavButton(id) {
+    ["btnNavPrev", "btnNavToday", "btnNavNext"].forEach(btnId => {
+        document.getElementById(btnId)?.classList.toggle("is-active", btnId === id);
+    });
 }
 
 function setViewMode(m) {
@@ -627,8 +651,20 @@ function backToMainPortal() {
     renderHeaderBadge(); loadMonthData();
 }
 
-function moveMonth(d) { currentMonth += d; if (currentMonth < 0) { currentMonth = 11; currentYear--; } if (currentMonth > 11) { currentMonth = 0; currentYear++; } loadMonthData(); }
-function goToday() { currentYear = new Date().getFullYear(); currentMonth = new Date().getMonth(); loadMonthData(); }
+function moveMonth(d, btnKey) {
+    currentMonth += d;
+    if (currentMonth < 0) { currentMonth = 11; currentYear--; }
+    if (currentMonth > 11) { currentMonth = 0; currentYear++; }
+    setActiveNavButton(btnKey === "prev" ? "btnNavPrev" : "btnNavNext");
+    loadMonthData();
+}
+
+function goToday() {
+    currentYear = new Date().getFullYear();
+    currentMonth = new Date().getMonth();
+    setActiveNavButton("btnNavToday");
+    loadMonthData();
+}
 
 async function loadMonthData() {
     const ym = `${currentYear}-${String(currentMonth + 1).padStart(2, "0")}`;
@@ -696,6 +732,7 @@ function openBookingDetailModal(bookingId, ymd) {
     if (!b) { openDayModal(ymd); return; }
     Swal.fire({
         title: `${b.car} — ${b.name}`,
+        customClass: { title: "swal-title-mobile" },
         html: `
             <div class="text-start small">
                 <div class="mb-1"><strong>สถานที่:</strong> ${b.location}</div>
@@ -736,7 +773,7 @@ function startBookingOnDate(ymd) {
 function openDayModal(ymd) {
     const items = bookingsCache.filter(b => b.startDate <= ymd && b.endDate >= ymd);
     const html = items.length ? items.map(b => `<div class="border rounded-3 p-2 mb-2 text-start bg-light"><div class="fw-bold">${b.car} — ${b.name}</div><div class="small text-muted">${b.location} (${b.startTime}–${b.endTime} น.)</div></div>`).join("") : `<p class="text-muted">ยังไม่มีรายการจองในวันนี้</p>`;
-    Swal.fire({ title: `รายการวันที่ ${fmtDate(ymd)}`, html, showCancelButton: true, confirmButtonText: '<i class="fas fa-plus me-1"></i> จองรถยนต์วันนี้', cancelButtonText: "ปิด", confirmButtonColor: "#1a5276" }).then(r => {
+    Swal.fire({ title: `วันที่ ${fmtDate(ymd)}`, customClass: { title: "swal-title-mobile" }, html, showCancelButton: true, confirmButtonText: '<i class="fas fa-plus me-1"></i> จองรถยนต์วันนี้', cancelButtonText: "ปิด", confirmButtonColor: "#1a5276" }).then(r => {
         if (r.isConfirmed) startBookingOnDate(ymd);
     });
 }
@@ -863,7 +900,7 @@ document.getElementById("bookingForm").addEventListener("submit", async (e) => {
     try { pdfInfo = await buildPdfFromState(payload); } finally { setLoading(false); }
 
     const confirm = await Swal.fire({
-        title: "พรีวิวแบบคำขอ", width: 720,
+        title: "พรีวิวแบบคำขอ", width: 720, customClass: { title: "swal-title-mobile" },
         html: `<iframe src="${pdfInfo.previewUrl}" style="width:100%;height:380px;border:1px solid #cbd5e1;border-radius:10px;"></iframe>`,
         showCancelButton: true, confirmButtonText: "ยืนยันส่งคำขอจอง", cancelButtonText: "กลับไปแก้ไข", confirmButtonColor: "#1a5276"
     });
@@ -877,7 +914,7 @@ document.getElementById("bookingForm").addEventListener("submit", async (e) => {
         if (out.status === "success") {
             Swal.fire({ icon: "success", title: "ส่งคำขอเรียบร้อย", text: `รหัส: ${out.result.bookingId}`, customClass: { title: "swal-title-mobile" } });
             e.target.reset(); clearPad("requesterPad"); renderDocInputs(); backToMainPortal();
-        } else Swal.fire({ icon: "error", title: "ไม่สำเร็จ", text: out.message || "" });
+        } else Swal.fire({ icon: "error", title: "ไม่สำเร็จ", text: out.message || "", customClass: { title: "swal-title-mobile" } });
     } finally { setLoading(false); }
 });
 
@@ -1118,7 +1155,7 @@ async function reopenReview(stage) {
 }
 
 async function deleteBookingById(id) {
-    const confirm = await Swal.fire({ icon: "warning", title: "ยืนยันลบรายการนี้?", text: `รหัส ${id}`, showCancelButton: true, confirmButtonText: "ลบ", cancelButtonText: "ยกเลิก" });
+    const confirm = await Swal.fire({ icon: "warning", title: "ยืนยันลบรายการนี้?", text: `รหัส ${id}`, showCancelButton: true, confirmButtonText: "ลบ", cancelButtonText: "ยกเลิก", customClass: { title: "swal-title-mobile" } });
     if (!confirm.isConfirmed) return;
     setLoading(true);
     try { await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify({ action: "deleteBooking", id }) }); loadMonthData(); } finally { setLoading(false); }
