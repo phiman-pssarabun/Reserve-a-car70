@@ -68,6 +68,10 @@
         .legend-item { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; }
         .legend-swatch { width: 13px; height: 13px; border-radius: 4px; border: 2px solid #0369a1; background: #bae6fd; display: inline-block; }
         .legend-swatch.today-swatch { border-color: #1a5276; background: #1a5276; }
+        .legend-swatch.car-sedan { border-color: #0369a1; background: #0369a1; }
+        .legend-swatch.car-van { border-color: #0f766e; background: #0f766e; }
+        .legend-swatch.car-truck { border-color: #b45309; background: #b45309; }
+
         .cal-weekdays, .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
         @media (min-width: 768px) { .cal-weekdays, .cal-grid { gap: 8px; } }
         .cal-weekdays div { text-align: center; font-weight: 700; font-size: 0.82rem; color: #ffffff; background: var(--primary); padding: 7px 2px; border-radius: 9px; }
@@ -78,16 +82,27 @@
         @media (min-width: 768px) { .cal-day { min-height: 104px; border-radius: 14px; padding: 8px; justify-content: flex-start; gap: 4px; } }
         .cal-day:hover { border-color: #0284c7; transform: translateY(-2px); }
         .cal-day.muted { background: #f1f5f9; border-color: #e2e8f0; color: #94a3b8; cursor: default; transform: none; }
-        .cal-day.has-booking { background: linear-gradient(180deg, #bae6fd 0%, #e0f2fe 100%); border: 2px solid #0369a1; box-shadow: 0 4px 10px rgba(3, 105, 161, 0.18); }
+        .cal-day.has-booking { background: linear-gradient(180deg, #e0f2fe 0%, #f8fafc 100%); border: 2px solid #0369a1; box-shadow: 0 4px 10px rgba(3, 105, 161, 0.14); }
         .cal-day.today { border: 2.5px solid #1a5276; box-shadow: 0 0 0 2px rgba(26, 82, 118, 0.22); }
         .day-num { font-weight: 700; font-size: 0.86rem; color: #0f172a; display: flex; align-items: center; justify-content: space-between; gap: 2px; }
         .today-pill { background: #1a5276; color: #fff; border-radius: 999px; padding: 0 5px; font-size: 0.65rem; line-height: 1.45; }
         .mobile-dots { display: flex; align-items: center; justify-content: center; gap: 3px; flex-wrap: wrap; }
         .mobile-dot { width: 7px; height: 7px; border-radius: 50%; background: #0369a1; }
+        .mobile-dot.car-van { background: #0f766e; }
+        .mobile-dot.car-truck { background: #b45309; }
         .mobile-count-badge { font-size: 0.68rem; font-weight: 700; background: #0369a1; color: #fff; border-radius: 999px; padding: 1px 6px; }
         .desktop-chips { display: none; flex-direction: column; gap: 3px; }
         @media (min-width: 768px) { .mobile-dots { display: none; } .desktop-chips { display: flex; } }
-        .ev-chip { font-size: 0.74rem; font-weight: 700; padding: 2px 6px; border-radius: 7px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: #0c4a6e; color: #ffffff; }
+
+        .ev-chip {
+            font-size: 0.74rem; font-weight: 700; padding: 2px 6px; border-radius: 7px;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #ffffff;
+        }
+        .ev-chip.car-sedan { background: #0369a1; }
+        .ev-chip.car-van { background: #0f766e; }
+        .ev-chip.car-truck { background: #b45309; }
+        .ev-chip.car-other { background: #334155; }
+
         .doc-upload-box { background: #f8fafc; border: 1.5px dashed #64748b; border-radius: 16px; padding: 14px 16px; }
         .btn-grad { background: var(--main-gradient); color: #ffffff; border: none; border-radius: 14px; font-weight: 700; }
         .btn-grad:hover { color: #ffffff; filter: brightness(1.06); }
@@ -96,10 +111,12 @@
         .detail-row:last-child { border-bottom: none; }
         .detail-label { font-size: 0.84rem; color: #64748b; font-weight: 600; display: block; }
         .detail-val { font-size: 1rem; font-weight: 600; color: #0f172a; }
+        .doc-link-list { list-style: none; padding: 0; margin: 4px 0 0 0; display: flex; flex-direction: column; gap: 6px; }
+        .doc-link-item a { color: #0369a1; font-weight: 600; text-decoration: underline; }
+        .doc-link-item a:hover { color: #1a5276; }
         .sig-canvas { width: 100%; height: 140px; border: 2px dashed #64748b; border-radius: 14px; background: #ffffff; touch-action: none; cursor: crosshair; display: block; }
         .step-box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 16px; padding: 16px; margin-top: 14px; }
 
-        /* แม่แบบ PDF A4 ฟอนต์สารบรรณ (เพิ่มพื้นที่ส่วนหัว + ระยะห่างบรรทัด + ตัวอักษรเล็กลงพอดี 1 หน้า) */
         #officialPdfTemplate {
             position: fixed; left: -9999px; top: 0; width: 794px; min-height: 1123px;
             background: #ffffff; color: #000000; padding: 54px 52px 38px;
@@ -157,7 +174,9 @@
         <div class="cal-hint-banner">
             <div><i class="fas fa-hand-pointer me-1 text-primary"></i> กดเลือกวันจากปฏิทินเพื่อดูรายการหรือจองรถได้เลยค่ะ</div>
             <div class="legend-wrap">
-                <span class="legend-item"><span class="legend-swatch"></span> มีการจองแล้ว</span>
+                <span class="legend-item"><span class="legend-swatch car-sedan"></span> รถ 4 ประตู</span>
+                <span class="legend-item"><span class="legend-swatch car-van"></span> รถตู้</span>
+                <span class="legend-item"><span class="legend-swatch car-truck"></span> รถ 6 ล้อ</span>
                 <span class="legend-item"><span class="legend-swatch today-swatch"></span> วันนี้</span>
             </div>
         </div>
@@ -248,7 +267,6 @@
     <footer class="site-footer"><div>@2027 งานสารบรรณ โรงเรียนพิมานพิทยาสรรค์</div></footer>
 </main>
 
-<!-- แม่แบบ PDF A4 -->
 <div id="officialPdfTemplate">
     <div class="pdf-title">แบบขออนุญาตใช้รถส่วนกลาง</div>
     <div class="pdf-line" style="text-align:right;">วันที่ <span id="pdfBookDate">-</span></div>
@@ -321,6 +339,48 @@ function formatPhonePreserveZero(raw) {
 }
 function isAdmin() { return Boolean(adminSession && adminSession.phone && adminSession.pin); }
 
+function getCarColorClass(carName) {
+    const c = String(carName || "").trim();
+    if (c.includes("4 ประตู")) return "car-sedan";
+    if (c.includes("รถตู้")) return "car-van";
+    if (c.includes("6 ล้อ")) return "car-truck";
+    return "car-other";
+}
+
+function getDocsConfigForBooking(hasStudentsVal, docCaseVal) {
+    const hasStudents = String(hasStudentsVal || "").trim() === "มี";
+    const docCase = String(docCaseVal || "").trim();
+    if (docCase === "โครงการ") {
+        const docs = ["คำสั่ง", "กำหนดการ"];
+        if (hasStudents) docs.push("หนังสือขออนุญาตผู้ปกครอง", "แบบขออนุญาตนำนักเรียนออกนอกสถานศึกษา");
+        return docs;
+    }
+    const docs = ["หนังสือเข้าที่ ผอ.มอบหมาย", "รายชื่อผู้เดินทางทุกคน"];
+    if (hasStudents) docs.push("หนังสือขออนุญาตผู้ปกครอง");
+    return docs;
+}
+
+function getRequiredDocsConfig() {
+    return getDocsConfigForBooking(
+        document.getElementById("hasStudents").value,
+        document.getElementById("docCase").value
+    );
+}
+
+function renderAttachedDocsHtml(b) {
+    const labels = getDocsConfigForBooking(b.hasStudents, b.docCase);
+    const urls = [b.doc1Url, b.doc2Url, b.doc3Url, b.doc4Url];
+    const items = labels.map((lbl, idx) => {
+        const url = String(urls[idx] || "").trim();
+        const hasUrl = url && url !== "-" && /^https?:\/\//i.test(url);
+        if (hasUrl) {
+            return `<li class="doc-link-item"><i class="fas fa-file-pdf text-danger me-1"></i><a href="${url}" target="_blank" rel="noopener noreferrer">${lbl}</a></li>`;
+        }
+        return `<li class="doc-link-item text-muted small"><i class="fas fa-file-circle-xmark me-1"></i>${lbl} — ไม่ได้แนบไฟล์</li>`;
+    }).join("");
+    return `<ul class="doc-link-list">${items}</ul>`;
+}
+
 function initSignaturePad(canvasId) {
     const canvas = document.getElementById(canvasId);
     if (!canvas) return;
@@ -355,19 +415,6 @@ function getPadDataUrl(canvasId) {
     const c = document.getElementById(canvasId);
     if (!c || !padState[canvasId] || !padState[canvasId].hasStroke) return "";
     return c.toDataURL("image/png");
-}
-
-function getRequiredDocsConfig() {
-    const hasStudents = document.getElementById("hasStudents").value === "มี";
-    const docCase = document.getElementById("docCase").value;
-    if (docCase === "โครงการ") {
-        const docs = ["คำสั่ง", "กำหนดการ"];
-        if (hasStudents) docs.push("หนังสือขออนุญาตผู้ปกครอง", "แบบขออนุญาตนำนักเรียนออกนอกสถานศึกษา");
-        return docs;
-    }
-    const docs = ["หนังสือเข้าที่ ผอ.มอบหมาย", "รายชื่อผู้เดินทางทุกคน"];
-    if (hasStudents) docs.push("หนังสือขออนุญาตผู้ปกครอง");
-    return docs;
 }
 
 function renderDocInputs() {
@@ -473,9 +520,9 @@ function renderCalendarGrid() {
         const ymd = `${currentYear}-${String(currentMonth + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
         const items = bookingsCache.filter(b => b.startDate <= ymd && b.endDate >= ymd);
         const hasBooking = items.length > 0, isToday = ymd === todayStr;
-        const chips = items.slice(0, 3).map(b => `<div class="ev-chip">${b.bookingId} • ${b.car} • ${b.name}</div>`).join("");
+        const chips = items.slice(0, 3).map(b => `<div class="ev-chip ${getCarColorClass(b.car)}">${b.car} • ${b.name}</div>`).join("");
         const more = items.length > 3 ? `<div class="small fw-bold text-primary">+${items.length - 3} รายการ</div>` : "";
-        const dots = hasBooking ? `<div class="mobile-dots">${items.slice(0, 3).map(() => `<span class="mobile-dot"></span>`).join("")}${items.length > 3 ? `<span class="mobile-count-badge">${items.length}</span>` : ""}</div>` : "";
+        const dots = hasBooking ? `<div class="mobile-dots">${items.slice(0, 3).map(b => `<span class="mobile-dot ${getCarColorClass(b.car)}"></span>`).join("")}${items.length > 3 ? `<span class="mobile-count-badge">${items.length}</span>` : ""}</div>` : "";
         const cls = ["cal-day", hasBooking ? "has-booking" : "", isToday ? "today" : ""].filter(Boolean).join(" ");
         html += `<div class="${cls}" onclick="openDayModal('${ymd}')"><div class="day-num"><span>${d}</span>${isToday ? `<span class="today-pill">วันนี้</span>` : ""}</div><div class="desktop-chips">${chips}${more}</div>${dots}</div>`;
     }
@@ -497,7 +544,7 @@ function renderMonthList() {
 
 function openDayModal(ymd) {
     const items = bookingsCache.filter(b => b.startDate <= ymd && b.endDate >= ymd);
-    const html = items.length ? items.map(b => `<div class="border rounded-3 p-2 mb-2 text-start bg-light"><div class="fw-bold">${b.bookingId} • ${b.car} — ${b.name}</div><div class="small text-muted">${b.location} (${b.startTime}–${b.endTime} น.)</div></div>`).join("") : `<p class="text-muted">ยังไม่มีรายการจองในวันนี้</p>`;
+    const html = items.length ? items.map(b => `<div class="border rounded-3 p-2 mb-2 text-start bg-light"><div class="fw-bold">${b.car} — ${b.name}</div><div class="small text-muted">${b.location} (${b.startTime}–${b.endTime} น.)</div></div>`).join("") : `<p class="text-muted">ยังไม่มีรายการจองในวันนี้</p>`;
     Swal.fire({ title: `รายการวันที่ ${fmtDate(ymd)}`, html, showCancelButton: true, confirmButtonText: '<i class="fas fa-plus me-1"></i> จองรถยนต์วันนี้', cancelButtonText: "ปิด", confirmButtonColor: "#1a5276" }).then(r => {
         if (r.isConfirmed) {
             ["bookDate","startDate","endDate"].forEach(id => document.getElementById(id).value = ymd);
@@ -666,6 +713,7 @@ function renderReviewSection(b) {
         <div class="detail-row"><span class="detail-label">ผู้ขอใช้รถ</span><span class="detail-val">${b.name} (${b.position}) โทร. ${formatPhonePreserveZero(b.tel)}</span></div>
         <div class="detail-row"><span class="detail-label">รถยนต์ / สถานที่</span><span class="detail-val">${b.car} — ${b.location}</span></div>
         <div class="detail-row"><span class="detail-label">วันเวลาเดินทาง</span><span class="detail-val">${fmtDate(b.startDate)} ${b.startTime} น. ถึง ${fmtDate(b.endDate)} ${b.endTime} น.</span></div>
+        <div class="detail-row"><span class="detail-label">เอกสารประกอบการขอรถ</span>${renderAttachedDocsHtml(b)}</div>
     `;
     const cleanNote = String(b.reviewNote || "").replace(/\[META\].*?\[\/META\]/, "").trim();
     const noteEl = document.getElementById("revNoteDisplay");
