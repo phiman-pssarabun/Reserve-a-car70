@@ -511,6 +511,18 @@ function getCarColorClass(carName) {
     return "car-other";
 }
 
+function getApprovedDriverText(b) {
+    if (!b || String(b.status || "").trim() !== "อนุมัติแล้ว") return "";
+    const direct = String(b.driverName || b.driver || "").trim();
+    if (direct && direct !== "-") return direct;
+    const meta = parseMeta_(b.reviewNote);
+    const staff = meta.staff || {};
+    const names = [];
+    if (staff.driver1Status === "ว่าง") names.push("นายอนุชา อิสระทะ");
+    if (staff.driver2Status === "ว่าง") names.push("นายปราโมทย์ แก้วจันทร์");
+    return names.join(", ");
+}
+
 function getDocsConfigForBooking(hasStudentsVal, docCaseVal) {
     const hasStudents = String(hasStudentsVal || "").trim() === "มี";
     const docCase = String(docCaseVal || "").trim();
@@ -795,6 +807,8 @@ function renderCalendarGrid() {
 function openBookingDetailModal(bookingId, ymd) {
     const b = bookingsCache.find(x => x.bookingId === bookingId);
     if (!b) { openDayModal(ymd); return; }
+    const driverText = getApprovedDriverText(b);
+    const driverRow = driverText ? `<div><strong>พนักงานขับรถยนต์:</strong> ${driverText}</div>` : "";
     Swal.fire({
         title: `${b.car} — ${b.name}`,
         customClass: { popup: "swal-classic-popup", title: "swal-classic-title", confirmButton: "swal-classic-confirm", cancelButton: "swal-classic-cancel" },
@@ -803,7 +817,7 @@ function openBookingDetailModal(bookingId, ymd) {
                 <div><strong>สถานที่:</strong> ${b.location}</div>
                 <div><strong>วัตถุประสงค์:</strong> ${b.purpose}</div>
                 <div><strong>วันเวลา:</strong> ${fmtDate(b.startDate)} ${b.startTime} น. – ${fmtDate(b.endDate)} ${b.endTime} น.</div>
-                <div><strong>สถานะ:</strong> ${b.status || "รออนุมัติ"}</div>
+                ${driverRow}
             </div>`,
         showCancelButton: true,
         confirmButtonText: '<i class="fas fa-plus me-1"></i> จองรถวันนี้เพิ่ม',
@@ -868,14 +882,18 @@ function startBookingOnDate(ymd) {
 function openDayModal(ymd) {
     const items = bookingsCache.filter(b => b.startDate <= ymd && b.endDate >= ymd);
     const html = items.length
-        ? items.map(b => `
-            <div class="day-car-card ${getCarColorClass(b.car)}" onclick="Swal.close(); openBookingDetailModal('${b.bookingId}', '${ymd}')">
-                <div><span class="day-car-badge">${b.car}</span><strong>${b.name}</strong></div>
-                <div><strong>สถานที่:</strong> ${b.location}</div>
-                <div><strong>วัตถุประสงค์:</strong> ${b.purpose}</div>
-                <div><strong>วันเวลา:</strong> ${fmtDate(b.startDate)} ${b.startTime} น. – ${fmtDate(b.endDate)} ${b.endTime} น.</div>
-                <div><strong>สถานะ:</strong> ${b.status || "รออนุมัติ"}</div>
-            </div>`).join("")
+        ? items.map(b => {
+            const driverText = getApprovedDriverText(b);
+            const driverLine = driverText ? `<div><strong>พนักงานขับรถยนต์:</strong> ${driverText}</div>` : "";
+            return `
+                <div class="day-car-card ${getCarColorClass(b.car)}" onclick="Swal.close(); openBookingDetailModal('${b.bookingId}', '${ymd}')">
+                    <div><span class="day-car-badge">${b.car}</span><strong>${b.name}</strong></div>
+                    <div><strong>สถานที่:</strong> ${b.location}</div>
+                    <div><strong>วัตถุประสงค์:</strong> ${b.purpose}</div>
+                    <div><strong>วันเวลา:</strong> ${fmtDate(b.startDate)} ${b.startTime} น. – ${fmtDate(b.endDate)} ${b.endTime} น.</div>
+                    ${driverLine}
+                </div>`;
+        }).join("")
         : `<div class="classic-detail-text text-center text-muted py-2">ยังไม่มีรายการจองในวันนี้</div>`;
 
     Swal.fire({
