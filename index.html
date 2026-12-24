@@ -53,78 +53,71 @@
         }
         .main-container { flex: 1; width: 100%; max-width: 1240px; margin: 14px auto; padding: 0 10px; }
         .surface-card {
-            background: var(--white); border-radius: 16px; padding: 14px;
+            background: var(--white); border-radius: 16px; padding: 12px;
             box-shadow: 0 10px 26px rgba(15,23,42,0.07); border: 1px solid #d7e3ee;
         }
         @media (min-width: 768px) { .surface-card { padding: 22px; border-radius: 20px; } }
 
-        /* ส่วนหัวปฏิทินสไตล์ภาพตัวอย่าง */
-        .cal-hero-header { margin-bottom: 12px; }
+        /* ส่วนหัวปฏิทิน เรียง 2 คอลัมน์เหมือนคอมทั้งมือถือและเดสก์ท็อป */
+        .cal-hero-header { margin-bottom: 10px; }
         .cal-hero-title {
-            display: flex; align-items: center; gap: 8px;
-            font-size: 1.24rem; font-weight: 700; color: #0f3d68; margin: 0; white-space: nowrap;
+            display: flex; align-items: center; gap: 6px;
+            font-size: 1.05rem; font-weight: 700; color: #0f3d68; margin: 0; white-space: nowrap;
         }
-        .cal-hero-sub { font-size: 0.84rem; color: #475569; margin-top: 2px; line-height: 1.4; }
+        .cal-hero-sub { font-size: 0.74rem; color: #475569; margin-top: 2px; line-height: 1.35; }
         @media (min-width: 768px) {
-            .cal-hero-title { font-size: 1.65rem; }
+            .cal-hero-title { font-size: 1.65rem; gap: 8px; }
             .cal-hero-sub { font-size: 0.96rem; }
         }
+
         .cal-nav-panel {
-            background: #f6fafe; border: 1.5px solid #cfe2f3; border-radius: 16px;
-            padding: 16px 16px 14px; margin-bottom: 14px;
+            background: #f6fafe; border: 1.5px solid #cfe2f3; border-radius: 14px;
+            padding: 10px 10px; margin-bottom: 12px;
             box-shadow: 0 4px 14px rgba(15, 61, 104, 0.04);
         }
-        .cal-nav-top {
-            display: flex; align-items: center; justify-content: space-between;
-            gap: 10px; flex-wrap: wrap;
+        .cal-nav-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            align-items: center;
+            column-gap: 8px;
+            row-gap: 8px;
         }
-        .cal-nav-btns { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; }
-        .cal-nav-btn {
-            border: 1.5px solid #a8cde9; background: #e8f2fa; color: #0f3d68;
-            font-weight: 700; font-size: 0.9rem; padding: 8px 16px; border-radius: 12px;
-            cursor: pointer; white-space: nowrap; transition: all 0.14s ease;
+        .cal-nav-btns { display: flex; align-items: center; gap: 4px; flex-wrap: nowrap; }
+        .mode-tabs { display: inline-flex; align-items: center; gap: 4px; flex-wrap: nowrap; }
+
+        .cal-nav-btn, .mode-tab-btn {
+            border: 1.2px solid #a8cde9; background: #e8f2fa; color: #0f3d68;
+            font-weight: 700; font-size: 0.7rem; padding: 5px 7px; border-radius: 9px;
+            cursor: pointer; white-space: nowrap; transition: all 0.14s ease; line-height: 1.15;
         }
-        .cal-nav-btn:hover { background: #d8eaf8; }
-        .cal-nav-btn.is-active {
+        .cal-nav-btn:hover, .mode-tab-btn:hover { background: #d8eaf8; }
+        .cal-nav-btn.is-active, .mode-tab-btn.active {
             background: #1b4f72; border-color: #1b4f72; color: #ffffff;
         }
+
         .month-label {
-            font-size: 1.32rem; font-weight: 700; color: #0f3d68;
-            white-space: nowrap; width: 100%; text-align: left; margin-top: 12px;
-        }
-        @media (min-width: 768px) {
-            .month-label { width: auto; margin-top: 0; font-size: 1.48rem; text-align: right; }
-            .cal-nav-btn { font-size: 0.95rem; padding: 8px 18px; }
-        }
-        .cal-nav-bottom {
-            display: flex; align-items: center; justify-content: space-between;
-            gap: 10px; flex-wrap: wrap; margin-top: 12px;
-        }
-        .mode-tabs { display: inline-flex; align-items: center; gap: 8px; flex-wrap: nowrap; }
-        .mode-tab-btn {
-            border: 1.5px solid #a8cde9; background: #e8f2fa; color: #0f3d68;
-            font-weight: 700; font-size: 0.9rem; padding: 8px 16px; border-radius: 12px;
-            cursor: pointer; white-space: nowrap; transition: all 0.14s ease;
-        }
-        .mode-tab-btn:hover { background: #d8eaf8; }
-        .mode-tab-btn.active {
-            background: #1b4f72; color: #ffffff; border-color: #1b4f72;
-        }
-        @media (min-width: 768px) {
-            .mode-tab-btn { font-size: 0.95rem; padding: 8px 18px; }
+            font-size: 0.84rem; font-weight: 700; color: #0f3d68;
+            white-space: nowrap; text-align: right;
         }
         .legend-wrap {
-            display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
-            font-size: 0.86rem; color: #1e293b; width: 100%; margin-top: 10px;
+            display: flex; align-items: center; justify-content: flex-end; gap: 6px; flex-wrap: nowrap;
+            font-size: 0.66rem; color: #1e293b;
         }
-        @media (min-width: 768px) {
-            .legend-wrap { width: auto; margin-top: 0; font-size: 0.9rem; }
-        }
-        .legend-item { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; white-space: nowrap; }
-        .legend-dot { width: 11px; height: 11px; border-radius: 999px; display: inline-block; }
+        .legend-item { display: inline-flex; align-items: center; gap: 3px; font-weight: 600; white-space: nowrap; }
+        .legend-dot { width: 7px; height: 7px; border-radius: 999px; display: inline-block; flex-shrink: 0; }
         .legend-dot.car-sedan { background: #0284c7; }
         .legend-dot.car-van { background: #0d9488; }
         .legend-dot.car-truck { background: #d97706; }
+
+        @media (min-width: 768px) {
+            .cal-nav-panel { padding: 16px 18px; border-radius: 16px; margin-bottom: 14px; }
+            .cal-nav-grid { column-gap: 14px; row-gap: 12px; }
+            .cal-nav-btns, .mode-tabs { gap: 8px; }
+            .cal-nav-btn, .mode-tab-btn { font-size: 0.95rem; padding: 8px 18px; border-radius: 12px; border-width: 1.5px; }
+            .month-label { font-size: 1.48rem; }
+            .legend-wrap { gap: 12px; font-size: 0.9rem; }
+            .legend-dot { width: 11px; height: 11px; }
+        }
 
         /* ตารางปฏิทินชิดต่อเนื่อง */
         .cal-board { border: 1px solid #d5e0ea; border-radius: 10px; overflow: hidden; background: #ffffff; }
@@ -273,27 +266,26 @@
 <main class="main-container">
     <section id="mainPortalSection" class="surface-card">
         <div class="cal-hero-header">
-            <div class="d-flex justify-content-between align-items-center gap-2 flex-wrap">
-                <div>
+            <div class="d-flex justify-content-between align-items-center gap-2 flex-nowrap">
+                <div class="min-w-0">
                     <h2 class="cal-hero-title"><i class="fas fa-calendar-days text-primary"></i> ปฏิทินจองรถยนต์</h2>
                     <div class="cal-hero-sub">คลิกวันที่หรือรายการจองเพื่อดูรายละเอียดและจองรถ</div>
                 </div>
-                <button type="button" class="btn btn-sm btn-outline-primary fw-semibold rounded-pill px-3" id="btnAdminAuth" onclick="ensureAdminAuth()">
+                <button type="button" class="btn btn-sm btn-outline-primary fw-semibold rounded-pill px-3 flex-shrink-0" id="btnAdminAuth" onclick="ensureAdminAuth()">
                     <i class="fas fa-user-shield me-1"></i> แอดมิน
                 </button>
             </div>
         </div>
 
         <div class="cal-nav-panel">
-            <div class="cal-nav-top">
+            <div class="cal-nav-grid">
                 <div class="cal-nav-btns">
                     <button type="button" class="cal-nav-btn" id="btnNavPrev" onclick="moveMonth(-1, 'prev')">ก่อนหน้า</button>
                     <button type="button" class="cal-nav-btn is-active" id="btnNavToday" onclick="goToday()">วันนี้</button>
                     <button type="button" class="cal-nav-btn" id="btnNavNext" onclick="moveMonth(1, 'next')">ถัดไป</button>
                 </div>
                 <div class="month-label" id="monthLabel">-</div>
-            </div>
-            <div class="cal-nav-bottom">
+
                 <div class="mode-tabs" role="tablist">
                     <button type="button" class="mode-tab-btn active" id="btnViewCal" onclick="setViewMode('calendar')">ปฏิทินเดือน</button>
                     <button type="button" class="mode-tab-btn" id="btnViewList" onclick="setViewMode('list')">รายการทั้งเดือน</button>
@@ -371,7 +363,7 @@
                 <div class="col-12">
                     <div class="doc-upload-box">
                         <div class="sig-header-row">
-                            <span class="sig-title text-primary"><i class="fas fa-pen-nib me-1"></i> วาดลายเซ็นผู้ขอ (หมึกสีน้ำเงิน)</span>
+                            <span class="sig-title text-primary"><i class="fas fa-pen-nib me-1"></i> วาดลายเซ็นผู้ขอ</span>
                             <button type="button" class="btn btn-sm btn-outline-secondary btn-clear-sig" onclick="clearPad('requesterPad')">ล้างลายเซ็น</button>
                         </div>
                         <canvas id="requesterPad" class="sig-canvas"></canvas>
@@ -1042,7 +1034,7 @@ function renderReviewSection(b) {
                     <div class="col-md-5"><select id="driver2Status" class="form-select form-select-sm"><option value="ว่าง">ว่าง</option><option value="ไม่ว่าง">ไม่ว่าง</option></select></div>
                 </div>
                 <div class="sig-header-row">
-                    <span class="sig-title">วาดลายเซ็นเจ้าหน้าที่ (หมึกสีน้ำเงิน)</span>
+                    <span class="sig-title">วาดลายเซ็นเจ้าหน้าที่</span>
                     <button type="button" class="btn btn-sm btn-outline-secondary btn-clear-sig" onclick="clearPad('staffPad')">ล้างลายเซ็น</button>
                 </div>
                 <canvas id="staffPad" class="sig-canvas mb-3"></canvas>
@@ -1079,7 +1071,7 @@ function renderReviewSection(b) {
                     <input id="dirReasonInput" class="form-control" placeholder="ระบุเหตุผลที่ไม่สามารถอนุญาตได้..." style="display:none;">
                 </div>
                 <div class="sig-header-row">
-                    <span class="sig-title">วาดลายเซ็นผู้อำนวยการ (หมึกสีน้ำเงิน)</span>
+                    <span class="sig-title">วาดลายเซ็นผู้อำนวยการ</span>
                     <button type="button" class="btn btn-sm btn-outline-secondary btn-clear-sig" onclick="clearPad('dirPad')">ล้างลายเซ็น</button>
                 </div>
                 <canvas id="dirPad" class="sig-canvas mb-3"></canvas>
