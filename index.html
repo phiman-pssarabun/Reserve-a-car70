@@ -41,7 +41,7 @@
         }
         .school-logo { height: 30px; }
         .app-title { font-size: 1.12rem; font-weight: 700; color: var(--primary); margin: 1px 0 0 0; line-height: 1.15; }
-        .app-subtitle { color: #475569; margin-bottom: 2px; font-size: 0.72rem; font-weight: 600; line-height: 1.25; }
+        .app-subtitle { color: #475569; margin-bottom: 2px; font-size: 0.74rem; font-weight: 600; line-height: 1.25; white-space: nowrap; }
         .user-badge {
             display: none; align-items: center; gap: 5px; background: #dbeafe; color: var(--primary);
             border: 1px solid #93c5fd; padding: 2px 10px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; margin-top: 2px;
@@ -52,7 +52,7 @@
             .app-header { padding: 10px 12px; border-bottom-width: 3px; }
             .school-logo { height: 54px; }
             .app-title { font-size: 1.9rem; }
-            .app-subtitle { font-size: 1.1rem; font-weight: 500; }
+            .app-subtitle { font-size: 1.1rem; font-weight: 500; white-space: normal; }
         }
         .main-container { flex: 1; width: 100%; max-width: 1240px; margin: 8px auto; padding: 0 8px; }
         @media (min-width: 768px) { .main-container { margin: 14px auto; padding: 0 10px; } }
@@ -174,6 +174,34 @@
         .ev-chip.car-other { background: #475569; }
         .more-chip { font-size: 0.56rem; font-weight: 700; color: #0284c7; padding-left: 2px; line-height: 1.1; }
 
+        /* โมเดลรายละเอียดการจองและรายวัน (ขนาดเล็กลง อ่านง่าย) */
+        .swal-detail-popup { border-radius: 16px !important; padding: 14px 14px 16px !important; width: min(92vw, 430px) !important; }
+        .swal-detail-title { font-size: 0.96rem !important; font-weight: 700 !important; color: #0f3d68 !important; line-height: 1.3 !important; margin: 0 0 8px !important; }
+        .modal-info-card {
+            background: #f6fafe; border: 1px solid #d5e4f2; border-radius: 12px;
+            padding: 9px 11px; text-align: left; font-size: 0.78rem; line-height: 1.42;
+        }
+        .modal-info-top {
+            display: flex; align-items: center; justify-content: space-between; gap: 6px;
+            padding-bottom: 6px; margin-bottom: 6px; border-bottom: 1px dashed #cbdbe9;
+        }
+        .modal-car-pill {
+            display: inline-flex; align-items: center; gap: 5px;
+            font-size: 0.74rem; font-weight: 700; color: #0f3d68;
+        }
+        .modal-status-pill {
+            font-size: 0.68rem; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+            background: #e0f2fe; color: #0369a1; white-space: nowrap;
+        }
+        .modal-status-pill.is-approved { background: #dcfce7; color: #15803d; }
+        .modal-status-pill.is-rejected { background: #fee2e2; color: #b91c1c; }
+        .modal-row { display: flex; gap: 6px; margin-bottom: 4px; }
+        .modal-row:last-child { margin-bottom: 0; }
+        .modal-lbl { flex: 0 0 68px; color: #64748b; font-weight: 600; font-size: 0.74rem; }
+        .modal-val { flex: 1; color: #0f172a; font-weight: 500; font-size: 0.76rem; word-break: break-word; }
+        .swal-confirm-mini { font-size: 0.78rem !important; padding: 7px 12px !important; border-radius: 10px !important; }
+        .swal-cancel-mini { font-size: 0.78rem !important; padding: 7px 12px !important; border-radius: 10px !important; }
+
         /* รายการทั้งเดือน: การ์ดในมือถือ / ตารางในเดสก์ท็อป */
         .month-desktop-table { display: none; }
         .month-mobile-cards { display: flex; flex-direction: column; gap: 8px; }
@@ -218,7 +246,7 @@
         }
         .step-box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 14px; padding: 12px 14px; margin-top: 12px; }
         .action-btn-lg { font-size: 0.92rem; white-space: nowrap; }
-        .swal-title-mobile { font-size: 1.05rem !important; line-height: 1.35 !important; }
+        .swal-title-mobile { font-size: 1.02rem !important; line-height: 1.32 !important; }
 
         /* แม่แบบ PDF A4 */
         #officialPdfTemplate {
@@ -258,7 +286,7 @@
 <header class="app-header">
     <img src="https://raw.githubusercontent.com/joodami/school-assets/main/logo.png" alt="Logo" class="school-logo">
     <h1 class="app-title">PS-Sarabun</h1>
-    <p class="app-subtitle">ระบบจองรถยนต์ส่วนราชการ โรงเรียนพิมานพิทยาสรรค์ ประจำปี 2570</p>
+    <p class="app-subtitle">ระบบจองรถยนต์ส่วนราชการ ประจำปี 2570</p>
     <div>
         <span id="userBadge" class="user-badge">
             <i class="fas fa-user-check"></i>
@@ -478,6 +506,13 @@ function getCarColorClass(carName) {
     return "car-other";
 }
 
+function getStatusPillClass(statusText) {
+    const s = String(statusText || "");
+    if (s.includes("อนุมัติแล้ว") || s.includes("อนุญาต")) return "is-approved";
+    if (s.includes("ไม่อนุมัติ")) return "is-rejected";
+    return "";
+}
+
 function getDocsConfigForBooking(hasStudentsVal, docCaseVal) {
     const hasStudents = String(hasStudentsVal || "").trim() === "มี";
     const docCase = String(docCaseVal || "").trim();
@@ -639,7 +674,7 @@ async function ensureAdminAuth() {
         title: "ยืนยันตัวตนแอดมิน",
         html: `<input id="admP" class="form-control mb-2" placeholder="เบอร์โทรแอดมิน"><input id="admK" type="password" class="form-control" placeholder="รหัส PIN">`,
         showCancelButton: true, confirmButtonText: "ยืนยัน", cancelButtonText: "ยกเลิก", confirmButtonColor: "#1a5276",
-        customClass: { title: "swal-title-mobile" },
+        customClass: { popup: "swal-detail-popup", title: "swal-detail-title", confirmButton: "swal-confirm-mini", cancelButton: "swal-cancel-mini" },
         preConfirm: () => {
             const phone = document.getElementById("admP").value.trim(), pin = document.getElementById("admK").value.trim();
             if (!phone || !pin) { Swal.showValidationMessage("กรอกเบอร์และ PIN"); return false; }
@@ -656,7 +691,7 @@ async function ensureAdminAuth() {
             sessionStorage.setItem(ADMIN_STORAGE, JSON.stringify(adminSession));
             renderHeaderBadge(); renderMonthList(); return adminSession;
         }
-        Swal.fire({ icon: "error", title: "ยืนยันไม่สำเร็จ", text: out.message || "", customClass: { title: "swal-title-mobile" } }); return null;
+        Swal.fire({ icon: "error", title: "ยืนยันไม่สำเร็จ", text: out.message || "", customClass: { popup: "swal-detail-popup", title: "swal-detail-title" } }); return null;
     } finally { setLoading(false); }
 }
 
@@ -762,18 +797,25 @@ function renderCalendarGrid() {
 function openBookingDetailModal(bookingId, ymd) {
     const b = bookingsCache.find(x => x.bookingId === bookingId);
     if (!b) { openDayModal(ymd); return; }
+    const statusText = b.status || "รออนุมัติ";
+    const statusCls = getStatusPillClass(statusText);
+    const dotCls = getCarColorClass(b.car);
+
     Swal.fire({
-        title: `${b.car} — ${b.name}`,
-        customClass: { title: "swal-title-mobile" },
+        title: b.name,
+        customClass: { popup: "swal-detail-popup", title: "swal-detail-title", confirmButton: "swal-confirm-mini", cancelButton: "swal-cancel-mini" },
         html: `
-            <div class="text-start small">
-                <div class="mb-1"><strong>สถานที่:</strong> ${b.location}</div>
-                <div class="mb-1"><strong>วัตถุประสงค์:</strong> ${b.purpose}</div>
-                <div class="mb-1"><strong>วันเวลา:</strong> ${fmtDate(b.startDate)} ${b.startTime} น. – ${fmtDate(b.endDate)} ${b.endTime} น.</div>
-                <div><strong>สถานะ:</strong> ${b.status || "รออนุมัติ"}</div>
+            <div class="modal-info-card">
+                <div class="modal-info-top">
+                    <span class="modal-car-pill"><span class="legend-dot ${dotCls}"></span> ${b.car}</span>
+                    <span class="modal-status-pill ${statusCls}">${statusText}</span>
+                </div>
+                <div class="modal-row"><span class="modal-lbl">สถานที่</span><span class="modal-val">${b.location || "-"}</span></div>
+                <div class="modal-row"><span class="modal-lbl">ภารกิจ</span><span class="modal-val">${b.purpose || "-"}</span></div>
+                <div class="modal-row"><span class="modal-lbl">วันเวลา</span><span class="modal-val">${fmtDate(b.startDate)} ${b.startTime} น. – ${fmtDate(b.endDate)} ${b.endTime} น.</span></div>
             </div>`,
         showCancelButton: true,
-        confirmButtonText: '<i class="fas fa-plus me-1"></i> จองรถวันนี้เพิ่ม',
+        confirmButtonText: '<i class="fas fa-plus me-1"></i> จองวันนี้เพิ่ม',
         cancelButtonText: "ปิด",
         confirmButtonColor: "#1a5276"
     }).then(r => { if (r.isConfirmed) startBookingOnDate(ymd); });
@@ -834,10 +876,27 @@ function startBookingOnDate(ymd) {
 
 function openDayModal(ymd) {
     const items = bookingsCache.filter(b => b.startDate <= ymd && b.endDate >= ymd);
-    const html = items.length ? items.map(b => `<div class="border rounded-3 p-2 mb-2 text-start bg-light"><div class="fw-bold">${b.car} — ${b.name}</div><div class="small text-muted">${b.location} (${b.startTime}–${b.endTime} น.)</div></div>`).join("") : `<p class="text-muted">ยังไม่มีรายการจองในวันนี้</p>`;
-    Swal.fire({ title: `วันที่ ${fmtDate(ymd)}`, customClass: { title: "swal-title-mobile" }, html, showCancelButton: true, confirmButtonText: '<i class="fas fa-plus me-1"></i> จองรถยนต์วันนี้', cancelButtonText: "ปิด", confirmButtonColor: "#1a5276" }).then(r => {
-        if (r.isConfirmed) startBookingOnDate(ymd);
-    });
+    const html = items.length
+        ? items.map(b => `
+            <div class="modal-info-card mb-2" style="cursor:pointer;" onclick="Swal.close(); openBookingDetailModal('${b.bookingId}', '${ymd}')">
+                <div class="modal-info-top">
+                    <span class="modal-car-pill"><span class="legend-dot ${getCarColorClass(b.car)}"></span> ${b.car} · ${b.name}</span>
+                    <span class="modal-status-pill ${getStatusPillClass(b.status)}">${b.status || "รออนุมัติ"}</span>
+                </div>
+                <div class="modal-row"><span class="modal-lbl">สถานที่</span><span class="modal-val">${b.location || "-"}</span></div>
+                <div class="modal-row"><span class="modal-lbl">เวลา</span><span class="modal-val">${b.startTime}–${b.endTime} น.</span></div>
+            </div>`).join("")
+        : `<div class="modal-info-card text-center text-muted py-3">ยังไม่มีรายการจองในวันนี้</div>`;
+
+    Swal.fire({
+        title: `วันที่ ${fmtDate(ymd)}`,
+        customClass: { popup: "swal-detail-popup", title: "swal-detail-title", confirmButton: "swal-confirm-mini", cancelButton: "swal-cancel-mini" },
+        html,
+        showCancelButton: true,
+        confirmButtonText: '<i class="fas fa-plus me-1"></i> จองรถวันนี้',
+        cancelButtonText: "ปิด",
+        confirmButtonColor: "#1a5276"
+    }).then(r => { if (r.isConfirmed) startBookingOnDate(ymd); });
 }
 
 function loadImgPromise(imgEl, dataUrl) {
@@ -922,7 +981,7 @@ async function buildPdfFromState(state) {
 document.getElementById("bookingForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     const reqSig = getPadDataUrl("requesterPad");
-    if (!reqSig) { Swal.fire({ icon: "warning", title: "กรุณาวาดลายเซ็นผู้ขออนุญาต", customClass: { title: "swal-title-mobile" } }); return; }
+    if (!reqSig) { Swal.fire({ icon: "warning", title: "กรุณาวาดลายเซ็นผู้ขออนุญาต", customClass: { popup: "swal-detail-popup", title: "swal-detail-title" } }); return; }
 
     const reqDocs = getRequiredDocsConfig();
     const fileInputs = Array.from(document.querySelectorAll(".doc-file"));
@@ -962,7 +1021,7 @@ document.getElementById("bookingForm").addEventListener("submit", async (e) => {
     try { pdfInfo = await buildPdfFromState(payload); } finally { setLoading(false); }
 
     const confirm = await Swal.fire({
-        title: "พรีวิวแบบคำขอ", width: 720, customClass: { title: "swal-title-mobile" },
+        title: "พรีวิวแบบคำขอ", width: 720, customClass: { title: "swal-detail-title" },
         html: `<iframe src="${pdfInfo.previewUrl}" style="width:100%;height:380px;border:1px solid #cbd5e1;border-radius:10px;"></iframe>`,
         showCancelButton: true, confirmButtonText: "ยืนยันส่งคำขอจอง", cancelButtonText: "กลับไปแก้ไข", confirmButtonColor: "#1a5276"
     });
@@ -974,9 +1033,9 @@ document.getElementById("bookingForm").addEventListener("submit", async (e) => {
         const res = await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify(payload) });
         const out = await res.json();
         if (out.status === "success") {
-            Swal.fire({ icon: "success", title: "ส่งคำขอเรียบร้อย", text: `รหัส: ${out.result.bookingId}`, customClass: { title: "swal-title-mobile" } });
+            Swal.fire({ icon: "success", title: "ส่งคำขอเรียบร้อย", text: `รหัส: ${out.result.bookingId}`, customClass: { popup: "swal-detail-popup", title: "swal-detail-title" } });
             e.target.reset(); clearPad("requesterPad"); renderDocInputs(); backToMainPortal();
-        } else Swal.fire({ icon: "error", title: "ไม่สำเร็จ", text: out.message || "", customClass: { title: "swal-title-mobile" } });
+        } else Swal.fire({ icon: "error", title: "ไม่สำเร็จ", text: out.message || "", customClass: { popup: "swal-detail-popup", title: "swal-detail-title" } });
     } finally { setLoading(false); }
 });
 
@@ -1115,7 +1174,7 @@ function getBaseStateFromBooking(b) {
 
 async function saveStaffStep() {
     const sig = getPadDataUrl("staffPad");
-    if (!sig) { Swal.fire({ icon: "warning", title: "กรุณาวาดลายเซ็นเจ้าหน้าที่", customClass: { title: "swal-title-mobile" } }); return; }
+    if (!sig) { Swal.fire({ icon: "warning", title: "กรุณาวาดลายเซ็นเจ้าหน้าที่", customClass: { popup: "swal-detail-popup", title: "swal-detail-title" } }); return; }
     const b = currentReviewBooking, meta = parseMeta_(b.reviewNote);
     meta.staff = { signed: true, carStatus: document.getElementById("staffCarStatus").value, driver1Status: document.getElementById("driver1Status").value, driver2Status: document.getElementById("driver2Status").value, sig };
     const state = getBaseStateFromBooking(b); state.staff = meta.staff;
@@ -1141,7 +1200,7 @@ async function saveStaffStep() {
             currentReviewBooking = out.booking;
             staffSavedThisSession = true;
             renderReviewSection(currentReviewBooking);
-            Swal.fire({ icon: "success", title: "บันทึกเรียบร้อย", customClass: { title: "swal-title-mobile" } });
+            Swal.fire({ icon: "success", title: "บันทึกเรียบร้อย", customClass: { popup: "swal-detail-popup", title: "swal-detail-title" } });
         }
     } finally { setLoading(false); }
 }
@@ -1155,7 +1214,7 @@ async function finishStaffToDirector() {
             currentReviewBooking = out.booking;
             staffSavedThisSession = false;
             directorSavedThisSession = false;
-            await Swal.fire({ icon: "success", title: "ส่งต่อผู้อำนวยการแล้ว", customClass: { title: "swal-title-mobile" } });
+            await Swal.fire({ icon: "success", title: "ส่งต่อผู้อำนวยการแล้ว", customClass: { popup: "swal-detail-popup", title: "swal-detail-title" } });
             renderReviewSection(currentReviewBooking);
         }
     } finally { setLoading(false); }
@@ -1164,9 +1223,9 @@ async function finishStaffToDirector() {
 async function saveDirectorStep() {
     const decision = document.querySelector('input[name="dirDec"]:checked')?.value || "อนุญาต";
     const reason = document.getElementById("dirReasonInput").value.trim();
-    if (decision === "ไม่อนุญาต" && !reason) { Swal.fire({ icon: "warning", title: "กรุณาระบุเหตุผล", customClass: { title: "swal-title-mobile" } }); return; }
+    if (decision === "ไม่อนุญาต" && !reason) { Swal.fire({ icon: "warning", title: "กรุณาระบุเหตุผล", customClass: { popup: "swal-detail-popup", title: "swal-detail-title" } }); return; }
     const sig = getPadDataUrl("dirPad");
-    if (!sig) { Swal.fire({ icon: "warning", title: "กรุณาวาดลายเซ็นผู้อำนวยการ", customClass: { title: "swal-title-mobile" } }); return; }
+    if (!sig) { Swal.fire({ icon: "warning", title: "กรุณาวาดลายเซ็นผู้อำนวยการ", customClass: { popup: "swal-detail-popup", title: "swal-detail-title" } }); return; }
     const b = currentReviewBooking, meta = parseMeta_(b.reviewNote);
     meta.director = { decision, reason, sig };
     const state = getBaseStateFromBooking(b); state.director = meta.director;
@@ -1192,7 +1251,7 @@ async function saveDirectorStep() {
             currentReviewBooking = out.booking;
             directorSavedThisSession = true;
             renderReviewSection(currentReviewBooking);
-            Swal.fire({ icon: "success", title: "บันทึกความเห็นแล้ว", customClass: { title: "swal-title-mobile" } });
+            Swal.fire({ icon: "success", title: "บันทึกความเห็นแล้ว", customClass: { popup: "swal-detail-popup", title: "swal-detail-title" } });
         }
     } finally { setLoading(false); }
 }
@@ -1210,14 +1269,14 @@ async function reopenReview(stage) {
             Swal.fire({
                 icon: "success",
                 title: stage === "director" ? "เรียกไฟล์เจ้าหน้าที่กลับมาแล้ว" : "เรียกไฟล์ต้นฉบับกลับมาแล้ว",
-                customClass: { title: "swal-title-mobile" }
+                customClass: { popup: "swal-detail-popup", title: "swal-detail-title" }
             });
         }
     } finally { setLoading(false); }
 }
 
 async function deleteBookingById(id) {
-    const confirm = await Swal.fire({ icon: "warning", title: "ยืนยันลบรายการนี้?", text: `รหัส ${id}`, showCancelButton: true, confirmButtonText: "ลบ", cancelButtonText: "ยกเลิก", customClass: { title: "swal-title-mobile" } });
+    const confirm = await Swal.fire({ icon: "warning", title: "ยืนยันลบรายการนี้?", text: `รหัส ${id}`, showCancelButton: true, confirmButtonText: "ลบ", cancelButtonText: "ยกเลิก", customClass: { popup: "swal-detail-popup", title: "swal-detail-title", confirmButton: "swal-confirm-mini", cancelButton: "swal-cancel-mini" } });
     if (!confirm.isConfirmed) return;
     setLoading(true);
     try { await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify({ action: "deleteBooking", id }) }); loadMonthData(); } finally { setLoading(false); }
