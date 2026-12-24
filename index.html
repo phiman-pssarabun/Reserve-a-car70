@@ -246,6 +246,7 @@
         .pdf-section-title { font-weight: 700; margin-bottom: 8px; }
         .pdf-line { margin-bottom: 7px; }
         .pdf-dir-decision { line-height: 2.25; margin-bottom: 8px; }
+        .pdf-staff-note { margin: 8px 0 6px; font-size: 11.4pt; line-height: 1.45; word-break: break-word; }
         .pdf-sign-box { margin-top: 16px; margin-bottom: 10px; text-align: center; width: 320px; margin-left: auto; line-height: 1.36; }
         .pdf-sig-img { height: 48px; width: auto; max-width: 215px; display: block; margin: 0 auto 0; object-fit: contain; }
         .pdf-section { border-top: 1.2px solid #334155; padding-top: 12px; margin-top: 12px; font-size: 11.6pt; line-height: 1.5; }
@@ -438,6 +439,7 @@
                 <div class="pdf-row-chk"><span class="pdf-lbl">นายปราโมทย์ แก้วจันทร์</span><span id="chkDriver2">-</span></div>
             </div>
         </div>
+        <div id="pdfStaffNote" class="pdf-staff-note" style="display:none;"></div>
         <div class="pdf-sign-box">
             <div><img id="pdfStaffSigImg" class="pdf-sig-img" style="display:none;"></div>
             <div>(นางสาวกฤษณา เด่นกาญจนศักดิ์)</div>
@@ -818,6 +820,17 @@ async function buildPdfFromState(state) {
         document.getElementById("chkTruck").innerHTML = state.car === "รถ 6 ล้อ" ? chkPairHtml(carSt) : blankPair;
         document.getElementById("chkDriver1").innerHTML = chkPairHtml(state.staff.driver1Status || "ว่าง");
         document.getElementById("chkDriver2").innerHTML = chkPairHtml(state.staff.driver2Status || "ว่าง");
+
+        const staffNoteEl = document.getElementById("pdfStaffNote");
+        const staffNote = String(state.staff.note || "").trim();
+        if (staffNote) {
+            staffNoteEl.innerHTML = `<span class="pdf-lbl">หมายเหตุ :</span> ${staffNote}`;
+            staffNoteEl.style.display = "block";
+        } else {
+            staffNoteEl.textContent = "";
+            staffNoteEl.style.display = "none";
+        }
+
         await loadImgPromise(document.getElementById("pdfStaffSigImg"), state.staff.sig || "");
     } else staffSec.style.display = "none";
 
@@ -927,12 +940,17 @@ function renderReviewSection(b) {
             wf.innerHTML = `<div class="step-box d-grid gap-2"><a href="${pdfUrl}" target="_blank" class="btn btn-outline-primary py-2 fw-bold action-btn-lg">ดูไฟล์คำขอ</a><button type="button" class="btn btn-outline-warning py-2 fw-bold action-btn-lg" onclick="reopenReview('staff')">พิจารณาใหม่</button><button type="button" class="btn btn-success py-2 fw-bold action-btn-lg" onclick="finishStaffToDirector()">เสร็จสิ้น</button></div>`;
             return;
         }
+        const existingStaffNote = parseMeta_(b.reviewNote).staff?.note || "";
         wf.innerHTML = `
             <div class="step-box">
                 <h6 class="fw-bold text-primary mb-3">ส่วนเจ้าหน้าที่งานยานพาหนะ</h6>
                 <div class="row g-2 mb-2"><div class="col-md-7"><label class="form-label small fw-semibold">รถยนต์ที่ขอใช้</label><input class="form-control form-control-sm" value="${b.car}" readonly></div><div class="col-md-5"><label class="form-label small fw-semibold">สถานะรถ</label><select id="staffCarStatus" class="form-select form-select-sm"><option value="ว่าง">ว่าง</option><option value="ไม่ว่าง">ไม่ว่าง</option></select></div></div>
                 <div class="row g-2 mb-2"><div class="col-md-7"><label class="form-label small fw-semibold">พนักงานขับรถ 1: นายอนุชา อิสระทะ</label></div><div class="col-md-5"><select id="driver1Status" class="form-select form-select-sm"><option value="ว่าง">ว่าง</option><option value="ไม่ว่าง">ไม่ว่าง</option></select></div></div>
                 <div class="row g-2 mb-3"><div class="col-md-7"><label class="form-label small fw-semibold">พนักงานขับรถ 2: นายปราโมทย์ แก้วจันทร์</label></div><div class="col-md-5"><select id="driver2Status" class="form-select form-select-sm"><option value="ว่าง">ว่าง</option><option value="ไม่ว่าง">ไม่ว่าง</option></select></div></div>
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">หมายเหตุเจ้าหน้าที่ (ถ้ามี)</label>
+                    <input id="staffNote" class="form-control form-control-sm" placeholder="เช่น จัดรถสำรอง / แจ้งจุดรับเพิ่มเติม" value="${existingStaffNote.replace(/"/g, "&quot;")}">
+                </div>
                 <div class="sig-header-row"><span class="sig-title">วาดลายเซ็นเจ้าหน้าที่</span><button type="button" class="btn btn-sm btn-outline-secondary btn-clear-sig" onclick="clearPad('staffPad')">ล้างลายเซ็น</button></div>
                 <canvas id="staffPad" class="sig-canvas mb-3"></canvas>
                 <div class="d-grid gap-2">
@@ -976,7 +994,15 @@ async function saveStaffStep() {
     const sig = getPadDataUrl("staffPad");
     if (!sig) { Swal.fire({ icon: "warning", title: "กรุณาวาดลายเซ็นเจ้าหน้าที่", customClass: { popup: "swal-classic-popup", title: "swal-classic-title" } }); return; }
     const b = currentReviewBooking, meta = parseMeta_(b.reviewNote);
-    meta.staff = { signed: true, carStatus: document.getElementById("staffCarStatus").value, driver1Status: document.getElementById("driver1Status").value, driver2Status: document.getElementById("driver2Status").value, sig };
+    const staffNote = (document.getElementById("staffNote")?.value || "").trim();
+    meta.staff = {
+        signed: true,
+        carStatus: document.getElementById("staffCarStatus").value,
+        driver1Status: document.getElementById("driver1Status").value,
+        driver2Status: document.getElementById("driver2Status").value,
+        note: staffNote,
+        sig
+    };
     const state = getBaseStateFromBooking(b); state.staff = meta.staff;
     setLoading(true);
     try {
@@ -1019,7 +1045,7 @@ async function saveDirectorStep() {
     setLoading(true);
     try {
         const pdfInfo = await buildPdfFromState(state);
-        const finalStatus = decision === "อนุญาต" ? "อนุมัติแล้ว" : "ไม่อนุมัติ";
+        const finalStatus = decision === "อนุญาต" ? "อนุมัติแล้ว" : "ไม่อนุญาต";
         const noteText = `${reason ? reason + " " : ""}[META]${JSON.stringify(meta)}[/META]`;
         const res = await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify({ action: "replaceReviewedFile", id: reviewId, status: finalStatus, reviewNote: noteText, fileName: `${b.bookingId}_final.pdf`, fileType: "application/pdf", fileData: pdfInfo.base64 }) });
         const out = await res.json();
