@@ -179,12 +179,14 @@
         .swal-classic-popup { border-radius: 16px !important; padding: 14px 6px 16px !important; }
         .swal-detail-wide { width: 99vw !important; max-width: 99vw !important; padding: 14px 6px 16px !important; }
         .swal-classic-title { font-size: 1.05rem !important; font-weight: 700 !important; color: #0f172a !important; line-height: 1.32 !important; margin: 0 0 8px !important; }
+        .swal-classic-title-sm { font-size: 0.86rem !important; font-weight: 700 !important; color: #0f172a !important; line-height: 1.3 !important; margin: 0 0 8px !important; white-space: nowrap !important; }
         .swal-classic-confirm { font-size: 0.84rem !important; padding: 8px 14px !important; border-radius: 8px !important; }
         .swal-classic-cancel { font-size: 0.84rem !important; padding: 8px 14px !important; border-radius: 8px !important; }
         @media (min-width: 768px) {
             .swal-classic-popup { padding: 20px 24px 22px !important; }
             .swal-detail-wide { width: 92vw !important; max-width: 680px !important; padding: 22px 28px 24px !important; }
             .swal-classic-title { font-size: 1.35rem !important; }
+            .swal-classic-title-sm { font-size: 1.12rem !important; }
             .swal-classic-confirm, .swal-classic-cancel { font-size: 0.96rem !important; padding: 9px 18px !important; }
         }
         .swal-preview-desktop { width: 94vw !important; max-width: 1040px !important; padding: 20px 24px 22px !important; }
@@ -1198,6 +1200,18 @@ async function saveStaffStep() {
 }
 
 async function finishStaffToDirector() {
+    const hasStaffSaved = staffSavedThisSession || Boolean(parseMeta_(currentReviewBooking?.reviewNote).staff?.signed);
+    if (!hasStaffSaved) {
+        await Swal.fire({
+            icon: "warning",
+            title: "ยังไม่ได้บันทึกส่วนเจ้าหน้าที่",
+            text: "กรุณากดปุ่ม \"บันทึกต่อท้ายไฟล์ PDF (ส่วนเจ้าหน้าที่)\" ก่อนกดเสร็จสิ้น",
+            confirmButtonText: "รับทราบ",
+            confirmButtonColor: "#1a5276",
+            customClass: { popup: "swal-classic-popup", title: "swal-classic-title-sm", confirmButton: "swal-classic-confirm" }
+        });
+        return;
+    }
     setLoading(true);
     try {
         const res = await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify({ action: "updateBooking", id: reviewId, updates: { status: "รอผู้อำนวยการพิจารณา" } }) });
@@ -1257,7 +1271,7 @@ async function reopenReview(stage) {
             Swal.fire({
                 icon: "success",
                 title: targetStage === "director" ? "เรียกไฟล์เจ้าหน้าที่กลับมาแล้ว" : "ย้อนกลับไปหน้าเจ้าหน้าที่และเรียกไฟล์ต้นฉบับแล้ว",
-                customClass: { popup: "swal-classic-popup", title: "swal-classic-title" }
+                customClass: { popup: "swal-classic-popup", title: "swal-classic-title-sm" }
             });
         }
     } finally { setLoading(false); }
@@ -1278,5 +1292,3 @@ window.addEventListener("DOMContentLoaded", () => {
 </script>
 </body>
 </html>
-
-
