@@ -187,6 +187,8 @@
             .swal-classic-title { font-size: 1.35rem !important; }
             .swal-classic-confirm, .swal-classic-cancel { font-size: 0.96rem !important; padding: 9px 18px !important; }
         }
+        .swal-preview-desktop { width: 94vw !important; max-width: 1040px !important; padding: 20px 24px 22px !important; }
+        .desktop-preview-frame { width: 100%; height: 76vh; min-height: 560px; border: 1px solid #cbd5e1; border-radius: 10px; display: block; }
         .classic-detail-text { text-align: left; font-size: 0.83rem; line-height: 1.55; color: #1e293b; }
         .classic-detail-time { font-size: 0.78rem; line-height: 1.6; white-space: nowrap; }
         @media (min-width: 768px) {
@@ -311,7 +313,7 @@
             <div class="d-flex justify-content-between align-items-center gap-2 flex-nowrap">
                 <div class="min-w-0">
                     <h2 class="cal-hero-title"><i class="fas fa-calendar-days text-primary"></i> ปฏิทินจองรถยนต์</h2>
-                    <div class="cal-hero-sub">คลิกวันที่เพื่อดูรายละเอียดและจองรถ</div>
+                    <div class="cal-hero-sub">คลิกวันที่หรือรายการจองเพื่อดูรายละเอียดและจองรถ</div>
                 </div>
                 <div class="d-flex align-items-center gap-1 flex-shrink-0">
                     <button type="button" class="btn btn-sm btn-outline-secondary fw-semibold rounded-pill px-2 py-1" style="font-size:0.72rem;" id="btnRefreshPage" onclick="refreshCurrentPage()" title="รีเฟรชข้อมูล">
@@ -991,7 +993,11 @@ async function buildPdfFromState(state) {
     const w = pdf.internal.pageSize.getWidth();
     pdf.addImage(imgData, "JPEG", 0, 0, w, Math.min((canvas.height * w) / canvas.width, 297));
     const dataUri = pdf.output("datauristring");
-    return { base64: dataUri.split(",")[1] || "", previewUrl: URL.createObjectURL(pdf.output("blob")) };
+    return {
+        base64: dataUri.split(",")[1] || "",
+        previewUrl: URL.createObjectURL(pdf.output("blob")),
+        previewImgData: imgData
+    };
 }
 
 document.getElementById("bookingForm").addEventListener("submit", async (e) => {
@@ -1022,9 +1028,24 @@ document.getElementById("bookingForm").addEventListener("submit", async (e) => {
     localStorage.setItem(USER_STORAGE, payload.name); renderHeaderBadge();
     setLoading(true); let pdfInfo;
     try { pdfInfo = await buildPdfFromState(payload); } finally { setLoading(false); }
+    const isMobilePreview = window.matchMedia("(max-width: 767px)").matches;
+    const previewHtml = isMobilePreview
+        ? `
+            <div style="max-height:62vh;overflow:auto;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc;padding:6px;">
+                <img src="${pdfInfo.previewImgData}" alt="พรีวิวแบบคำขอ" style="width:100%;height:auto;display:block;border-radius:6px;background:#ffffff;">
+            </div>
+            <div class="mt-2">
+                <a href="${pdfInfo.previewUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-primary">
+                    <i class="fas fa-file-pdf me-1"></i> เปิดไฟล์ PDF เต็มจอ
+                </a>
+            </div>
+        `
+        : `<iframe src="${pdfInfo.previewUrl}" class="desktop-preview-frame"></iframe>`;
     const confirm = await Swal.fire({
-        title: "พรีวิวแบบคำขอ", width: 720, customClass: { title: "swal-classic-title" },
-        html: `<iframe src="${pdfInfo.previewUrl}" style="width:100%;height:380px;border:1px solid #cbd5e1;border-radius:10px;"></iframe>`,
+        title: "พรีวิวแบบคำขอ",
+        width: isMobilePreview ? 720 : 1040,
+        customClass: { popup: isMobilePreview ? "swal-classic-popup swal-detail-wide" : "swal-classic-popup swal-preview-desktop", title: "swal-classic-title", confirmButton: "swal-classic-confirm", cancelButton: "swal-classic-cancel" },
+        html: previewHtml,
         showCancelButton: true, confirmButtonText: "ยืนยันส่งคำขอจอง", cancelButtonText: "กลับไปแก้ไข", confirmButtonColor: "#1a5276"
     });
     if (!confirm.isConfirmed) return;
@@ -1245,3 +1266,4 @@ window.addEventListener("DOMContentLoaded", () => {
 </script>
 </body>
 </html>
+
