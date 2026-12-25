@@ -54,7 +54,7 @@
             .app-title { font-size: 1.9rem; }
             .app-subtitle { font-size: 1.1rem; font-weight: 500; white-space: normal; }
         }
-        .main-container { flex: 1; width: 100%; max-width: 1240px; margin: 8px auto; padding: 0 8px; }
+        .main-container { flex: 1; width: 100%; max-width: 1240px; margin: 8px auto; padding: 0 4px; }
         @media (min-width: 768px) { .main-container { margin: 14px auto; padding: 0 10px; } }
         .surface-card {
             background: var(--white); border-radius: 14px; padding: 9px;
@@ -232,14 +232,19 @@
         .doc-upload-box { background: #f8fafc; border: 1.5px dashed #64748b; border-radius: 14px; padding: 12px 14px; }
         .btn-grad { background: var(--main-gradient); color: #ffffff; border: none; border-radius: 14px; font-weight: 700; }
         .btn-grad:hover { color: #ffffff; filter: brightness(1.06); }
-        .review-card { max-width: 840px; margin: 0 auto; background: #ffffff; border-radius: 20px; padding: 16px 18px; border-top: 6px solid var(--primary); box-shadow: 0 12px 30px rgba(15,23,42,0.08); }
-        @media (min-width: 768px) { .review-card { padding: 24px 28px; } }
-        .review-heading { font-size: 1.1rem; font-weight: 700; color: var(--primary); margin: 0; white-space: nowrap; }
+        .review-card {
+            max-width: 840px; margin: 0 auto; background: #ffffff;
+            border-radius: 14px; padding: 14px 12px; border-top: 6px solid var(--primary);
+            box-shadow: 0 10px 24px rgba(15,23,42,0.08);
+        }
+        @media (min-width: 768px) { .review-card { border-radius: 20px; padding: 24px 28px; } }
+        .review-heading { font-size: 1.05rem; font-weight: 700; color: var(--primary); margin: 0; white-space: nowrap; }
         @media (min-width: 768px) { .review-heading { font-size: 1.35rem; } }
-        .detail-row { padding: 7px 0; border-bottom: 1px dashed #e2e8f0; }
+        .detail-row { padding: 8px 2px; border-bottom: 1px dashed #e2e8f0; }
         .detail-row:last-child { border-bottom: none; }
-        .detail-label { font-size: 0.8rem; color: #64748b; font-weight: 600; display: block; }
-        .detail-val { font-size: 0.92rem; font-weight: 600; color: #0f172a; word-break: break-word; }
+        .detail-label { font-size: 0.78rem; color: #64748b; font-weight: 600; display: block; margin-bottom: 2px; }
+        .detail-val { font-size: 0.92rem; font-weight: 600; color: #0f172a; word-break: break-word; line-height: 1.48; display: block; }
+        .detail-sub { font-size: 0.88rem; font-weight: 500; color: #334155; display: block; margin-top: 2px; }
         .doc-link-list { list-style: none; padding: 0; margin: 4px 0 0 0; display: flex; flex-direction: column; gap: 5px; }
         .doc-link-item a { color: #0369a1; font-weight: 600; text-decoration: underline; word-break: break-word; }
         .doc-link-item a:hover { color: #1a5276; }
@@ -248,7 +253,7 @@
         .sig-title { font-size: 0.88rem; font-weight: 600; color: #0f172a; }
         .btn-clear-sig { white-space: nowrap; flex-shrink: 0; }
         .sig-canvas { width: 100%; height: 145px; border: 2px solid #0b3d91; border-radius: 14px; background: #ffffff; touch-action: none; cursor: crosshair; display: block; }
-        .step-box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 14px; padding: 12px 14px; margin-top: 12px; }
+        .step-box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 14px; padding: 12px 12px; margin-top: 12px; }
         .action-btn-lg { font-size: 0.92rem; white-space: nowrap; }
 
         #officialPdfTemplate {
@@ -307,9 +312,14 @@
                     <h2 class="cal-hero-title"><i class="fas fa-calendar-days text-primary"></i> ปฏิทินจองรถยนต์</h2>
                     <div class="cal-hero-sub">คลิกวันที่หรือรายการจองเพื่อดูรายละเอียดและจองรถ</div>
                 </div>
-                <button type="button" class="btn btn-sm btn-outline-primary fw-semibold rounded-pill px-2 py-1 flex-shrink-0" style="font-size:0.72rem;" id="btnAdminAuth" onclick="ensureAdminAuth()">
-                    <i class="fas fa-user-shield me-1"></i> แอดมิน
-                </button>
+                <div class="d-flex align-items-center gap-1 flex-shrink-0">
+                    <button type="button" class="btn btn-sm btn-outline-secondary fw-semibold rounded-pill px-2 py-1" style="font-size:0.72rem;" id="btnRefreshPage" onclick="refreshCurrentPage()" title="รีเฟรชข้อมูล">
+                        <i class="fas fa-rotate-right"></i>
+                    </button>
+                    <button type="button" class="btn btn-sm btn-outline-primary fw-semibold rounded-pill px-2 py-1" style="font-size:0.72rem;" id="btnAdminAuth" onclick="ensureAdminAuth()">
+                        <i class="fas fa-user-shield me-1"></i> แอดมิน
+                    </button>
+                </div>
             </div>
         </div>
 
@@ -357,7 +367,10 @@
     <section id="bookingFormSection" class="surface-card" style="display:none;max-width:860px;margin:0 auto;">
         <div class="form-top-bar">
             <h4 class="form-heading">แบบฟอร์มขออนุญาตใช้รถยนต์</h4>
-            <button type="button" class="btn btn-sm btn-outline-primary fw-semibold rounded-pill px-3 btn-back-cal" onclick="backToMainPortal()">กลับปฏิทิน</button>
+            <div class="d-flex gap-1">
+                <button type="button" class="btn btn-sm btn-outline-secondary fw-semibold rounded-pill px-2 btn-back-cal" onclick="refreshCurrentPage()" title="รีเฟรช"><i class="fas fa-rotate-right"></i></button>
+                <button type="button" class="btn btn-sm btn-outline-primary fw-semibold rounded-pill px-3 btn-back-cal" onclick="backToMainPortal()">กลับปฏิทิน</button>
+            </div>
         </div>
         <form id="bookingForm">
             <div class="row g-3">
@@ -422,7 +435,12 @@
         <div class="review-card">
             <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
                 <h4 class="review-heading">เกษียณคำขอใช้รถยนต์</h4>
-                <span id="revStatusBadge" class="badge text-bg-warning text-nowrap">รออนุมัติ</span>
+                <div class="d-flex align-items-center gap-1 flex-shrink-0">
+                    <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-2 py-1" style="font-size:0.72rem;" onclick="refreshCurrentPage()" title="รีเฟรช">
+                        <i class="fas fa-rotate-right"></i>
+                    </button>
+                    <span id="revStatusBadge" class="badge text-bg-warning text-nowrap">รออนุมัติ</span>
+                </div>
             </div>
             <div id="revDetails"></div>
             <div id="revNoteDisplay" class="text-danger fw-bold mt-2" style="display:none;"></div>
@@ -484,7 +502,6 @@
     </div>
 </div>
 
-
 <script>
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxBMpF8HThsoJU6fdDMmAjt0cR3sL3X4tRmSdvujYrgDls-SSiz__O94bESnXpAnzXX/exec";
 const MONTHS_TH = ["มกราคม","กุมภาพันธ์","มีนาคม","เมษายน","พฤษภาคม","มิถุนายน","กรกฎาคม","สิงหาคม","กันยายน","ตุลาคม","พฤศจิกายน","ธันวาคม"];
@@ -497,6 +514,12 @@ let staffSavedThisSession = false, directorSavedThisSession = false;
 const padState = {};
 
 function setLoading(on) { document.getElementById("topLinearProgress").classList.toggle("is-active", on); }
+function refreshCurrentPage() {
+    if (reviewId) { initReviewMode(reviewId); return; }
+    const url = new URL(window.location.href);
+    url.searchParams.set("_r", String(Date.now()));
+    window.location.replace(url.toString());
+}
 function fmtDate(ymd) {
     if (!ymd || !ymd.includes("-")) return ymd || "-";
     const [y, m, d] = ymd.split("-");
@@ -1034,10 +1057,16 @@ function parseMeta_(note) { try { const m = String(note || "").match(/\[META\](.
 
 function renderReviewSection(b) {
     const status = b.status || "รออนุมัติ";
-    document.getElementById("revStatusBadge").textContent = status;
+    const badgeEl = document.getElementById("revStatusBadge");
+    badgeEl.textContent = status;
+    badgeEl.className = "badge text-nowrap " + (
+        status === "อนุมัติแล้ว" ? "text-bg-success" :
+        status === "ไม่อนุญาต" ? "text-bg-danger" :
+        status === "รอผู้อำนวยการพิจารณา" ? "text-bg-info text-dark" : "text-bg-warning"
+    );
     document.getElementById("revDetails").innerHTML = `
         <div class="detail-row"><span class="detail-label">รหัสคำขอ</span><span class="detail-val">${b.bookingId}</span></div>
-        <div class="detail-row"><span class="detail-label">ผู้ขอใช้รถ</span><span class="detail-val">${b.name} (${b.position}) โทร. ${formatPhonePreserveZero(b.tel)}</span></div>
+        <div class="detail-row"><span class="detail-label">ผู้ขอใช้รถ</span><span class="detail-val">${b.name} (${b.position})</span><span class="detail-sub">โทร. ${formatPhonePreserveZero(b.tel)}</span></div>
         <div class="detail-row"><span class="detail-label">รถยนต์ / สถานที่</span><span class="detail-val">${b.car} — ${b.location}</span></div>
         <div class="detail-row"><span class="detail-label">ประเภทการจอง</span><span class="detail-val">${getTripModeLabel_(b)}</span></div>
         <div class="detail-row"><span class="detail-label">วันเวลาเดินทาง</span><span class="detail-val">${formatDateTimeRangeHtml_(b)}</span></div>
@@ -1215,4 +1244,3 @@ window.addEventListener("DOMContentLoaded", () => {
 </script>
 </body>
 </html>
-
