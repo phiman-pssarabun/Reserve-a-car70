@@ -515,7 +515,7 @@ const USER_STORAGE = "ps_sarabun_user_name";
 
 let currentYear = new Date().getFullYear(), currentMonth = new Date().getMonth();
 let bookingsCache = [], viewMode = "calendar", adminSession = null, reviewId = "", currentReviewBooking = null;
-let staffSavedThisSession = false, directorSavedThisSession = false;
+let staffSavedThisSession = false, directorSavedThisSession = false, cachedRequesterSig = "";
 const padState = {};
 
 function setLoading(on) { document.getElementById("topLinearProgress").classList.toggle("is-active", on); }
@@ -1064,7 +1064,7 @@ document.getElementById("bookingForm").addEventListener("submit", async (e) => {
 });
 
 async function initReviewMode(id) {
-    reviewId = id; staffSavedThisSession = false; directorSavedThisSession = false;
+    reviewId = id; staffSavedThisSession = false; directorSavedThisSession = false; cachedRequesterSig = "";
     renderHeaderBadge();
     document.getElementById("mainPortalSection").style.display = "none";
     document.getElementById("bookingFormSection").style.display = "none";
@@ -1073,7 +1073,12 @@ async function initReviewMode(id) {
     try {
         const res = await fetch(`${SCRIPT_URL}?action=booking&id=${encodeURIComponent(id)}&_=${Date.now()}`, { cache: "no-store" });
         const data = await res.json();
-        if (data.status === "success" && data.booking) { currentReviewBooking = data.booking; renderReviewSection(currentReviewBooking); }
+        if (data.status === "success" && data.booking) {
+            currentReviewBooking = data.booking;
+            const initSig = parseMeta_(data.booking.reviewNote).requesterSig || "";
+            if (initSig) cachedRequesterSig = initSig;
+            renderReviewSection(currentReviewBooking);
+        }
     } finally { setLoading(false); }
 }
 
@@ -1162,12 +1167,14 @@ function getBaseStateFromBooking(b) {
         const s = String(u || "").trim();
         return Boolean(s && s !== "-" && /^https?:\/\//i.test(s));
     });
+    const reqSig = meta.requesterSig || cachedRequesterSig || "";
+    if (reqSig) cachedRequesterSig = reqSig;
     return {
         bookDate: b.bookDate, name: b.name, tel: formatPhonePreserveZero(b.tel), position: b.position, car: b.car,
         tripMode: getTripMode_(b), location: b.location, purpose: b.purpose, startDate: b.startDate, startTime: b.startTime,
         endDate: b.endDate, endTime: b.endTime, hasStudents: b.hasStudents, docCase: b.docCase,
         attachedFlags, attachedDocsText: attachedFlags.some(Boolean) ? getDocsConfigForBooking(b.hasStudents, b.docCase).filter((_, i) => attachedFlags[i]).join(", ") : "-",
-        requesterSig: meta.requesterSig || "", staff: meta.staff || null, director: meta.director || null
+        requesterSig: reqSig, staff: meta.staff || null, director: meta.director || null
     };
 }
 
@@ -1175,6 +1182,8 @@ async function saveStaffStep() {
     const sig = getPadDataUrl("staffPad");
     if (!sig) { Swal.fire({ icon: "warning", title: "กรุณาวาดลายเซ็นเจ้าหน้าที่", customClass: { popup: "swal-classic-popup", title: "swal-classic-title" } }); return; }
     const b = currentReviewBooking, meta = parseMeta_(b.reviewNote);
+    const reqSig = meta.requesterSig || cachedRequesterSig || "";
+    if (reqSig) { meta.requesterSig = reqSig; cachedRequesterSig = reqSig; }
     const staffNote = (document.getElementById("staffNote")?.value || "").trim();
     meta.staff = {
         signed: true,
@@ -1184,7 +1193,7 @@ async function saveStaffStep() {
         note: staffNote,
         sig
     };
-    const state = getBaseStateFromBooking(b); state.staff = meta.staff;
+    const state = getBaseStateFromBooking(b); state.requesterSig = reqSig; state.staff = meta.staff;
     setLoading(true);
     try {
         const pdfInfo = await buildPdfFromState(state);
@@ -1193,6 +1202,8 @@ async function saveStaffStep() {
         if (out.status === "success") {
             const prevUrl = currentReviewBooking?.pdfUrl || "";
             currentReviewBooking = { ...(currentReviewBooking || {}), ...(out.booking || {}), pdfUrl: (out.booking && out.booking.pdfUrl) || prevUrl };
+            const returnedSig = parseMeta_(currentReviewBooking.reviewNote).requesterSig || reqSig;
+            if (returnedSig) cachedRequesterSig = returnedSig;
             staffSavedThisSession = true; renderReviewSection(currentReviewBooking);
             Swal.fire({ icon: "success", title: "บันทึกเรียบร้อย", customClass: { popup: "swal-classic-popup", title: "swal-classic-title" } });
         }
@@ -1233,8 +1244,10 @@ async function saveDirectorStep() {
     const sig = getPadDataUrl("dirPad");
     if (!sig) { Swal.fire({ icon: "warning", title: "กรุณาวาดลายเซ็นผู้อำนวยการ", customClass: { popup: "swal-classic-popup", title: "swal-classic-title" } }); return; }
     const b = currentReviewBooking, meta = parseMeta_(b.reviewNote);
+    const reqSig = meta.requesterSig || cachedRequesterSig || "";
+    if (reqSig) { meta.requesterSig = reqSig; cachedRequesterSig = reqSig; }
     meta.director = { decision, reason, sig };
-    const state = getBaseStateFromBooking(b); state.director = meta.director;
+    const state = getBaseStateFromBooking(b); state.requesterSig = reqSig; state.director = meta.director;
     setLoading(true);
     try {
         const pdfInfo = await buildPdfFromState(state);
