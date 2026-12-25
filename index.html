@@ -116,7 +116,8 @@
         }
 
         .cal-board { border: 1px solid #d5e0ea; border-radius: 9px; overflow: hidden; background: #ffffff; }
-        .cal-weekdays, .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0; }
+        .cal-weekdays { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0; }
+        .cal-grid { display: block; position: relative; }
         .cal-weekdays div {
             text-align: center; font-weight: 600; font-size: 0.66rem; color: #334155;
             background: #f8fafc; padding: 5px 1px; border-bottom: 1px solid #d5e0ea;
@@ -125,18 +126,24 @@
         .cal-weekdays div:last-child { border-right: none; }
         @media (min-width: 768px) { .cal-weekdays div { font-size: 0.96rem; padding: 11px 6px; } }
 
+        .cal-week-row {
+            display: grid; grid-template-columns: repeat(7, minmax(0, 1fr));
+            position: relative; border-bottom: 1px solid #e6edf3;
+        }
+        .cal-week-row:last-child { border-bottom: none; }
+
         .cal-day {
-            min-height: 54px; background: #ffffff; border-right: 1px solid #e6edf3; border-bottom: 1px solid #e6edf3;
+            min-height: 78px; background: #ffffff; border-right: 1px solid #e6edf3;
             padding: 2px 2px 3px; cursor: pointer; transition: background-color 0.14s ease;
             display: flex; flex-direction: column; gap: 1.5px; min-width: 0;
         }
-        @media (max-width: 390px) { .cal-day { min-height: 48px; } }
+        @media (max-width: 390px) { .cal-day { min-height: 72px; } }
         .cal-day:nth-child(7n) { border-right: none; }
         .cal-day:hover { background: #f8fbff; }
         .cal-day.muted { background: #fbfcfd; color: #94a3b8; }
         .cal-day.muted .day-num { color: #94a3b8; font-weight: 500; }
         .cal-day.today { background: #e3f2fd; box-shadow: inset 0 0 0 1.2px #0284c7; }
-        @media (min-width: 768px) { .cal-day { min-height: 114px; padding: 6px 7px; gap: 3px; } }
+        @media (min-width: 768px) { .cal-day { min-height: 126px; padding: 6px 7px; gap: 3px; } }
 
         .day-num { display: flex; align-items: center; justify-content: flex-end; gap: 2px; font-weight: 700; font-size: 0.72rem; color: #1e293b; line-height: 1.05; }
         @media (min-width: 768px) { .day-num { font-size: 0.98rem; gap: 4px; } }
@@ -147,18 +154,27 @@
         }
         @media (min-width: 768px) { .today-pill { font-size: 0.66rem; padding: 1px 6px; } }
 
-        .ev-chip {
-            display: block; width: 100%; text-align: left; border: none;
-            font-size: 0.56rem; font-weight: 600; padding: 1.5px 3px; border-radius: 4px;
-            white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #ffffff;
-            line-height: 1.2; cursor: pointer;
+        .week-bars-layer {
+            position: absolute; left: 0; right: 0; bottom: 4px; padding: 0 2px;
+            display: flex; flex-direction: column; gap: 2px; pointer-events: none; z-index: 2;
         }
-        @media (min-width: 768px) { .ev-chip { font-size: 0.78rem; padding: 3px 7px; border-radius: 6px; } }
-        .ev-chip.car-sedan { background: #0284c7; }
-        .ev-chip.car-van { background: #0d9488; }
-        .ev-chip.car-truck { background: #d97706; }
-        .ev-chip.car-other { background: #475569; }
-        .more-chip { font-size: 0.56rem; font-weight: 700; color: #0284c7; padding-left: 2px; line-height: 1.1; }
+        @media (min-width: 768px) { .week-bars-layer { bottom: 6px; padding: 0 5px; gap: 3px; } }
+        .week-bar-row { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); align-items: center; }
+
+        .ev-bar {
+            pointer-events: auto; border: none; color: #ffffff; font-size: 0.58rem; font-weight: 600;
+            padding: 2px 6px; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+            cursor: pointer; text-align: left; margin: 0 1px; border-radius: 6px;
+        }
+        .ev-bar.span-start { border-top-right-radius: 0; border-bottom-right-radius: 0; margin-right: 0; }
+        .ev-bar.span-mid   { border-radius: 0; margin-left: 0; margin-right: 0; }
+        .ev-bar.span-end   { border-top-left-radius: 0; border-bottom-left-radius: 0; margin-left: 0; }
+        .ev-bar.span-single { border-radius: 6px; }
+        .ev-bar.car-sedan { background: #0284c7; }
+        .ev-bar.car-van   { background: #0d9488; }
+        .ev-bar.car-truck { background: #d97706; }
+        .ev-bar.car-other { background: #475569; }
+        @media (min-width: 768px) { .ev-bar { font-size: 0.78rem; padding: 3px 9px; } }
 
         .swal-classic-popup { border-radius: 16px !important; padding: 14px 16px 16px !important; }
         .swal-classic-title { font-size: 0.96rem !important; font-weight: 700 !important; color: #0f172a !important; line-height: 1.32 !important; margin: 0 0 8px !important; }
@@ -171,10 +187,10 @@
             .swal-classic-confirm, .swal-classic-cancel { font-size: 0.96rem !important; padding: 9px 18px !important; }
         }
         .classic-detail-text { text-align: left; font-size: 0.78rem; line-height: 1.5; color: #1e293b; }
-        .classic-detail-time { line-height: 1.5; }
+        .classic-detail-time { line-height: 1.55; }
         @media (min-width: 768px) {
             .classic-detail-text { font-size: 0.98rem; line-height: 1.65; }
-            .classic-detail-time { white-space: nowrap; }
+            .classic-detail-time { white-space: normal; }
         }
         .day-car-card {
             background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #0284c7;
@@ -467,6 +483,7 @@
     </div>
 </div>
 
+
 <script>
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxBMpF8HThsoJU6fdDMmAjt0cR3sL3X4tRmSdvujYrgDls-SSiz__O94bESnXpAnzXX/exec";
 const MONTHS_TH = ["มกราคม","กุมภาพันธ์","มีนาคม","เมษายน","พฤษภาคม","มิถุนายน","กรกฎาคม","สิงหาคม","กันยายน","ตุลาคม","พฤศจิกายน","ธันวาคม"];
@@ -520,16 +537,32 @@ function getTripModeLabel_(b) {
     return getTripMode_(b) === "dropoff_pickup" ? "ไปส่งและไปรับกลับ" : "ใช้รถต่อเนื่อง";
 }
 
-function formatDateTimeRange_(b) {
+function formatDateTimeRangeLines_(b) {
     const mode = getTripMode_(b);
     const sDate = fmtDate(b.startDate);
     const sTime = b.startTime || "-";
     const eDate = fmtDate(b.endDate);
     const eTime = b.endTime || "-";
     if (mode === "dropoff_pickup") {
-        return `วันที่ไปส่ง ${sDate} เวลาไปส่ง ${sTime} น. วันที่ไปรับกลับ ${eDate} เวลารับกลับ ${eTime} น.`;
+        return {
+            line1: `วันที่ไปส่ง ${sDate} เวลาไปส่ง ${sTime} น.`,
+            line2: `วันที่ไปรับกลับ ${eDate} เวลารับกลับ ${eTime} น.`
+        };
     }
-    return `ระหว่างวันที่ ${sDate} เวลา ${sTime} น. ถึงวันที่ ${eDate} เวลา ${eTime} น.`;
+    return {
+        line1: `ระหว่างวันที่ ${sDate} เวลา ${sTime} น.`,
+        line2: `ถึงวันที่ ${eDate} เวลา ${eTime} น.`
+    };
+}
+
+function formatDateTimeRangeHtml_(b) {
+    const t = formatDateTimeRangeLines_(b);
+    return `${t.line1}<br>${t.line2}`;
+}
+
+function formatDateTimeRange_(b) {
+    const t = formatDateTimeRangeLines_(b);
+    return `${t.line1} ${t.line2}`;
 }
 
 function isBookingOnDate(b, ymd) {
@@ -752,20 +785,56 @@ function renderCalendarGrid() {
     const now = new Date();
     const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
 
-    let html = "";
+    const cells = [];
     for (let idx = 0; idx < totalCells; idx++) {
         let dayNum, ymd, muted = false;
         if (idx < firstDay) { dayNum = prevMonthDays - firstDay + idx + 1; ymd = toYmd(currentYear, currentMonth - 1, dayNum); muted = true; }
         else if (idx < firstDay + days) { dayNum = idx - firstDay + 1; ymd = toYmd(currentYear, currentMonth, dayNum); }
         else { dayNum = idx - (firstDay + days) + 1; ymd = toYmd(currentYear, currentMonth + 1, dayNum); muted = true; }
-
-        const items = bookingsCache.filter(b => isBookingOnDate(b, ymd));
-        const isToday = ymd === todayStr;
-        const chips = items.slice(0, 2).map(b => `<button type="button" class="ev-chip ${getCarColorClass(b.car)}" onclick="event.stopPropagation(); openBookingDetailModal('${b.bookingId}', '${ymd}')">${b.car} ${b.name}</button>`).join("");
-        const more = items.length > 2 ? `<div class="more-chip">+${items.length - 2}</div>` : "";
-        const cls = ["cal-day", muted ? "muted" : "", isToday ? "today" : ""].filter(Boolean).join(" ");
-        html += `<div class="${cls}" onclick="openDayModal('${ymd}')"><div class="day-num">${isToday ? `<span class="today-pill">วันนี้</span>` : ""}<span>${dayNum}</span></div>${chips}${more}</div>`;
+        cells.push({ dayNum, ymd, muted });
     }
+
+    let html = "";
+    for (let w = 0; w < totalCells / 7; w++) {
+        const weekCells = cells.slice(w * 7, w * 7 + 7);
+        const weekStart = weekCells[0].ymd;
+        const weekEnd = weekCells[6].ymd;
+
+        const dayHtml = weekCells.map(c => {
+            const isToday = c.ymd === todayStr;
+            const cls = ["cal-day", c.muted ? "muted" : "", isToday ? "today" : ""].filter(Boolean).join(" ");
+            return `<div class="${cls}" onclick="openDayModal('${c.ymd}')"><div class="day-num">${isToday ? `<span class="today-pill">วันนี้</span>` : ""}<span>${c.dayNum}</span></div></div>`;
+        }).join("");
+
+        const spanItems = bookingsCache
+            .filter(b => getTripMode_(b) !== "dropoff_pickup" && b.startDate <= weekEnd && b.endDate >= weekStart)
+            .map(b => {
+                const segStart = b.startDate > weekStart ? b.startDate : weekStart;
+                const segEnd = b.endDate < weekEnd ? b.endDate : weekEnd;
+                const startCol = weekCells.findIndex(c => c.ymd === segStart) + 1;
+                const endCol = weekCells.findIndex(c => c.ymd === segEnd) + 1;
+                const isStart = b.startDate >= weekStart;
+                const isEnd = b.endDate <= weekEnd;
+                const spanCls = isStart && isEnd ? "span-single" : isStart ? "span-start" : isEnd ? "span-end" : "span-mid";
+                return `<button type="button" class="ev-bar ${getCarColorClass(b.car)} ${spanCls}" style="grid-column: ${startCol} / ${endCol + 1};" onclick="event.stopPropagation(); openBookingDetailModal('${b.bookingId}', '${segStart}')">${b.car} ${b.name}</button>`;
+            });
+
+        const splitBars = [];
+        weekCells.forEach((c, i) => {
+            const splitItems = bookingsCache.filter(b => getTripMode_(b) === "dropoff_pickup" && (b.startDate === c.ymd || b.endDate === c.ymd));
+            splitItems.forEach(b => {
+                const tag = b.startDate === c.ymd && b.endDate === c.ymd ? "ส่ง-รับ" : b.startDate === c.ymd ? "ไปส่ง" : "รับกลับ";
+                splitBars.push(`<button type="button" class="ev-bar ${getCarColorClass(b.car)} span-single" style="grid-column: ${i + 1} / ${i + 2};" onclick="event.stopPropagation(); openBookingDetailModal('${b.bookingId}', '${c.ymd}')">[${tag}] ${b.car} ${b.name}</button>`);
+            });
+        });
+
+        const barsHtml = (spanItems.length || splitBars.length)
+            ? `<div class="week-bars-layer">${[...spanItems, ...splitBars].map(el => `<div class="week-bar-row">${el}</div>`).join("")}</div>`
+            : "";
+
+        html += `<div class="cal-week-row">${dayHtml}${barsHtml}</div>`;
+    }
+
     grid.innerHTML = html;
 }
 
@@ -774,11 +843,10 @@ function openBookingDetailModal(bookingId, ymd) {
     if (!b) { openDayModal(ymd); return; }
     const driverText = getApprovedDriverText(b);
     const driverRow = driverText ? `<div><strong>พนักงานขับรถยนต์:</strong> ${driverText}</div>` : "";
-    const modeLabel = getTripModeLabel_(b);
     Swal.fire({
         title: `${b.car} — ${b.name}`,
         customClass: { popup: "swal-classic-popup swal-detail-wide", title: "swal-classic-title", confirmButton: "swal-classic-confirm", cancelButton: "swal-classic-cancel" },
-        html: `<div class="classic-detail-text"><div><strong>สถานที่:</strong> ${b.location}</div><div><strong>วัตถุประสงค์:</strong> ${b.purpose}</div><div><strong>ประเภทการจอง:</strong> ${modeLabel}</div><div class="classic-detail-time"><strong>วันเวลา:</strong> ${formatDateTimeRange_(b)}</div>${driverRow}</div>`,
+        html: `<div class="classic-detail-text"><div><strong>สถานที่:</strong> ${b.location}</div><div><strong>วัตถุประสงค์:</strong> ${b.purpose}</div><div class="classic-detail-time"><strong>วันเวลา:</strong><br>${formatDateTimeRangeHtml_(b)}</div>${driverRow}</div>`,
         showCancelButton: true, confirmButtonText: '<i class="fas fa-plus me-1"></i> จองรถวันนี้เพิ่ม', cancelButtonText: "ปิด", confirmButtonColor: "#1a5276"
     }).then(r => { if (r.isConfirmed) startBookingOnDate(ymd); });
 }
@@ -795,8 +863,8 @@ function renderMonthList() {
         return;
     }
     body.innerHTML = bookingsCache.map(b => !admin
-        ? `<tr><td><div class="fw-semibold">${formatDateTimeRange_(b)}</div></td><td><div class="fw-bold">${b.name}</div><small class="text-muted">${b.car} · ${getTripModeLabel_(b)}</small></td><td><div>${b.location}</div><small class="text-muted">${b.purpose}</small></td></tr>`
-        : `<tr><td><div class="fw-bold text-primary">${b.bookingId}</div><div class="fw-semibold">${formatDateTimeRange_(b)}</div></td><td><div class="fw-bold">${b.name}</div><small class="text-muted">${b.car} · ${getTripModeLabel_(b)}</small></td><td><div>${b.location}</div><small class="text-muted">${b.purpose}</small></td><td><span class="badge text-bg-secondary">${b.status}</span></td><td class="text-end text-nowrap"><a href="?bookingId=${encodeURIComponent(b.bookingId)}&openExternalBrowser=1" class="btn btn-sm btn-outline-primary">เกษียณ</a> <button type="button" class="btn btn-sm btn-outline-danger" onclick="deleteBookingById('${b.bookingId}')">ลบ</button></td></tr>`
+        ? `<tr><td><div class="fw-semibold">${formatDateTimeRangeHtml_(b)}</div></td><td><div class="fw-bold">${b.name}</div><small class="text-muted">${b.car} · ${getTripModeLabel_(b)}</small></td><td><div>${b.location}</div><small class="text-muted">${b.purpose}</small></td></tr>`
+        : `<tr><td><div class="fw-bold text-primary">${b.bookingId}</div><div class="fw-semibold">${formatDateTimeRangeHtml_(b)}</div></td><td><div class="fw-bold">${b.name}</div><small class="text-muted">${b.car} · ${getTripModeLabel_(b)}</small></td><td><div>${b.location}</div><small class="text-muted">${b.purpose}</small></td><td><span class="badge text-bg-secondary">${b.status}</span></td><td class="text-end text-nowrap"><a href="?bookingId=${encodeURIComponent(b.bookingId)}&openExternalBrowser=1" class="btn btn-sm btn-outline-primary">เกษียณ</a> <button type="button" class="btn btn-sm btn-outline-danger" onclick="deleteBookingById('${b.bookingId}')">ลบ</button></td></tr>`
     ).join("");
     mobileCards.innerHTML = bookingsCache.map(b => {
         const adminActions = admin ? `<div class="d-flex gap-2 mt-2 pt-2 border-top"><a href="?bookingId=${encodeURIComponent(b.bookingId)}&openExternalBrowser=1" class="btn btn-sm btn-outline-primary flex-fill fw-semibold">เกษียณ</a><button type="button" class="btn btn-sm btn-outline-danger flex-fill fw-semibold" onclick="deleteBookingById('${b.bookingId}')">ลบ</button></div>` : "";
@@ -822,7 +890,7 @@ function openDayModal(ymd) {
     const html = items.length ? items.map(b => {
         const driverText = getApprovedDriverText(b);
         const driverLine = driverText ? `<div><strong>พนักงานขับรถยนต์:</strong> ${driverText}</div>` : "";
-        return `<div class="day-car-card ${getCarColorClass(b.car)}" onclick="Swal.close(); openBookingDetailModal('${b.bookingId}', '${ymd}')"><div><span class="day-car-badge">${b.car}</span><strong>${b.name}</strong></div><div><strong>สถานที่:</strong> ${b.location}</div><div><strong>วัตถุประสงค์:</strong> ${b.purpose}</div><div><strong>ประเภทการจอง:</strong> ${getTripModeLabel_(b)}</div><div class="classic-detail-time"><strong>วันเวลา:</strong> ${formatDateTimeRange_(b)}</div>${driverLine}</div>`;
+        return `<div class="day-car-card ${getCarColorClass(b.car)}" onclick="Swal.close(); openBookingDetailModal('${b.bookingId}', '${ymd}')"><div><span class="day-car-badge">${b.car}</span><strong>${b.name}</strong></div><div><strong>สถานที่:</strong> ${b.location}</div><div><strong>วัตถุประสงค์:</strong> ${b.purpose}</div><div class="classic-detail-time"><strong>วันเวลา:</strong><br>${formatDateTimeRangeHtml_(b)}</div>${driverLine}</div>`;
     }).join("") : `<div class="classic-detail-text text-center text-muted py-2">ยังไม่มีรายการจองในวันนี้</div>`;
     Swal.fire({
         title: `วันที่ ${fmtDate(ymd)}`,
@@ -850,7 +918,7 @@ async function buildPdfFromState(state) {
     document.getElementById("pdfTripMode").textContent = getTripModeLabel_(state);
     document.getElementById("pdfLoc").textContent = state.location;
     document.getElementById("pdfPurpose").textContent = state.purpose;
-    document.getElementById("pdfDateTimeSummary").textContent = formatDateTimeRange_(state);
+    document.getElementById("pdfDateTimeSummary").innerHTML = formatDateTimeRangeHtml_(state);
     document.getElementById("pdfStudents").textContent = state.hasStudents === "มี" ? "มี" : "ไม่มี";
     document.getElementById("pdfDocsList").textContent = getPdfDocsTextFromState(state);
     document.getElementById("pdfSigner").textContent = `(${state.name})`;
@@ -971,7 +1039,7 @@ function renderReviewSection(b) {
         <div class="detail-row"><span class="detail-label">ผู้ขอใช้รถ</span><span class="detail-val">${b.name} (${b.position}) โทร. ${formatPhonePreserveZero(b.tel)}</span></div>
         <div class="detail-row"><span class="detail-label">รถยนต์ / สถานที่</span><span class="detail-val">${b.car} — ${b.location}</span></div>
         <div class="detail-row"><span class="detail-label">ประเภทการจอง</span><span class="detail-val">${getTripModeLabel_(b)}</span></div>
-        <div class="detail-row"><span class="detail-label">วันเวลาเดินทาง</span><span class="detail-val">${formatDateTimeRange_(b)}</span></div>
+        <div class="detail-row"><span class="detail-label">วันเวลาเดินทาง</span><span class="detail-val">${formatDateTimeRangeHtml_(b)}</span></div>
         <div class="detail-row"><span class="detail-label">เอกสารประกอบการขอรถ</span>${renderAttachedDocsHtml(b)}</div>
     `;
     const cleanNote = String(b.reviewNote || "").replace(/\[META\].*?\[\/META\]/, "").trim();
@@ -1146,3 +1214,4 @@ window.addEventListener("DOMContentLoaded", () => {
 </script>
 </body>
 </html>
+
