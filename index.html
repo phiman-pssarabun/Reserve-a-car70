@@ -557,10 +557,22 @@ function getApprovedDriverText(b) {
     return names.join(", ");
 }
 
+// วางทับเฉพาะ getTripMode_ ใน index.html
 function getTripMode_(b) {
-    const meta = parseMeta_(b && b.reviewNote);
-    return (b && b.tripMode) || meta.tripMode || "continuous";
+    if (!b) return "continuous";
+    const meta = parseMeta_(b.reviewNote);
+    const key = b.bookingId ? "ps_car_trip_mode_" + b.bookingId : "";
+    let cached = "";
+    if (key) {
+        try { cached = sessionStorage.getItem(key) || ""; } catch (e) {}
+    }
+    const mode = b.tripMode || meta.tripMode || cached || "continuous";
+    if (key && (b.tripMode || meta.tripMode)) {
+        try { sessionStorage.setItem(key, mode); } catch (e) {}
+    }
+    return mode === "dropoff_pickup" ? "dropoff_pickup" : "continuous";
 }
+
 
 function getTripModeLabel_(b) {
     return getTripMode_(b) === "dropoff_pickup" ? "ไปส่งและไปรับกลับ" : "ใช้รถต่อเนื่อง";
