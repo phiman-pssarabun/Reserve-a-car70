@@ -1057,11 +1057,35 @@ document.getElementById("bookingForm").addEventListener("submit", async (e) => {
         const res = await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify(payload) });
         const out = await res.json();
         if (out.status === "success") {
+            if (out.result && out.result.bookingId) {
+                saveSigCache_(out.result.bookingId, { requesterSig: reqSig });
+            }
             Swal.fire({ icon: "success", title: "ส่งคำขอเรียบร้อย", text: `รหัส: ${out.result.bookingId}`, customClass: { popup: "swal-classic-popup", title: "swal-classic-title" } });
             e.target.reset(); toggleTripModeHelp(); clearPad("requesterPad"); renderDocInputs(); backToMainPortal();
         } else Swal.fire({ icon: "error", title: "ไม่สำเร็จ", text: out.message || "", customClass: { popup: "swal-classic-popup", title: "swal-classic-title" } });
     } finally { setLoading(false); }
 });
+
+function stripMetaText_(raw) {
+    return String(raw || "")
+        .replace(/\[META\][\s\S]*?\[\/META\]/g, "")
+        .replace(/\[META\][\s\S]*$/g, "")
+        .trim();
+}
+
+function saveSigCache_(bookingId, patch) {
+    if (!bookingId) return;
+    const key = "ps_car_sig_" + bookingId;
+    let cur = {};
+    try { cur = JSON.parse(sessionStorage.getItem(key) || "{}"); } catch (e) { cur = {}; }
+    const next = { ...cur, ...patch };
+    try { sessionStorage.setItem(key, JSON.stringify(next)); } catch (e) {}
+}
+
+function loadSigCache_(bookingId) {
+    if (!bookingId) return {};
+    try { return JSON.parse(sessionStorage.getItem("ps_car_sig_" + bookingId) || "{}"); } catch (e) { return {}; }
+}
 
 async function initReviewMode(id) {
     reviewId = id; staffSavedThisSession = false; directorSavedThisSession = false; cachedRequesterSig = "";
@@ -1075,14 +1099,20 @@ async function initReviewMode(id) {
         const data = await res.json();
         if (data.status === "success" && data.booking) {
             currentReviewBooking = data.booking;
-            const initSig = parseMeta_(data.booking.reviewNote).requesterSig || "";
-            if (initSig) cachedRequesterSig = initSig;
+            const meta = parseMeta_(data.booking.reviewNote);
+            const sigCache = loadSigCache_(id);
+            cachedRequesterSig = meta.requesterSig || sigCache.requesterSig || "";
+            saveSigCache_(id, {
+                requesterSig: cachedRequesterSig,
+                staffSig: meta.staff?.sig || sigCache.staffSig || "",
+                directorSig: meta.director?.sig || sigCache.directorSig || ""
+            });
             renderReviewSection(currentReviewBooking);
         }
     } finally { setLoading(false); }
 }
 
-function parseMeta_(note) { try { const m = String(note || "").match(/\[META\](.*?)\[\/META\]/); return m ? JSON.parse(m[1]) : {}; } catch (e) { return {}; } }
+function parseMeta_(note) { try { const m = String(note || "").match(/\[META\]([\s\S]*?)\[\/META\]/); return m ? JSON.parse(m[1]) : {}; } catch (e) { return {}; } }
 
 function renderReviewSection(b) {
     const status = b.status || "รออนุมัติ";
@@ -1101,7 +1131,7 @@ function renderReviewSection(b) {
         <div class="detail-row"><span class="detail-label">วันเวลาเดินทาง</span><span class="detail-val">${formatDateTimeRangeHtml_(b)}</span></div>
         <div class="detail-row"><span class="detail-label">เอกสารประกอบการขอรถ</span>${renderAttachedDocsHtml(b)}</div>
     `;
-    const cleanNote = String(b.reviewNote || "").replace(/\[META\].*?\[\/META\]/, "").trim();
+    const cleanNote = stripMetaText_(b.reviewNote);
     const noteEl = document.getElementById("revNoteDisplay");
     if (cleanNote) { noteEl.textContent = `หมายเหตุ: ${cleanNote}`; noteEl.style.display = "block"; } else noteEl.style.display = "none";
     const pdfUrl = b.pdfUrl ? `${b.pdfUrl}${b.pdfUrl.includes("?") ? "&" : "?"}v=${Date.now()}` : "#";
@@ -1162,19 +1192,22 @@ function toggleReasonInput() {
 }
 function getBaseStateFromBooking(b) {
     const meta = parseMeta_(b.reviewNote);
+    const sigCache = loadSigCache_(b.bookingId);
     const urls = [b.doc1Url, b.doc2Url, b.doc3Url, b.doc4Url];
     const attachedFlags = urls.map(u => {
         const s = String(u || "").trim();
         return Boolean(s && s !== "-" && /^https?:\/\//i.test(s));
     });
-    const reqSig = meta.requesterSig || cachedRequesterSig || "";
-    if (reqSig) cachedRequesterSig = reqSig;
+    const reqSig = meta.requesterSig || cachedRequesterSig || sigCache.requesterSig || "";
+    if (reqSig) { cachedRequesterSig = reqSig; saveSigCache_(b.bookingId, { requesterSig: reqSig }); }
+    const staff = meta.staff ? { ...meta.staff, sig: meta.staff.sig || sigCache.staffSig || "" } : null;
+    const director = meta.director ? { ...meta.director, sig: meta.director.sig || sigCache.directorSig || "" } : null;
     return {
         bookDate: b.bookDate, name: b.name, tel: formatPhonePreserveZero(b.tel), position: b.position, car: b.car,
         tripMode: getTripMode_(b), location: b.location, purpose: b.purpose, startDate: b.startDate, startTime: b.startTime,
         endDate: b.endDate, endTime: b.endTime, hasStudents: b.hasStudents, docCase: b.docCase,
         attachedFlags, attachedDocsText: attachedFlags.some(Boolean) ? getDocsConfigForBooking(b.hasStudents, b.docCase).filter((_, i) => attachedFlags[i]).join(", ") : "-",
-        requesterSig: reqSig, staff: meta.staff || null, director: meta.director || null
+        requesterSig: reqSig, staff, director
     };
 }
 
@@ -1182,7 +1215,8 @@ async function saveStaffStep() {
     const sig = getPadDataUrl("staffPad");
     if (!sig) { Swal.fire({ icon: "warning", title: "กรุณาวาดลายเซ็นเจ้าหน้าที่", customClass: { popup: "swal-classic-popup", title: "swal-classic-title" } }); return; }
     const b = currentReviewBooking, meta = parseMeta_(b.reviewNote);
-    const reqSig = meta.requesterSig || cachedRequesterSig || "";
+    const sigCache = loadSigCache_(b.bookingId);
+    const reqSig = meta.requesterSig || cachedRequesterSig || sigCache.requesterSig || "";
     if (reqSig) { meta.requesterSig = reqSig; cachedRequesterSig = reqSig; }
     const staffNote = (document.getElementById("staffNote")?.value || "").trim();
     meta.staff = {
@@ -1193,6 +1227,7 @@ async function saveStaffStep() {
         note: staffNote,
         sig
     };
+    saveSigCache_(b.bookingId, { requesterSig: reqSig, staffSig: sig });
     const state = getBaseStateFromBooking(b); state.requesterSig = reqSig; state.staff = meta.staff;
     setLoading(true);
     try {
@@ -1203,7 +1238,7 @@ async function saveStaffStep() {
             const prevUrl = currentReviewBooking?.pdfUrl || "";
             currentReviewBooking = { ...(currentReviewBooking || {}), ...(out.booking || {}), pdfUrl: (out.booking && out.booking.pdfUrl) || prevUrl };
             const returnedSig = parseMeta_(currentReviewBooking.reviewNote).requesterSig || reqSig;
-            if (returnedSig) cachedRequesterSig = returnedSig;
+            if (returnedSig) { cachedRequesterSig = returnedSig; saveSigCache_(b.bookingId, { requesterSig: returnedSig }); }
             staffSavedThisSession = true; renderReviewSection(currentReviewBooking);
             Swal.fire({ icon: "success", title: "บันทึกเรียบร้อย", customClass: { popup: "swal-classic-popup", title: "swal-classic-title" } });
         }
@@ -1244,9 +1279,11 @@ async function saveDirectorStep() {
     const sig = getPadDataUrl("dirPad");
     if (!sig) { Swal.fire({ icon: "warning", title: "กรุณาวาดลายเซ็นผู้อำนวยการ", customClass: { popup: "swal-classic-popup", title: "swal-classic-title" } }); return; }
     const b = currentReviewBooking, meta = parseMeta_(b.reviewNote);
-    const reqSig = meta.requesterSig || cachedRequesterSig || "";
+    const sigCache = loadSigCache_(b.bookingId);
+    const reqSig = meta.requesterSig || cachedRequesterSig || sigCache.requesterSig || "";
     if (reqSig) { meta.requesterSig = reqSig; cachedRequesterSig = reqSig; }
     meta.director = { decision, reason, sig };
+    saveSigCache_(b.bookingId, { requesterSig: reqSig, directorSig: sig });
     const state = getBaseStateFromBooking(b); state.requesterSig = reqSig; state.director = meta.director;
     setLoading(true);
     try {
