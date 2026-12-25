@@ -1140,7 +1140,11 @@ function renderReviewSection(b) {
             </div>
             <div class="sig-header-row"><span class="sig-title">วาดลายเซ็นผู้อำนวยการ</span><button type="button" class="btn btn-sm btn-outline-secondary btn-clear-sig" onclick="clearPad('dirPad')">ล้างลายเซ็น</button></div>
             <canvas id="dirPad" class="sig-canvas mb-3"></canvas>
-            <div class="d-grid gap-2"><button type="button" class="btn btn-grad py-2 action-btn-lg" onclick="saveDirectorStep()">บันทึกความเห็นต่อท้ายไฟล์ PDF</button><button type="button" class="btn btn-outline-warning py-2 fw-bold action-btn-lg" onclick="reopenReview('director')">พิจารณาใหม่ (เรียกไฟล์เจ้าหน้าที่)</button></div>
+            <div class="d-grid gap-2">
+                <button type="button" class="btn btn-grad py-2 action-btn-lg" onclick="saveDirectorStep()">บันทึกความเห็นต่อท้ายไฟล์ PDF</button>
+                <button type="button" class="btn btn-outline-warning py-2 fw-bold action-btn-lg" onclick="reopenReview('director')">พิจารณาใหม่ (เรียกไฟล์เจ้าหน้าที่)</button>
+                <button type="button" class="btn btn-outline-secondary py-2 fw-bold action-btn-lg" onclick="reopenReview('staff')">ย้อนกลับไปหน้าเจ้าหน้าที่ (เริ่มใหม่)</button>
+            </div>
         </div>`;
     initSignaturePad("dirPad");
 }
@@ -1237,16 +1241,24 @@ async function saveDirectorStep() {
 }
 
 async function reopenReview(stage) {
+    const targetStage = stage || "staff";
+    const revertToInitial = targetStage === "staff";
     setLoading(true);
     try {
-        const res = await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify({ action: "reopenReview", id: reviewId, stage: stage || "staff" }) });
+        const res = await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify({ action: "reopenReview", id: reviewId, stage: targetStage, revertToInitial }) });
         const out = await res.json();
         if (out.status === "success") {
             const prevUrl = currentReviewBooking?.pdfUrl || "";
-            currentReviewBooking = { ...(currentReviewBooking || {}), ...(out.booking || {}), status: (out.booking && out.booking.status) || (stage === "director" ? "รอผู้อำนวยการพิจารณา" : "รออนุมัติ"), pdfUrl: (out.booking && out.booking.pdfUrl) || prevUrl };
+            const nextStatus = (out.booking && out.booking.status) || (targetStage === "director" ? "รอผู้อำนวยการพิจารณา" : "รออนุมัติ");
+            const nextNote = revertToInitial ? "" : ((out.booking && out.booking.reviewNote) || currentReviewBooking?.reviewNote || "");
+            currentReviewBooking = { ...(currentReviewBooking || {}), ...(out.booking || {}), status: nextStatus, reviewNote: nextNote, pdfUrl: (out.booking && out.booking.pdfUrl) || prevUrl };
             staffSavedThisSession = false; directorSavedThisSession = false;
             renderReviewSection(currentReviewBooking);
-            Swal.fire({ icon: "success", title: stage === "director" ? "เรียกไฟล์เจ้าหน้าที่กลับมาแล้ว" : "เรียกไฟล์ต้นฉบับกลับมาแล้ว", customClass: { popup: "swal-classic-popup", title: "swal-classic-title" } });
+            Swal.fire({
+                icon: "success",
+                title: targetStage === "director" ? "เรียกไฟล์เจ้าหน้าที่กลับมาแล้ว" : "ย้อนกลับไปหน้าเจ้าหน้าที่และเรียกไฟล์ต้นฉบับแล้ว",
+                customClass: { popup: "swal-classic-popup", title: "swal-classic-title" }
+            });
         }
     } finally { setLoading(false); }
 }
@@ -1266,4 +1278,5 @@ window.addEventListener("DOMContentLoaded", () => {
 </script>
 </body>
 </html>
+
 
