@@ -360,12 +360,12 @@
                 <div class="col-md-6"><label class="form-label">สถานที่เดินทาง</label><input id="location" class="form-control" required></div>
                 <div class="col-md-6"><label class="form-label">วัตถุประสงค์</label><input id="purpose" class="form-control" required></div>
                 <div class="col-md-12">
-                    <label class="form-label fw-semibold">รูปแบบการใช้รถ (การบันทึกลงปฏิทิน)</label>
+                    <label class="form-label fw-semibold">รูปแบบการใช้รถ</label>
                     <select id="tripMode" class="form-select" onchange="toggleTripModeHelp()">
-                        <option value="continuous">ใช้รถต่อเนื่อง (แรเงาทุกวันตั้งแต่วันเริ่มถึงวันกลับ)</option>
-                        <option value="dropoff_pickup">ไปส่งและไปรับกลับ (คนละวัน — แสดงเฉพาะวันไปส่งและวันรับกลับ)</option>
+                        <option value="continuous">ใช้รถต่อเนื่อง</option>
+                        <option value="dropoff_pickup">ไปส่งและไปรับกลับ</option>
                     </select>
-                    <div id="tripModeHelp" class="form-text text-muted small">กรณีไปส่งวันหนึ่งแล้วไปรับกลับอีกวัน ให้เลือกโหมดคนละวันเพื่อไม่ให้ทับวันกลางที่รถว่าง</div>
+                    <div id="tripModeHelp" class="form-text text-muted small">กรณีไปส่งวันหนึ่งแล้วไปรับกลับอีกวัน ให้เลือกไปส่งและไปรับกลับเพื่อไม่ให้ทับวันกลางที่รถว่าง</div>
                 </div>
                 <div class="col-md-3"><label class="form-label" id="lblStartDate">วันเริ่ม</label><input type="date" id="startDate" class="form-control" required></div>
                 <div class="col-md-3"><label class="form-label" id="lblStartTime">เวลาเริ่ม</label><input type="time" id="startTime" class="form-control" value="08:00" required></div>
@@ -423,9 +423,9 @@
     <div class="pdf-line"><span class="pdf-lbl">เรื่อง</span> <span id="pdfSubject">ขอใช้รถ</span></div>
     <div class="pdf-line"><span class="pdf-lbl">เรียน</span> <span id="pdfTo">ผู้อำนวยการโรงเรียนพิมานพิทยาสรรค์</span></div>
     <div class="pdf-line"><span class="pdf-lbl">ด้วยข้าพเจ้า</span> <span id="pdfName">-</span> &nbsp;&nbsp;<span class="pdf-lbl">โทร.</span> <span id="pdfTel">-</span> &nbsp;&nbsp;<span class="pdf-lbl">ตำแหน่ง</span> <span id="pdfPos">-</span></div>
-    <div class="pdf-line"><span class="pdf-lbl">มีความประสงค์ขอใช้รถ</span> <span id="pdfCar">-</span> &nbsp;&nbsp;<span class="pdf-lbl">เดินทางไปสถานที่</span> <span id="pdfLoc">-</span></div>
+    <div class="pdf-line"><span class="pdf-lbl">มีความประสงค์ขอใช้รถ</span> <span id="pdfCar">-</span> &nbsp;&nbsp;<span class="pdf-lbl">ประเภทการจอง</span> <span id="pdfTripMode">-</span> &nbsp;&nbsp;<span class="pdf-lbl">เดินทางไปสถานที่</span> <span id="pdfLoc">-</span></div>
     <div class="pdf-line"><span class="pdf-lbl">เพื่อ</span> <span id="pdfPurpose">-</span></div>
-    <div class="pdf-line"><span class="pdf-lbl">ในวันที่</span> <span id="pdfStartDate">-</span> &nbsp;&nbsp;<span class="pdf-lbl">เวลา</span> <span id="pdfStartTime">-</span> น. &nbsp;&nbsp;<span class="pdf-lbl">ถึงวันที่</span> <span id="pdfEndDate">-</span> &nbsp;&nbsp;<span class="pdf-lbl">เวลา</span> <span id="pdfEndTime">-</span> น.</div>
+    <div class="pdf-line"><span id="pdfDateTimeSummary">-</span></div>
     <div class="pdf-line"><span class="pdf-lbl">มีผู้ร่วมเดินทางหรือไม่ :</span> <span id="pdfStudents">-</span> &nbsp;&nbsp;(<span class="pdf-lbl">เอกสารประกอบการขอรถ :</span> <span id="pdfDocsList">-</span>)</div>
 
     <div class="pdf-sign-box">
@@ -514,6 +514,22 @@ function getApprovedDriverText(b) {
 function getTripMode_(b) {
     const meta = parseMeta_(b && b.reviewNote);
     return (b && b.tripMode) || meta.tripMode || "continuous";
+}
+
+function getTripModeLabel_(b) {
+    return getTripMode_(b) === "dropoff_pickup" ? "ไปส่งและไปรับกลับ" : "ใช้รถต่อเนื่อง";
+}
+
+function formatDateTimeRange_(b) {
+    const mode = getTripMode_(b);
+    const sDate = fmtDate(b.startDate);
+    const sTime = b.startTime || "-";
+    const eDate = fmtDate(b.endDate);
+    const eTime = b.endTime || "-";
+    if (mode === "dropoff_pickup") {
+        return `วันที่ไปส่ง ${sDate} เวลาไปส่ง ${sTime} น. วันที่ไปรับกลับ ${eDate} เวลารับกลับ ${eTime} น.`;
+    }
+    return `ระหว่างวันที่ ${sDate} เวลา ${sTime} น. ถึงวันที่ ${eDate} เวลา ${eTime} น.`;
 }
 
 function isBookingOnDate(b, ymd) {
@@ -758,11 +774,11 @@ function openBookingDetailModal(bookingId, ymd) {
     if (!b) { openDayModal(ymd); return; }
     const driverText = getApprovedDriverText(b);
     const driverRow = driverText ? `<div><strong>พนักงานขับรถยนต์:</strong> ${driverText}</div>` : "";
-    const modeLabel = getTripMode_(b) === "dropoff_pickup" ? "ไปส่งและไปรับกลับ (คนละวัน)" : "ใช้รถต่อเนื่อง";
+    const modeLabel = getTripModeLabel_(b);
     Swal.fire({
         title: `${b.car} — ${b.name}`,
         customClass: { popup: "swal-classic-popup swal-detail-wide", title: "swal-classic-title", confirmButton: "swal-classic-confirm", cancelButton: "swal-classic-cancel" },
-        html: `<div class="classic-detail-text"><div><strong>สถานที่:</strong> ${b.location}</div><div><strong>วัตถุประสงค์:</strong> ${b.purpose}</div><div><strong>รูปแบบการใช้รถ:</strong> ${modeLabel}</div><div class="classic-detail-time"><strong>วันเวลา:</strong> ${fmtDate(b.startDate)} ${b.startTime} น. – ${fmtDate(b.endDate)} ${b.endTime} น.</div>${driverRow}</div>`,
+        html: `<div class="classic-detail-text"><div><strong>สถานที่:</strong> ${b.location}</div><div><strong>วัตถุประสงค์:</strong> ${b.purpose}</div><div><strong>ประเภทการจอง:</strong> ${modeLabel}</div><div class="classic-detail-time"><strong>วันเวลา:</strong> ${formatDateTimeRange_(b)}</div>${driverRow}</div>`,
         showCancelButton: true, confirmButtonText: '<i class="fas fa-plus me-1"></i> จองรถวันนี้เพิ่ม', cancelButtonText: "ปิด", confirmButtonColor: "#1a5276"
     }).then(r => { if (r.isConfirmed) startBookingOnDate(ymd); });
 }
@@ -779,12 +795,12 @@ function renderMonthList() {
         return;
     }
     body.innerHTML = bookingsCache.map(b => !admin
-        ? `<tr><td><div class="fw-semibold">${fmtDate(b.startDate)}</div><small class="text-muted">${b.startTime} - ${b.endTime} น.</small></td><td><div class="fw-bold">${b.name}</div><small class="text-muted">${b.car}</small></td><td><div>${b.location}</div><small class="text-muted">${b.purpose}</small></td></tr>`
-        : `<tr><td><div class="fw-bold text-primary">${b.bookingId}</div><div class="fw-semibold">${fmtDate(b.startDate)}</div><small class="text-muted">${b.startTime} - ${b.endTime} น.</small></td><td><div class="fw-bold">${b.name}</div><small class="text-muted">${b.car}</small></td><td><div>${b.location}</div><small class="text-muted">${b.purpose}</small></td><td><span class="badge text-bg-secondary">${b.status}</span></td><td class="text-end text-nowrap"><a href="?bookingId=${encodeURIComponent(b.bookingId)}&openExternalBrowser=1" class="btn btn-sm btn-outline-primary">เกษียณ</a> <button type="button" class="btn btn-sm btn-outline-danger" onclick="deleteBookingById('${b.bookingId}')">ลบ</button></td></tr>`
+        ? `<tr><td><div class="fw-semibold">${formatDateTimeRange_(b)}</div></td><td><div class="fw-bold">${b.name}</div><small class="text-muted">${b.car} · ${getTripModeLabel_(b)}</small></td><td><div>${b.location}</div><small class="text-muted">${b.purpose}</small></td></tr>`
+        : `<tr><td><div class="fw-bold text-primary">${b.bookingId}</div><div class="fw-semibold">${formatDateTimeRange_(b)}</div></td><td><div class="fw-bold">${b.name}</div><small class="text-muted">${b.car} · ${getTripModeLabel_(b)}</small></td><td><div>${b.location}</div><small class="text-muted">${b.purpose}</small></td><td><span class="badge text-bg-secondary">${b.status}</span></td><td class="text-end text-nowrap"><a href="?bookingId=${encodeURIComponent(b.bookingId)}&openExternalBrowser=1" class="btn btn-sm btn-outline-primary">เกษียณ</a> <button type="button" class="btn btn-sm btn-outline-danger" onclick="deleteBookingById('${b.bookingId}')">ลบ</button></td></tr>`
     ).join("");
     mobileCards.innerHTML = bookingsCache.map(b => {
         const adminActions = admin ? `<div class="d-flex gap-2 mt-2 pt-2 border-top"><a href="?bookingId=${encodeURIComponent(b.bookingId)}&openExternalBrowser=1" class="btn btn-sm btn-outline-primary flex-fill fw-semibold">เกษียณ</a><button type="button" class="btn btn-sm btn-outline-danger flex-fill fw-semibold" onclick="deleteBookingById('${b.bookingId}')">ลบ</button></div>` : "";
-        return `<div class="booking-item-card ${getCarColorClass(b.car)}"><div class="d-flex justify-content-between align-items-start gap-2"><div class="fw-bold text-dark">${b.car} — ${b.name}</div>${admin ? `<span class="badge text-bg-secondary text-nowrap">${b.status || "รออนุมัติ"}</span>` : ""}</div><div class="small text-primary fw-semibold mt-1">${fmtDate(b.startDate)} (${b.startTime}–${b.endTime} น.)</div><div class="small text-dark mt-1"><strong>สถานที่:</strong> ${b.location}</div><div class="small text-muted"><strong>วัตถุประสงค์:</strong> ${b.purpose}</div>${adminActions}</div>`;
+        return `<div class="booking-item-card ${getCarColorClass(b.car)}"><div class="d-flex justify-content-between align-items-start gap-2"><div class="fw-bold text-dark">${b.car} — ${b.name}</div>${admin ? `<span class="badge text-bg-secondary text-nowrap">${b.status || "รออนุมัติ"}</span>` : ""}</div><div class="small text-primary fw-semibold mt-1">${getTripModeLabel_(b)} · ${formatDateTimeRange_(b)}</div><div class="small text-dark mt-1"><strong>สถานที่:</strong> ${b.location}</div><div class="small text-muted"><strong>วัตถุประสงค์:</strong> ${b.purpose}</div>${adminActions}</div>`;
     }).join("");
 }
 
@@ -806,7 +822,7 @@ function openDayModal(ymd) {
     const html = items.length ? items.map(b => {
         const driverText = getApprovedDriverText(b);
         const driverLine = driverText ? `<div><strong>พนักงานขับรถยนต์:</strong> ${driverText}</div>` : "";
-        return `<div class="day-car-card ${getCarColorClass(b.car)}" onclick="Swal.close(); openBookingDetailModal('${b.bookingId}', '${ymd}')"><div><span class="day-car-badge">${b.car}</span><strong>${b.name}</strong></div><div><strong>สถานที่:</strong> ${b.location}</div><div><strong>วัตถุประสงค์:</strong> ${b.purpose}</div><div class="classic-detail-time"><strong>วันเวลา:</strong> ${fmtDate(b.startDate)} ${b.startTime} น. – ${fmtDate(b.endDate)} ${b.endTime} น.</div>${driverLine}</div>`;
+        return `<div class="day-car-card ${getCarColorClass(b.car)}" onclick="Swal.close(); openBookingDetailModal('${b.bookingId}', '${ymd}')"><div><span class="day-car-badge">${b.car}</span><strong>${b.name}</strong></div><div><strong>สถานที่:</strong> ${b.location}</div><div><strong>วัตถุประสงค์:</strong> ${b.purpose}</div><div><strong>ประเภทการจอง:</strong> ${getTripModeLabel_(b)}</div><div class="classic-detail-time"><strong>วันเวลา:</strong> ${formatDateTimeRange_(b)}</div>${driverLine}</div>`;
     }).join("") : `<div class="classic-detail-text text-center text-muted py-2">ยังไม่มีรายการจองในวันนี้</div>`;
     Swal.fire({
         title: `วันที่ ${fmtDate(ymd)}`,
@@ -831,12 +847,10 @@ async function buildPdfFromState(state) {
     document.getElementById("pdfTel").textContent = formatPhonePreserveZero(state.tel);
     document.getElementById("pdfPos").textContent = state.position;
     document.getElementById("pdfCar").textContent = state.car;
+    document.getElementById("pdfTripMode").textContent = getTripModeLabel_(state);
     document.getElementById("pdfLoc").textContent = state.location;
     document.getElementById("pdfPurpose").textContent = state.purpose;
-    document.getElementById("pdfStartDate").textContent = fmtDate(state.startDate);
-    document.getElementById("pdfStartTime").textContent = state.startTime;
-    document.getElementById("pdfEndDate").textContent = fmtDate(state.endDate);
-    document.getElementById("pdfEndTime").textContent = state.endTime;
+    document.getElementById("pdfDateTimeSummary").textContent = formatDateTimeRange_(state);
     document.getElementById("pdfStudents").textContent = state.hasStudents === "มี" ? "มี" : "ไม่มี";
     document.getElementById("pdfDocsList").textContent = getPdfDocsTextFromState(state);
     document.getElementById("pdfSigner").textContent = `(${state.name})`;
@@ -956,7 +970,8 @@ function renderReviewSection(b) {
         <div class="detail-row"><span class="detail-label">รหัสคำขอ</span><span class="detail-val">${b.bookingId}</span></div>
         <div class="detail-row"><span class="detail-label">ผู้ขอใช้รถ</span><span class="detail-val">${b.name} (${b.position}) โทร. ${formatPhonePreserveZero(b.tel)}</span></div>
         <div class="detail-row"><span class="detail-label">รถยนต์ / สถานที่</span><span class="detail-val">${b.car} — ${b.location}</span></div>
-        <div class="detail-row"><span class="detail-label">วันเวลาเดินทาง</span><span class="detail-val">${fmtDate(b.startDate)} ${b.startTime} น. ถึง ${fmtDate(b.endDate)} ${b.endTime} น.</span></div>
+        <div class="detail-row"><span class="detail-label">ประเภทการจอง</span><span class="detail-val">${getTripModeLabel_(b)}</span></div>
+        <div class="detail-row"><span class="detail-label">วันเวลาเดินทาง</span><span class="detail-val">${formatDateTimeRange_(b)}</span></div>
         <div class="detail-row"><span class="detail-label">เอกสารประกอบการขอรถ</span>${renderAttachedDocsHtml(b)}</div>
     `;
     const cleanNote = String(b.reviewNote || "").replace(/\[META\].*?\[\/META\]/, "").trim();
@@ -1023,7 +1038,7 @@ function getBaseStateFromBooking(b) {
     });
     return {
         bookDate: b.bookDate, name: b.name, tel: formatPhonePreserveZero(b.tel), position: b.position, car: b.car,
-        location: b.location, purpose: b.purpose, startDate: b.startDate, startTime: b.startTime,
+        tripMode: getTripMode_(b), location: b.location, purpose: b.purpose, startDate: b.startDate, startTime: b.startTime,
         endDate: b.endDate, endTime: b.endTime, hasStudents: b.hasStudents, docCase: b.docCase,
         attachedFlags, attachedDocsText: attachedFlags.some(Boolean) ? getDocsConfigForBooking(b.hasStudents, b.docCase).filter((_, i) => attachedFlags[i]).join(", ") : "-",
         requesterSig: meta.requesterSig || "", staff: meta.staff || null, director: meta.director || null
@@ -1131,4 +1146,3 @@ window.addEventListener("DOMContentLoaded", () => {
 </script>
 </body>
 </html>
-
