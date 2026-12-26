@@ -190,6 +190,34 @@
             .swal-classic-confirm, .swal-classic-cancel { font-size: 0.96rem !important; padding: 9px 18px !important; }
         }
         .swal-preview-desktop { width: 94vw !important; max-width: 1040px !important; padding: 20px 24px 22px !important; }
+        @media (max-width: 767px) {
+            .swal-preview-mobile-fix {
+                width: 96vw !important;
+                max-width: 96vw !important;
+                max-height: 86dvh !important;
+                padding: 12px 10px 14px !important;
+                overflow-y: auto !important;
+            }
+            .swal-preview-mobile-fix .swal2-html-container {
+                margin: 4px 0 10px !important;
+                padding: 0 !important;
+                overflow: visible !important;
+            }
+            .swal-preview-mobile-fix .swal2-actions {
+                flex-wrap: nowrap !important;
+                gap: 8px !important;
+                margin: 6px 0 0 !important;
+                width: 100% !important;
+            }
+            .swal-preview-mobile-fix .swal-classic-confirm,
+            .swal-preview-mobile-fix .swal-classic-cancel {
+                flex: 1 1 0 !important;
+                white-space: nowrap !important;
+                font-size: 0.78rem !important;
+                padding: 9px 8px !important;
+                margin: 0 !important;
+            }
+        }
         .desktop-preview-frame { width: 100%; height: 76vh; min-height: 560px; border: 1px solid #cbd5e1; border-radius: 10px; display: block; }
         .classic-detail-text { text-align: left; font-size: 0.83rem; line-height: 1.55; color: #1e293b; }
         .classic-detail-time { font-size: 0.78rem; line-height: 1.6; white-space: nowrap; }
@@ -289,6 +317,7 @@
         .site-footer { padding: 10px 8px 4px; text-align: center; font-size: 0.7rem; color: #64748b; }
         @media (min-width: 768px) { .site-footer { padding: 20px 10px 10px; font-size: 0.8rem; } }
     </style>
+
 </head>
 <body>
 
@@ -1043,7 +1072,7 @@ document.getElementById("bookingForm").addEventListener("submit", async (e) => {
     const isMobilePreview = window.matchMedia("(max-width: 767px)").matches;
     const previewHtml = isMobilePreview
         ? `
-            <div style="max-height:62vh;overflow:auto;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc;padding:6px;">
+            <div style="max-height:44dvh;overflow:auto;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc;padding:6px;">
                 <img src="${pdfInfo.previewImgData}" alt="พรีวิวแบบคำขอ" style="width:100%;height:auto;display:block;border-radius:6px;background:#ffffff;">
             </div>
             <div class="mt-2">
@@ -1056,7 +1085,12 @@ document.getElementById("bookingForm").addEventListener("submit", async (e) => {
     const confirm = await Swal.fire({
         title: "พรีวิวแบบคำขอ",
         width: isMobilePreview ? 720 : 1040,
-        customClass: { popup: isMobilePreview ? "swal-classic-popup swal-detail-wide" : "swal-classic-popup swal-preview-desktop", title: "swal-classic-title", confirmButton: "swal-classic-confirm", cancelButton: "swal-classic-cancel" },
+        customClass: {
+            popup: isMobilePreview ? "swal-classic-popup swal-detail-wide swal-preview-mobile-fix" : "swal-classic-popup swal-preview-desktop",
+            title: "swal-classic-title",
+            confirmButton: "swal-classic-confirm",
+            cancelButton: "swal-classic-cancel"
+        },
         html: previewHtml,
         showCancelButton: true, confirmButtonText: "ยืนยันส่งคำขอจอง", cancelButtonText: "กลับไปแก้ไข", confirmButtonColor: "#1a5276"
     });
