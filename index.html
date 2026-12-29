@@ -529,12 +529,40 @@ let staffSavedThisSession = false, directorSavedThisSession = false, cachedReque
 const padState = {};
 
 function setLoading(on) { document.getElementById("topLinearProgress").classList.toggle("is-active", on); }
+
+function extractBookingIdFromLocation() {
+    const params = new URLSearchParams(window.location.search);
+    let bId = (params.get("bookingId") || "").trim();
+    if (!bId) {
+        const liffState = params.get("liff.state") || "";
+        if (liffState) {
+            try {
+                const decoded = decodeURIComponent(liffState);
+                const qIndex = decoded.indexOf("?");
+                const subParams = new URLSearchParams(qIndex >= 0 ? decoded.slice(qIndex) : decoded);
+                bId = (subParams.get("bookingId") || "").trim();
+            } catch (e) {}
+        }
+    }
+    if (!bId && window.location.hash) {
+        const hashStr = window.location.hash.replace(/^#\/?/, "");
+        const hashParams = new URLSearchParams(hashStr.includes("?") ? hashStr.split("?")[1] : hashStr);
+        bId = (hashParams.get("bookingId") || "").trim();
+    }
+    return bId;
+}
+
 function refreshCurrentPage() {
-    if (reviewId) { initReviewMode(reviewId); return; }
+    const currentId = reviewId || extractBookingIdFromLocation();
+    if (currentId) {
+        initReviewMode(currentId);
+        return;
+    }
     const url = new URL(window.location.href);
     url.searchParams.set("_r", String(Date.now()));
     window.location.replace(url.toString());
 }
+
 function fmtDate(ymd) {
     if (!ymd || !ymd.includes("-")) return ymd || "-";
     const [y, m, d] = ymd.split("-");
@@ -769,7 +797,11 @@ async function ensureAdminAuth() {
     if (!value) return null;
     setLoading(true);
     try {
-        const res = await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify({ action: "adminLogin", ...value }) });
+        const res = await fetch(SCRIPT_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ action: "adminLogin", ...value })
+        });
         const out = await res.json();
         if (out.status === "success") {
             adminSession = { phone: value.phone, pin: value.pin, name: out.admin?.name || value.phone };
@@ -792,6 +824,18 @@ function setViewMode(m) {
     if (m === "list") renderMonthList();
 }
 function backToMainPortal() {
+    reviewId = "";
+    currentReviewBooking = null;
+    staffSavedThisSession = false;
+    directorSavedThisSession = false;
+    try {
+        const url = new URL(window.location.href);
+        if (url.searchParams.has("bookingId") || url.searchParams.has("openExternalBrowser")) {
+            url.searchParams.delete("bookingId");
+            url.searchParams.delete("openExternalBrowser");
+            window.history.replaceState({}, "", url.toString());
+        }
+    } catch (e) {}
     document.getElementById("bookingFormSection").style.display = "none";
     document.getElementById("reviewSection").style.display = "none";
     document.getElementById("mainPortalSection").style.display = "block";
@@ -1079,7 +1123,11 @@ document.getElementById("bookingForm").addEventListener("submit", async (e) => {
     payload.pdfBase64 = pdfInfo.base64;
     setLoading(true);
     try {
-        const res = await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify(payload) });
+        const res = await fetch(SCRIPT_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(payload)
+        });
         const out = await res.json();
         if (out.status === "success") {
             if (out.result && out.result.bookingId) {
@@ -1113,15 +1161,23 @@ function loadSigCache_(bookingId) {
 }
 
 async function initReviewMode(id) {
-    reviewId = id; staffSavedThisSession = false; directorSavedThisSession = false; cachedRequesterSig = "";
+    reviewId = id;
+    staffSavedThisSession = false;
+    directorSavedThisSession = false;
+    cachedRequesterSig = "";
+    currentReviewBooking = null;
     renderHeaderBadge();
     document.getElementById("mainPortalSection").style.display = "none";
     document.getElementById("bookingFormSection").style.display = "none";
     document.getElementById("reviewSection").style.display = "block";
+    document.getElementById("revDetails").innerHTML = `<div class="text-center text-muted py-4">กำลังโหลดสถานะคำขอ...</div>`;
+    document.getElementById("revWorkflowBox").innerHTML = "";
     setLoading(true);
     try {
         const res = await fetch(`${SCRIPT_URL}?action=booking&id=${encodeURIComponent(id)}&_=${Date.now()}`, { cache: "no-store" });
-        const data = await res.json();
+        const rawText = await res.text();
+        let data;
+        try { data = JSON.parse(rawText); } catch (e) { throw new Error("ตอบกลับไม่ใช่ JSON: " + rawText.slice(0, 160)); }
         if (data.status === "success" && data.booking) {
             currentReviewBooking = data.booking;
             const meta = parseMeta_(data.booking.reviewNote);
@@ -1134,14 +1190,24 @@ async function initReviewMode(id) {
             cachedRequesterSig = reqSig;
             saveSigCache_(id, { requesterSig: reqSig, staffSig, directorSig });
             renderReviewSection(currentReviewBooking);
+        } else {
+            document.getElementById("revStatusBadge").textContent = "ไม่พบข้อมูล";
+            document.getElementById("revStatusBadge").className = "badge text-bg-danger text-nowrap";
+            document.getElementById("revDetails").innerHTML = `<div class="alert alert-warning mb-0">${data.message || "ไม่พบข้อมูลคำขอเลขที่ " + id}</div>`;
+            document.getElementById("revWorkflowBox").innerHTML = `<div class="step-box d-grid gap-2"><button type="button" class="btn btn-outline-primary" onclick="refreshCurrentPage()">ลองโหลดใหม่อีกครั้ง</button><button type="button" class="btn btn-outline-secondary" onclick="backToMainPortal()">กลับหน้าปฏิทิน</button></div>`;
         }
+    } catch (err) {
+        document.getElementById("revStatusBadge").textContent = "โหลดไม่สำเร็จ";
+        document.getElementById("revStatusBadge").className = "badge text-bg-danger text-nowrap";
+        document.getElementById("revDetails").innerHTML = `<div class="alert alert-danger mb-0">โหลดข้อมูลไม่สำเร็จ: ${err.message || err}</div>`;
+        document.getElementById("revWorkflowBox").innerHTML = `<div class="step-box d-grid gap-2"><button type="button" class="btn btn-outline-primary" onclick="refreshCurrentPage()">ลองโหลดใหม่อีกครั้ง</button><button type="button" class="btn btn-outline-secondary" onclick="backToMainPortal()">กลับหน้าปฏิทิน</button></div>`;
     } finally { setLoading(false); }
 }
 
 function parseMeta_(note) { try { const m = String(note || "").match(/\[META\]([\s\S]*?)\[\/META\]/); return m ? JSON.parse(m[1]) : {}; } catch (e) { return {}; } }
 
 function renderReviewSection(b) {
-    const status = b.status || "รออนุมัติ";
+    const status = String(b.status || "รออนุมัติ").trim();
     const meta = parseMeta_(b.reviewNote);
     const hasStaffSigned = Boolean(meta.staff?.signed || b.staffSig);
     const badgeEl = document.getElementById("revStatusBadge");
@@ -1167,7 +1233,7 @@ function renderReviewSection(b) {
     const wf = document.getElementById("revWorkflowBox");
 
     if (directorSavedThisSession || (status !== "รออนุมัติ" && status !== "รอผู้อำนวยการพิจารณา")) {
-        wf.innerHTML = `<div class="step-box d-grid gap-2"><a href="${pdfUrl}" target="_blank" class="btn btn-primary py-2 fw-bold action-btn-lg">ดูไฟล์คำขอ (พิจารณาแล้ว)</a><button type="button" class="btn btn-outline-warning py-2 fw-bold action-btn-lg" onclick="reopenReview('director')">พิจารณาใหม่</button></div>`;
+        wf.innerHTML = `<div class="step-box d-grid gap-2"><a href="${pdfUrl}" target="_blank" class="btn btn-primary py-2 fw-bold action-btn-lg">ดูไฟล์คำขอ (พิจารณาแล้ว)</a><button type="button" class="btn btn-outline-warning py-2 fw-bold action-btn-lg" onclick="reopenReview('director')">พิจารณาใหม่</button><button type="button" class="btn btn-outline-secondary py-2 fw-bold action-btn-lg" onclick="backToMainPortal()">กลับหน้าปฏิทิน</button></div>`;
         return;
     }
     if (status === "รออนุมัติ") {
@@ -1249,47 +1315,75 @@ function getBaseStateFromBooking(b) {
 async function saveStaffStep() {
     const sig = getPadDataUrl("staffPad");
     if (!sig) { Swal.fire({ icon: "warning", title: "กรุณาวาดลายเซ็นเจ้าหน้าที่", customClass: { popup: "swal-classic-popup", title: "swal-classic-title" } }); return; }
-    const b = currentReviewBooking, meta = parseMeta_(b.reviewNote);
+    const b = currentReviewBooking;
+    if (!b || !reviewId) {
+        Swal.fire({ icon: "error", title: "ไม่พบข้อมูลคำขอ", text: "กรุณากดรีเฟรชแล้วลองใหม่", customClass: { popup: "swal-classic-popup", title: "swal-classic-title" } });
+        return;
+    }
+    const meta = parseMeta_(b.reviewNote);
     const sigCache = loadSigCache_(b.bookingId);
     const reqSig = b.requesterSig || meta.requesterSig || cachedRequesterSig || sigCache.requesterSig || "";
     if (reqSig) { meta.requesterSig = reqSig; cachedRequesterSig = reqSig; }
     const staffNote = (document.getElementById("staffNote")?.value || "").trim();
-    meta.staff = {
+    const staffObj = {
         signed: true,
-        carStatus: document.getElementById("staffCarStatus").value,
-        driver1Status: document.getElementById("driver1Status").value,
-        driver2Status: document.getElementById("driver2Status").value,
+        carStatus: document.getElementById("staffCarStatus")?.value || "ว่าง",
+        driver1Status: document.getElementById("driver1Status")?.value || "ว่าง",
+        driver2Status: document.getElementById("driver2Status")?.value || "ว่าง",
         note: staffNote,
         sig
     };
+    const metaForSheet = {
+        ...meta,
+        staff: {
+            signed: true,
+            carStatus: staffObj.carStatus,
+            driver1Status: staffObj.driver1Status,
+            driver2Status: staffObj.driver2Status,
+            note: staffObj.note
+        }
+    };
     saveSigCache_(b.bookingId, { requesterSig: reqSig, staffSig: sig });
-    const state = getBaseStateFromBooking(b); state.requesterSig = reqSig; state.staff = meta.staff;
+    const state = getBaseStateFromBooking(b); state.requesterSig = reqSig; state.staff = staffObj;
     setLoading(true);
     try {
         const pdfInfo = await buildPdfFromState(state);
+        if (!pdfInfo || !pdfInfo.base64) throw new Error("สร้างไฟล์ PDF ไม่สำเร็จ");
         const res = await fetch(SCRIPT_URL, {
             method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
             body: JSON.stringify({
                 action: "replaceReviewedFile",
                 id: reviewId,
                 status: "รออนุมัติ",
                 saveStaffBackup: true,
                 staffSig: sig,
-                reviewNote: `[META]${JSON.stringify(meta)}[/META]`,
+                reviewNote: `[META]${JSON.stringify(metaForSheet)}[/META]`,
                 fileName: `${b.bookingId}_staff.pdf`,
                 fileType: "application/pdf",
                 fileData: pdfInfo.base64
             })
         });
-        const out = await res.json();
+        const rawText = await res.text();
+        let out;
+        try { out = JSON.parse(rawText); } catch (e) { throw new Error("ตอบกลับไม่ใช่ JSON: " + rawText.slice(0, 180)); }
         if (out.status === "success") {
             const prevUrl = currentReviewBooking?.pdfUrl || "";
-            currentReviewBooking = { ...(currentReviewBooking || {}), ...(out.booking || {}), pdfUrl: (out.booking && out.booking.pdfUrl) || prevUrl };
+            currentReviewBooking = {
+                ...(currentReviewBooking || {}),
+                ...(out.booking || {}),
+                pdfUrl: (out.booking && out.booking.pdfUrl) || prevUrl,
+                staffSig: (out.booking && out.booking.staffSig) || sig
+            };
             const returnedSig = currentReviewBooking.requesterSig || parseMeta_(currentReviewBooking.reviewNote).requesterSig || reqSig;
             if (returnedSig) { cachedRequesterSig = returnedSig; saveSigCache_(b.bookingId, { requesterSig: returnedSig, staffSig: sig }); }
             staffSavedThisSession = true; renderReviewSection(currentReviewBooking);
             Swal.fire({ icon: "success", title: "บันทึกเรียบร้อย", customClass: { popup: "swal-classic-popup", title: "swal-classic-title" } });
+        } else {
+            Swal.fire({ icon: "error", title: "บันทึกไม่สำเร็จ", text: out.message || "", customClass: { popup: "swal-classic-popup", title: "swal-classic-title" } });
         }
+    } catch (err) {
+        Swal.fire({ icon: "error", title: "เกิดข้อผิดพลาดระหว่างบันทึก", text: String(err && err.message ? err.message : err), customClass: { popup: "swal-classic-popup", title: "swal-classic-title" } });
     } finally { setLoading(false); }
 }
 
@@ -1308,7 +1402,11 @@ async function finishStaffToDirector() {
     }
     setLoading(true);
     try {
-        const res = await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify({ action: "updateBooking", id: reviewId, updates: { status: "รอผู้อำนวยการพิจารณา" } }) });
+        const res = await fetch(SCRIPT_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ action: "updateBooking", id: reviewId, updates: { status: "รอผู้อำนวยการพิจารณา" } })
+        });
         const out = await res.json();
         if (out.status === "success") {
             const prevUrl = currentReviewBooking?.pdfUrl || "";
@@ -1341,6 +1439,7 @@ async function saveDirectorStep() {
         const noteText = `${reason ? reason + " " : ""}[META]${JSON.stringify(meta)}[/META]`;
         const res = await fetch(SCRIPT_URL, {
             method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
             body: JSON.stringify({
                 action: "replaceReviewedFile",
                 id: reviewId,
@@ -1371,7 +1470,11 @@ async function reopenReview(stage) {
     const revertToInitial = targetStage === "staff";
     setLoading(true);
     try {
-        const res = await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify({ action: "reopenReview", id: reviewId, stage: targetStage, revertToInitial }) });
+        const res = await fetch(SCRIPT_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ action: "reopenReview", id: reviewId, stage: targetStage, revertToInitial })
+        });
         const out = await res.json();
         if (out.status === "success") {
             const prevUrl = currentReviewBooking?.pdfUrl || "";
@@ -1406,12 +1509,19 @@ async function deleteBookingById(id) {
     const confirm = await Swal.fire({ icon: "warning", title: "ยืนยันลบรายการนี้?", text: `รหัส ${id}`, showCancelButton: true, confirmButtonText: "ลบ", cancelButtonText: "ยกเลิก", customClass: { popup: "swal-classic-popup", title: "swal-classic-title", confirmButton: "swal-classic-confirm", cancelButton: "swal-classic-cancel" } });
     if (!confirm.isConfirmed) return;
     setLoading(true);
-    try { await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify({ action: "deleteBooking", id }) }); loadMonthData(); } finally { setLoading(false); }
+    try {
+        await fetch(SCRIPT_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ action: "deleteBooking", id })
+        });
+        loadMonthData();
+    } finally { setLoading(false); }
 }
 
 window.addEventListener("DOMContentLoaded", () => {
     toggleTripModeHelp(); renderDocInputs(); loadUserAndAdmin();
-    const bId = (new URLSearchParams(window.location.search).get("bookingId") || "").trim();
+    const bId = extractBookingIdFromLocation();
     if (bId) initReviewMode(bId); else loadMonthData();
 });
 </script>
