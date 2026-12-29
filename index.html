@@ -546,6 +546,7 @@ function formatPhonePreserveZero(raw) {
     return s || "-";
 }
 function isAdmin() { return Boolean(adminSession && adminSession.phone && adminSession.pin); }
+
 function getCarColorClass(carName) {
     const c = String(carName || "").trim();
     if (c.includes("4 ประตู")) return "car-sedan";
@@ -553,6 +554,7 @@ function getCarColorClass(carName) {
     if (c.includes("6 ล้อ")) return "car-truck";
     return "car-other";
 }
+
 function getApprovedDriverText(b) {
     if (!b || String(b.status || "").trim() !== "อนุมัติแล้ว") return "";
     const direct = String(b.driverName || b.driver || "").trim();
@@ -564,34 +566,73 @@ function getApprovedDriverText(b) {
     if (staff.driver2Status === "ว่าง") names.push("นายปราโมทย์ แก้วจันทร์");
     return names.join(", ");
 }
+
 function getTripMode_(b) {
     if (!b) return "continuous";
     const meta = parseMeta_(b.reviewNote);
     const key = b.bookingId ? "ps_car_trip_mode_" + b.bookingId : "";
     let cached = "";
-    if (key) { try { cached = sessionStorage.getItem(key) || ""; } catch (e) {} }
+    if (key) {
+        try { cached = sessionStorage.getItem(key) || ""; } catch (e) {}
+    }
     const mode = b.tripMode || meta.tripMode || cached || "continuous";
-    if (key && (b.tripMode || meta.tripMode)) { try { sessionStorage.setItem(key, mode); } catch (e) {} }
+    if (key && (b.tripMode || meta.tripMode)) {
+        try { sessionStorage.setItem(key, mode); } catch (e) {}
+    }
     return mode === "dropoff_pickup" ? "dropoff_pickup" : "continuous";
 }
-function getTripModeLabel_(b) { return getTripMode_(b) === "dropoff_pickup" ? "ไปส่งและไปรับกลับ" : "ใช้รถต่อเนื่อง"; }
-function formatDateTimeRangeLines_(b) {
-    const mode = getTripMode_(b), sDate = fmtDate(b.startDate), sTime = b.startTime || "-", eDate = fmtDate(b.endDate), eTime = b.endTime || "-";
-    if (mode === "dropoff_pickup") return { line1: `วันที่ไปส่ง ${sDate} เวลาไปส่ง ${sTime} น.`, line2: `วันที่ไปรับกลับ ${eDate} เวลารับกลับ ${eTime} น.` };
-    return { line1: `ระหว่างวันที่ ${sDate} เวลา ${sTime} น.`, line2: `ถึงวันที่ ${eDate} เวลา ${eTime} น.` };
+
+function getTripModeLabel_(b) {
+    return getTripMode_(b) === "dropoff_pickup" ? "ไปส่งและไปรับกลับ" : "ใช้รถต่อเนื่อง";
 }
-function formatDateTimeRangeHtml_(b) { const t = formatDateTimeRangeLines_(b); return `${t.line1}<br>${t.line2}`; }
-function formatDateTimeRange_(b) { const t = formatDateTimeRangeLines_(b); return `${t.line1} ${t.line2}`; }
-function isBookingOnDate(b, ymd) { return getTripMode_(b) === "dropoff_pickup" ? (b.startDate === ymd || b.endDate === ymd) : (b.startDate <= ymd && b.endDate >= ymd); }
+
+function formatDateTimeRangeLines_(b) {
+    const mode = getTripMode_(b);
+    const sDate = fmtDate(b.startDate);
+    const sTime = b.startTime || "-";
+    const eDate = fmtDate(b.endDate);
+    const eTime = b.endTime || "-";
+    if (mode === "dropoff_pickup") {
+        return {
+            line1: `วันที่ไปส่ง ${sDate} เวลาไปส่ง ${sTime} น.`,
+            line2: `วันที่ไปรับกลับ ${eDate} เวลารับกลับ ${eTime} น.`
+        };
+    }
+    return {
+        line1: `ระหว่างวันที่ ${sDate} เวลา ${sTime} น.`,
+        line2: `ถึงวันที่ ${eDate} เวลา ${eTime} น.`
+    };
+}
+
+function formatDateTimeRangeHtml_(b) {
+    const t = formatDateTimeRangeLines_(b);
+    return `${t.line1}<br>${t.line2}`;
+}
+
+function formatDateTimeRange_(b) {
+    const t = formatDateTimeRangeLines_(b);
+    return `${t.line1} ${t.line2}`;
+}
+
+function isBookingOnDate(b, ymd) {
+    if (getTripMode_(b) === "dropoff_pickup") {
+        return b.startDate === ymd || b.endDate === ymd;
+    }
+    return b.startDate <= ymd && b.endDate >= ymd;
+}
+
 function toggleTripModeHelp() {
-    const isSplit = (document.getElementById("tripMode")?.value || "continuous") === "dropoff_pickup";
+    const mode = document.getElementById("tripMode")?.value || "continuous";
+    const isSplit = mode === "dropoff_pickup";
     document.getElementById("lblStartDate").textContent = isSplit ? "วันที่ไปส่ง" : "วันเริ่ม";
     document.getElementById("lblStartTime").textContent = isSplit ? "เวลาไปส่ง" : "เวลาเริ่ม";
     document.getElementById("lblEndDate").textContent = isSplit ? "วันที่ไปรับกลับ" : "วันกลับ";
     document.getElementById("lblEndTime").textContent = isSplit ? "เวลารับกลับ" : "เวลากลับ";
 }
+
 function getDocsConfigForBooking(hasStudentsVal, docCaseVal) {
-    const hasStudents = String(hasStudentsVal || "").trim() === "มี", docCase = String(docCaseVal || "").trim();
+    const hasStudents = String(hasStudentsVal || "").trim() === "มี";
+    const docCase = String(docCaseVal || "").trim();
     if (docCase === "โครงการ") {
         const docs = ["คำสั่ง", "กำหนดการ"];
         if (hasStudents) docs.push("หนังสือขออนุญาตผู้ปกครอง", "แบบขออนุญาตนำนักเรียนออกนอกสถานศึกษา");
@@ -601,87 +642,475 @@ function getDocsConfigForBooking(hasStudentsVal, docCaseVal) {
     if (hasStudents) docs.push("หนังสือขออนุญาตผู้ปกครอง");
     return docs;
 }
-function getRequiredDocsConfig() { return getDocsConfigForBooking(document.getElementById("hasStudents").value, document.getElementById("docCase").value); }
+
+function getRequiredDocsConfig() {
+    return getDocsConfigForBooking(document.getElementById("hasStudents").value, document.getElementById("docCase").value);
+}
+
 function getPdfDocsTextFromState(state) {
     const labels = getDocsConfigForBooking(state.hasStudents, state.docCase);
     if (Array.isArray(state.attachedFlags) && state.attachedFlags.length) {
         const names = labels.filter((_, idx) => Boolean(state.attachedFlags[idx]));
         return names.length ? names.join(", ") : "-";
     }
-    return String(state.attachedDocsText || "").trim() || "-";
+    const raw = String(state.attachedDocsText || "").trim();
+    return raw ? raw : "-";
 }
+
 function renderAttachedDocsHtml(b) {
-    const labels = getDocsConfigForBooking(b.hasStudents, b.docCase), urls = [b.doc1Url, b.doc2Url, b.doc3Url, b.doc4Url];
-    return `<ul class="doc-link-list">${labels.map((lbl, idx) => {
+    const labels = getDocsConfigForBooking(b.hasStudents, b.docCase);
+    const urls = [b.doc1Url, b.doc2Url, b.doc3Url, b.doc4Url];
+    const items = labels.map((lbl, idx) => {
         const url = String(urls[idx] || "").trim();
-        return (url && url !== "-" && /^https?:\/\//i.test(url))
-            ? `<li class="doc-link-item"><i class="fas fa-file-pdf text-danger me-1"></i><a href="${url}" target="_blank" rel="noopener noreferrer">${lbl}</a></li>`
-            : `<li class="doc-link-item text-muted small"><i class="fas fa-file-circle-xmark me-1"></i>${lbl} — ไม่มีไฟล์แนบ</li>`;
-    }).join("")}</ul>`;
+        const hasUrl = url && url !== "-" && /^https?:\/\//i.test(url);
+        if (hasUrl) return `<li class="doc-link-item"><i class="fas fa-file-pdf text-danger me-1"></i><a href="${url}" target="_blank" rel="noopener noreferrer">${lbl}</a></li>`;
+        return `<li class="doc-link-item text-muted small"><i class="fas fa-file-circle-xmark me-1"></i>${lbl} — ไม่มีไฟล์แนบ</li>`;
+    }).join("");
+    return `<ul class="doc-link-list">${items}</ul>`;
 }
+
 function initSignaturePad(canvasId) {
-    const canvas = document.getElementById(canvasId); if (!canvas) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2), rect = canvas.getBoundingClientRect();
-    canvas.width = Math.max(rect.width || 500, 300) * dpr; canvas.height = Math.max(rect.height || 145, 120) * dpr;
-    const inkColor = "#0b3d91", ctx = canvas.getContext("2d");
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.strokeStyle = inkColor; ctx.lineWidth = 4.6; ctx.lineCap = "round"; ctx.lineJoin = "round";
+    const canvas = document.getElementById(canvasId);
+    if (!canvas) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const rect = canvas.getBoundingClientRect();
+    canvas.width = Math.max(rect.width || 500, 300) * dpr;
+    canvas.height = Math.max(rect.height || 145, 120) * dpr;
+
+    const inkColor = "#0b3d91";
+    const ctx = canvas.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.strokeStyle = inkColor; ctx.lineWidth = 4.6; ctx.lineCap = "round"; ctx.lineJoin = "round";
     padState[canvasId] = { drawing: false, hasStroke: false, lastPt: null, lastMid: null };
-    const getPos = (ev) => { const r = canvas.getBoundingClientRect(), p = ev.touches && ev.touches[0] ? ev.touches[0] : ev; return { x: p.clientX - r.left, y: p.clientY - r.top }; };
-    const start = (ev) => { ev.preventDefault(); const pt = getPos(ev); padState[canvasId] = { drawing: true, hasStroke: true, lastPt: pt, lastMid: pt }; ctx.beginPath(); ctx.arc(pt.x, pt.y, 2.3, 0, Math.PI * 2); ctx.fillStyle = inkColor; ctx.fill(); };
-    const move = (ev) => { const st = padState[canvasId]; if (!st || !st.drawing) return; ev.preventDefault(); const pt = getPos(ev); const mid = { x: (st.lastPt.x + pt.x) / 2, y: (st.lastPt.y + pt.y) / 2 }; ctx.beginPath(); ctx.moveTo(st.lastMid.x, st.lastMid.y); ctx.quadraticCurveTo(st.lastPt.x, st.lastPt.y, mid.x, mid.y); ctx.stroke(); st.lastPt = pt; st.lastMid = mid; };
+
+    const getPos = (ev) => {
+        const r = canvas.getBoundingClientRect();
+        const p = ev.touches && ev.touches[0] ? ev.touches[0] : ev;
+        return { x: p.clientX - r.left, y: p.clientY - r.top };
+    };
+    const start = (ev) => {
+        ev.preventDefault();
+        const pt = getPos(ev);
+        padState[canvasId] = { drawing: true, hasStroke: true, lastPt: pt, lastMid: pt };
+        ctx.beginPath(); ctx.arc(pt.x, pt.y, 2.3, 0, Math.PI * 2); ctx.fillStyle = inkColor; ctx.fill();
+    };
+    const move = (ev) => {
+        const st = padState[canvasId];
+        if (!st || !st.drawing) return;
+        ev.preventDefault();
+        const pt = getPos(ev);
+        const mid = { x: (st.lastPt.x + pt.x) / 2, y: (st.lastPt.y + pt.y) / 2 };
+        ctx.beginPath(); ctx.moveTo(st.lastMid.x, st.lastMid.y); ctx.quadraticCurveTo(st.lastPt.x, st.lastPt.y, mid.x, mid.y); ctx.stroke();
+        st.lastPt = pt; st.lastMid = mid;
+    };
     const end = () => { if (padState[canvasId]) { padState[canvasId].drawing = false; padState[canvasId].lastPt = null; padState[canvasId].lastMid = null; } };
+
     canvas.onmousedown = start; canvas.onmousemove = move; window.addEventListener("mouseup", end);
     canvas.ontouchstart = start; canvas.ontouchmove = move; window.addEventListener("touchend", end);
 }
-function clearPad(canvasId) { const c = document.getElementById(canvasId); if (!c) return; c.getContext("2d").clearRect(0, 0, c.width, c.height); if (padState[canvasId]) { padState[canvasId].hasStroke = false; padState[canvasId].drawing = false; } }
-function getPadDataUrl(canvasId) { const c = document.getElementById(canvasId); return (!c || !padState[canvasId] || !padState[canvasId].hasStroke) ? "" : c.toDataURL("image/png"); }
-function renderDocInputs() {
-    const hasStudents = document.getElementById("hasStudents").value === "มี", docCase = document.getElementById("docCase").value, docs = getRequiredDocsConfig();
-    document.getElementById("docInputsWrap").innerHTML = `<div class="fw-semibold small text-primary mb-2"><i class="fas fa-paperclip me-1"></i> เอกสารแนบสำหรับ: ${docCase} (${hasStudents ? "มีนักเรียน" : "ไม่มีนักเรียน"}) — ${docs.length} รายการ</div>` +
-        docs.map((lbl, idx) => `<div class="mb-2"><label class="form-label small fw-semibold mb-1">${idx + 1}. ${lbl} (PDF)</label><input type="file" class="form-control form-control-sm doc-file" data-idx="${idx}" accept="application/pdf,.pdf"></div>`).join("");
+
+function clearPad(canvasId) {
+    const c = document.getElementById(canvasId);
+    if (!c) return;
+    c.getContext("2d").clearRect(0, 0, c.width, c.height);
+    if (padState[canvasId]) { padState[canvasId].hasStroke = false; padState[canvasId].drawing = false; }
 }
+function getPadDataUrl(canvasId) {
+    const c = document.getElementById(canvasId);
+    return (!c || !padState[canvasId] || !padState[canvasId].hasStroke) ? "" : c.toDataURL("image/png");
+}
+
+function renderDocInputs() {
+    const hasStudents = document.getElementById("hasStudents").value === "มี";
+    const docCase = document.getElementById("docCase").value;
+    const docs = getRequiredDocsConfig();
+    document.getElementById("docInputsWrap").innerHTML = `
+        <div class="fw-semibold small text-primary mb-2"><i class="fas fa-paperclip me-1"></i> เอกสารแนบสำหรับ: ${docCase} (${hasStudents ? "มีนักเรียน" : "ไม่มีนักเรียน"}) — ${docs.length} รายการ</div>
+        ${docs.map((lbl, idx) => `<div class="mb-2"><label class="form-label small fw-semibold mb-1">${idx + 1}. ${lbl} (PDF)</label><input type="file" class="form-control form-control-sm doc-file" data-idx="${idx}" accept="application/pdf,.pdf"></div>`).join("")}
+    `;
+}
+
 function loadUserAndAdmin() {
     const qUser = (new URLSearchParams(window.location.search).get("user") || "").trim();
     if (qUser) localStorage.setItem(USER_STORAGE, qUser);
     try { adminSession = JSON.parse(sessionStorage.getItem(ADMIN_STORAGE) || "null"); } catch (e) { adminSession = null; }
     renderHeaderBadge();
 }
+
 function renderHeaderBadge() {
-    const badge = document.getElementById("userBadge"), label = document.getElementById("displayUserName"), logoutBtn = document.getElementById("logoutAdminHeaderBtn"), authBtn = document.getElementById("btnAdminAuth");
+    const badge = document.getElementById("userBadge"), label = document.getElementById("displayUserName");
+    const logoutBtn = document.getElementById("logoutAdminHeaderBtn"), authBtn = document.getElementById("btnAdminAuth");
     if (!badge || !label) return;
     if (reviewId) { badge.style.display = "none"; return; }
-    if (isAdmin()) { label.textContent = `${adminSession.name || adminSession.phone} (แอดมิน)`; badge.style.display = "inline-flex"; if (logoutBtn) logoutBtn.style.display = "inline-flex"; if (authBtn) authBtn.style.display = "none"; return; }
+    if (isAdmin()) {
+        label.textContent = `${adminSession.name || adminSession.phone} (แอดมิน)`; badge.style.display = "inline-flex";
+        if (logoutBtn) logoutBtn.style.display = "inline-flex"; if (authBtn) authBtn.style.display = "none"; return;
+    }
     if (logoutBtn) logoutBtn.style.display = "none"; if (authBtn) authBtn.style.display = "inline-flex";
     const savedUser = (localStorage.getItem(USER_STORAGE) || "").trim();
     if (savedUser) { label.textContent = savedUser; badge.style.display = "inline-flex"; } else badge.style.display = "none";
 }
+
 function logoutAdmin() { sessionStorage.removeItem(ADMIN_STORAGE); adminSession = null; renderHeaderBadge(); renderMonthList(); }
-function setActiveNavButton(id) { ["btnNavPrev", "btnNavToday", "btnNavNext"].forEach(btnId => document.getElementById(btnId)?.classList.toggle("is-active", btnId === id)); }
-function setViewMode(m) { viewMode = m; document.getElementById("calendarViewWrap").style.display = m === "calendar" ? "block" : "none"; document.getElementById("listViewWrap").style.display = m === "list" ? "block" : "none"; document.getElementById("btnViewCal").classList.toggle("active", m === "calendar"); document.getElementById("btnViewList").classList.toggle("active", m === "list"); if (m === "list") renderMonthList(); }
-function backToMainPortal() { document.getElementById("bookingFormSection").style.display = "none"; document.getElementById("reviewSection").style.display = "none"; document.getElementById("mainPortalSection").style.display = "block"; window.scrollTo({ top: 0, behavior: "instant" }); renderHeaderBadge(); loadMonthData(); }
-function moveMonth(d, btnKey) { currentMonth += d; if (currentMonth < 0) { currentMonth = 11; currentYear--; } if (currentMonth > 11) { currentMonth = 0; currentYear++; } setActiveNavButton(btnKey === "prev" ? "btnNavPrev" : "btnNavNext"); loadMonthData(); }
+
+async function ensureAdminAuth() {
+    if (isAdmin()) return adminSession;
+    const { value } = await Swal.fire({
+        title: "ยืนยันตัวตนแอดมิน",
+        html: `<input id="admP" class="form-control mb-2" placeholder="เบอร์โทรแอดมิน"><input id="admK" type="password" class="form-control" placeholder="รหัส PIN">`,
+        showCancelButton: true, confirmButtonText: "ยืนยัน", cancelButtonText: "ยกเลิก", confirmButtonColor: "#1a5276",
+        customClass: { popup: "swal-classic-popup", title: "swal-classic-title", confirmButton: "swal-classic-confirm", cancelButton: "swal-classic-cancel" },
+        preConfirm: () => {
+            const phone = document.getElementById("admP").value.trim(), pin = document.getElementById("admK").value.trim();
+            if (!phone || !pin) { Swal.showValidationMessage("กรอกเบอร์และ PIN"); return false; }
+            return { phone, pin };
+        }
+    });
+    if (!value) return null;
+    setLoading(true);
+    try {
+        const res = await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify({ action: "adminLogin", ...value }) });
+        const out = await res.json();
+        if (out.status === "success") {
+            adminSession = { phone: value.phone, pin: value.pin, name: out.admin?.name || value.phone };
+            sessionStorage.setItem(ADMIN_STORAGE, JSON.stringify(adminSession));
+            renderHeaderBadge(); renderMonthList(); return adminSession;
+        }
+        Swal.fire({ icon: "error", title: "ยืนยันไม่สำเร็จ", text: out.message || "", customClass: { popup: "swal-classic-popup", title: "swal-classic-title" } }); return null;
+    } finally { setLoading(false); }
+}
+
+function setActiveNavButton(id) {
+    ["btnNavPrev", "btnNavToday", "btnNavNext"].forEach(btnId => document.getElementById(btnId)?.classList.toggle("is-active", btnId === id));
+}
+function setViewMode(m) {
+    viewMode = m;
+    document.getElementById("calendarViewWrap").style.display = m === "calendar" ? "block" : "none";
+    document.getElementById("listViewWrap").style.display = m === "list" ? "block" : "none";
+    document.getElementById("btnViewCal").classList.toggle("active", m === "calendar");
+    document.getElementById("btnViewList").classList.toggle("active", m === "list");
+    if (m === "list") renderMonthList();
+}
+function backToMainPortal() {
+    document.getElementById("bookingFormSection").style.display = "none";
+    document.getElementById("reviewSection").style.display = "none";
+    document.getElementById("mainPortalSection").style.display = "block";
+    window.scrollTo({ top: 0, behavior: "instant" });
+    renderHeaderBadge(); loadMonthData();
+}
+function moveMonth(d, btnKey) {
+    currentMonth += d;
+    if (currentMonth < 0) { currentMonth = 11; currentYear--; }
+    if (currentMonth > 11) { currentMonth = 0; currentYear++; }
+    setActiveNavButton(btnKey === "prev" ? "btnNavPrev" : "btnNavNext");
+    loadMonthData();
+}
 function goToday() { currentYear = new Date().getFullYear(); currentMonth = new Date().getMonth(); setActiveNavButton("btnNavToday"); loadMonthData(); }
+
 async function loadMonthData() {
     const ym = `${currentYear}-${String(currentMonth + 1).padStart(2, "0")}`;
     document.getElementById("monthLabel").textContent = `${MONTHS_TH[currentMonth]} ${currentYear + 543}`;
     setLoading(true);
-    try { const res = await fetch(`${SCRIPT_URL}?action=bookings&month=${ym}&_=${Date.now()}`, { cache: "no-store" }); const data = await res.json(); bookingsCache = Array.isArray(data.bookings) ? data.bookings : []; renderCalendarGrid(); if (viewMode === "list") renderMonthList(); } finally { setLoading(false); }
+    try {
+        const res = await fetch(`${SCRIPT_URL}?action=bookings&month=${ym}&_=${Date.now()}`, { cache: "no-store" });
+        const data = await res.json();
+        bookingsCache = Array.isArray(data.bookings) ? data.bookings : [];
+        renderCalendarGrid();
+        if (viewMode === "list") renderMonthList();
+    } finally { setLoading(false); }
 }
-function toYmd(y, mZero, d) { const dt = new Date(y, mZero, d); return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`; }
-function renderCalendarGrid() { /* คงเดิมตามรอบที่ 1 */ }
-function openBookingDetailModal(bookingId, ymd) { /* คงเดิมตามรอบที่ 1 */ }
-function renderMonthList() { /* คงเดิมตามรอบที่ 1 */ }
-function startBookingOnDate(ymd) { /* คงเดิมตามรอบที่ 1 */ }
-function openDayModal(ymd) { /* คงเดิมตามรอบที่ 1 */ }
-function loadImgPromise(imgEl, dataUrl) { return new Promise((resolve) => { if (!dataUrl) { imgEl.removeAttribute("src"); imgEl.style.display = "none"; resolve(); return; } imgEl.onload = () => resolve(); imgEl.onerror = () => resolve(); imgEl.style.display = "inline-block"; imgEl.src = dataUrl; }); }
+
+function toYmd(y, mZero, d) {
+    const dt = new Date(y, mZero, d);
+    return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+}
+
+function renderCalendarGrid() {
+    const grid = document.getElementById("calendarGrid");
+    const firstDay = new Date(currentYear, currentMonth, 1).getDay();
+    const days = new Date(currentYear, currentMonth + 1, 0).getDate();
+    const prevMonthDays = new Date(currentYear, currentMonth, 0).getDate();
+    const totalCells = Math.ceil((firstDay + days) / 7) * 7;
+    const now = new Date();
+    const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+
+    const cells = [];
+    for (let idx = 0; idx < totalCells; idx++) {
+        let dayNum, ymd, muted = false;
+        if (idx < firstDay) { dayNum = prevMonthDays - firstDay + idx + 1; ymd = toYmd(currentYear, currentMonth - 1, dayNum); muted = true; }
+        else if (idx < firstDay + days) { dayNum = idx - firstDay + 1; ymd = toYmd(currentYear, currentMonth, dayNum); }
+        else { dayNum = idx - (firstDay + days) + 1; ymd = toYmd(currentYear, currentMonth + 1, dayNum); muted = true; }
+        cells.push({ dayNum, ymd, muted });
+    }
+
+    let html = "";
+    for (let w = 0; w < totalCells / 7; w++) {
+        const weekCells = cells.slice(w * 7, w * 7 + 7);
+        const weekStart = weekCells[0].ymd;
+        const weekEnd = weekCells[6].ymd;
+
+        const dayHtml = weekCells.map(c => {
+            const isToday = c.ymd === todayStr;
+            const cls = ["cal-day", c.muted ? "muted" : "", isToday ? "today" : ""].filter(Boolean).join(" ");
+            return `<div class="${cls}" onclick="openDayModal('${c.ymd}')"><div class="day-num">${isToday ? `<span class="today-pill">วันนี้</span>` : ""}<span>${c.dayNum}</span></div></div>`;
+        }).join("");
+
+        const spanItems = bookingsCache
+            .filter(b => getTripMode_(b) !== "dropoff_pickup" && b.startDate <= weekEnd && b.endDate >= weekStart)
+            .map(b => {
+                const segStart = b.startDate > weekStart ? b.startDate : weekStart;
+                const segEnd = b.endDate < weekEnd ? b.endDate : weekEnd;
+                const startCol = weekCells.findIndex(c => c.ymd === segStart) + 1;
+                const endCol = weekCells.findIndex(c => c.ymd === segEnd) + 1;
+                const isStart = b.startDate >= weekStart;
+                const isEnd = b.endDate <= weekEnd;
+                const spanCls = isStart && isEnd ? "span-single" : isStart ? "span-start" : isEnd ? "span-end" : "span-mid";
+                return `<button type="button" class="ev-bar ${getCarColorClass(b.car)} ${spanCls}" style="grid-column: ${startCol} / ${endCol + 1};" onclick="event.stopPropagation(); openBookingDetailModal('${b.bookingId}', '${segStart}')">${b.car} ${b.name}</button>`;
+            });
+
+        const splitBars = [];
+        weekCells.forEach((c, i) => {
+            const splitItems = bookingsCache.filter(b => getTripMode_(b) === "dropoff_pickup" && (b.startDate === c.ymd || b.endDate === c.ymd));
+            splitItems.forEach(b => {
+                const tag = b.startDate === c.ymd && b.endDate === c.ymd ? "ส่ง-รับ" : b.startDate === c.ymd ? "ไปส่ง" : "รับกลับ";
+                splitBars.push(`<button type="button" class="ev-bar ${getCarColorClass(b.car)} span-single" style="grid-column: ${i + 1} / ${i + 2};" onclick="event.stopPropagation(); openBookingDetailModal('${b.bookingId}', '${c.ymd}')">[${tag}] ${b.car} ${b.name}</button>`);
+            });
+        });
+
+        const barsHtml = (spanItems.length || splitBars.length)
+            ? `<div class="week-bars-layer">${[...spanItems, ...splitBars].map(el => `<div class="week-bar-row">${el}</div>`).join("")}</div>`
+            : "";
+
+        html += `<div class="cal-week-row">${dayHtml}${barsHtml}</div>`;
+    }
+
+    grid.innerHTML = html;
+}
+
+function openBookingDetailModal(bookingId, ymd) {
+    const b = bookingsCache.find(x => x.bookingId === bookingId);
+    if (!b) { openDayModal(ymd); return; }
+    const driverText = getApprovedDriverText(b);
+    const driverRow = driverText ? `<div><strong>พนักงานขับรถยนต์:</strong> ${driverText}</div>` : "";
+    Swal.fire({
+        title: `${b.car} — ${b.name}`,
+        customClass: { popup: "swal-classic-popup swal-detail-wide", title: "swal-classic-title", confirmButton: "swal-classic-confirm", cancelButton: "swal-classic-cancel" },
+        html: `<div class="classic-detail-text"><div><strong>สถานที่:</strong> ${b.location}</div><div><strong>วัตถุประสงค์:</strong> ${b.purpose}</div><div class="classic-detail-time"><strong>วันเวลา:</strong><br>${formatDateTimeRangeHtml_(b)}</div>${driverRow}</div>`,
+        showCancelButton: true, confirmButtonText: '<i class="fas fa-plus me-1"></i> จองรถวันนี้เพิ่ม', cancelButtonText: "ปิด", confirmButtonColor: "#1a5276"
+    }).then(r => { if (r.isConfirmed) startBookingOnDate(ymd); });
+}
+
+function renderMonthList() {
+    const admin = isAdmin();
+    document.getElementById("monthListHead").innerHTML = admin
+        ? `<tr><th>รหัส / วันเวลา</th><th>ผู้ขอ / รถยนต์</th><th>สถานที่ / วัตถุประสงค์</th><th>สถานะ / หมายเหตุ</th><th class="text-end">จัดการ</th></tr>`
+        : `<tr><th>วันเวลาเดินทาง</th><th>ผู้ขอ / รถยนต์</th><th>สถานที่ / วัตถุประสงค์</th></tr>`;
+    const body = document.getElementById("monthListBody"), mobileCards = document.getElementById("monthMobileCards");
+    if (!bookingsCache.length) {
+        body.innerHTML = `<tr><td colspan="${admin ? 5 : 3}" class="text-center text-muted py-4">ไม่มีรายการจองในเดือนนี้</td></tr>`;
+        mobileCards.innerHTML = `<div class="text-center text-muted py-4 small">ไม่มีรายการจองในเดือนนี้</div>`;
+        return;
+    }
+    body.innerHTML = bookingsCache.map(b => !admin
+        ? `<tr><td><div class="fw-semibold">${formatDateTimeRangeHtml_(b)}</div></td><td><div class="fw-bold">${b.name}</div><small class="text-muted">${b.car} · ${getTripModeLabel_(b)}</small></td><td><div>${b.location}</div><small class="text-muted">${b.purpose}</small></td></tr>`
+        : `<tr><td><div class="fw-bold text-primary">${b.bookingId}</div><div class="fw-semibold">${formatDateTimeRangeHtml_(b)}</div></td><td><div class="fw-bold">${b.name}</div><small class="text-muted">${b.car} · ${getTripModeLabel_(b)}</small></td><td><div>${b.location}</div><small class="text-muted">${b.purpose}</small></td><td><span class="badge text-bg-secondary">${b.status}</span></td><td class="text-end text-nowrap"><a href="?bookingId=${encodeURIComponent(b.bookingId)}&openExternalBrowser=1" class="btn btn-sm btn-outline-primary">เกษียณ</a> <button type="button" class="btn btn-sm btn-outline-danger" onclick="deleteBookingById('${b.bookingId}')">ลบ</button></td></tr>`
+    ).join("");
+    mobileCards.innerHTML = bookingsCache.map(b => {
+        const adminActions = admin ? `<div class="d-flex gap-2 mt-2 pt-2 border-top"><a href="?bookingId=${encodeURIComponent(b.bookingId)}&openExternalBrowser=1" class="btn btn-sm btn-outline-primary flex-fill fw-semibold">เกษียณ</a><button type="button" class="btn btn-sm btn-outline-danger flex-fill fw-semibold" onclick="deleteBookingById('${b.bookingId}')">ลบ</button></div>` : "";
+        return `<div class="booking-item-card ${getCarColorClass(b.car)}"><div class="d-flex justify-content-between align-items-start gap-2"><div class="fw-bold text-dark">${b.car} — ${b.name}</div>${admin ? `<span class="badge text-bg-secondary text-nowrap">${b.status || "รออนุมัติ"}</span>` : ""}</div><div class="small text-primary fw-semibold mt-1">${getTripModeLabel_(b)} · ${formatDateTimeRange_(b)}</div><div class="small text-dark mt-1"><strong>สถานที่:</strong> ${b.location}</div><div class="small text-muted"><strong>วัตถุประสงค์:</strong> ${b.purpose}</div>${adminActions}</div>`;
+    }).join("");
+}
+
+function startBookingOnDate(ymd) {
+    ["bookDate","startDate","endDate"].forEach(id => document.getElementById(id).value = ymd);
+    const savedUser = (localStorage.getItem(USER_STORAGE) || "").trim();
+    if (savedUser && !document.getElementById("name").value) document.getElementById("name").value = savedUser;
+    toggleTripModeHelp();
+    renderDocInputs();
+    document.getElementById("mainPortalSection").style.display = "none";
+    const formSec = document.getElementById("bookingFormSection");
+    formSec.style.display = "block"; initSignaturePad("requesterPad");
+    window.scrollTo({ top: 0, behavior: "instant" });
+    setTimeout(() => formSec.scrollIntoView({ behavior: "smooth", block: "start" }), 30);
+}
+
+function openDayModal(ymd) {
+    const items = bookingsCache.filter(b => isBookingOnDate(b, ymd));
+    const html = items.length ? items.map(b => {
+        const driverText = getApprovedDriverText(b);
+        const driverLine = driverText ? `<div><strong>พนักงานขับรถยนต์:</strong> ${driverText}</div>` : "";
+        return `<div class="day-car-card ${getCarColorClass(b.car)}" onclick="Swal.close(); openBookingDetailModal('${b.bookingId}', '${ymd}')"><div><span class="day-car-badge">${b.car}</span><strong>${b.name}</strong></div><div><strong>สถานที่:</strong> ${b.location}</div><div><strong>วัตถุประสงค์:</strong> ${b.purpose}</div><div class="classic-detail-time"><strong>วันเวลา:</strong><br>${formatDateTimeRangeHtml_(b)}</div>${driverLine}</div>`;
+    }).join("") : `<div class="classic-detail-text text-center text-muted py-2">ยังไม่มีรายการจองในวันนี้</div>`;
+    Swal.fire({
+        title: `วันที่ ${fmtDate(ymd)}`,
+        customClass: { popup: "swal-classic-popup swal-detail-wide", title: "swal-classic-title", confirmButton: "swal-classic-confirm", cancelButton: "swal-classic-cancel" },
+        html, showCancelButton: true, confirmButtonText: '<i class="fas fa-plus me-1"></i> จองรถวันนี้เพิ่ม', cancelButtonText: "ปิด", confirmButtonColor: "#1a5276"
+    }).then(r => { if (r.isConfirmed) startBookingOnDate(ymd); });
+}
+
+function loadImgPromise(imgEl, dataUrl) {
+    return new Promise((resolve) => {
+        if (!dataUrl) { imgEl.removeAttribute("src"); imgEl.style.display = "none"; resolve(); return; }
+        imgEl.onload = () => resolve(); imgEl.onerror = () => resolve();
+        imgEl.style.display = "inline-block"; imgEl.src = dataUrl;
+    });
+}
 function chkBoxHtml(checked) { return `<span class="chk-box">${checked ? `<span class="chk-mark">✓</span>` : ""}</span>`; }
 function chkPairHtml(status) { return `${chkBoxHtml(status === "ว่าง")}ว่าง &nbsp; ${chkBoxHtml(false)}ไม่ว่าง`; }
-async function buildPdfFromState(state) { /* คงเดิมตามรอบที่ 1 */ }
 
-function stripMetaText_(raw) { return String(raw || "").replace(/\[META\][\s\S]*?\[\/META\]/g, "").replace(/\[META\][\s\S]*$/g, "").trim(); }
-function saveSigCache_(bookingId, patch) { if (!bookingId) return; const key = "ps_car_sig_" + bookingId; let cur = {}; try { cur = JSON.parse(sessionStorage.getItem(key) || "{}"); } catch (e) { cur = {}; } try { sessionStorage.setItem(key, JSON.stringify({ ...cur, ...patch })); } catch (e) {} }
-function loadSigCache_(bookingId) { if (!bookingId) return {}; try { return JSON.parse(sessionStorage.getItem("ps_car_sig_" + bookingId) || "{}"); } catch (e) { return {}; } }
-function parseMeta_(note) { try { const m = String(note || "").match(/\[META\]([\s\S]*?)\[\/META\]/); return m ? JSON.parse(m[1]) : {}; } catch (e) { return {}; } }
+async function buildPdfFromState(state) {
+    document.getElementById("pdfBookDate").textContent = fmtDate(state.bookDate);
+    document.getElementById("pdfName").textContent = state.name;
+    document.getElementById("pdfTel").textContent = formatPhonePreserveZero(state.tel);
+    document.getElementById("pdfPos").textContent = state.position;
+    document.getElementById("pdfCar").textContent = state.car;
+    document.getElementById("pdfTripMode").textContent = getTripModeLabel_(state);
+    document.getElementById("pdfLoc").textContent = state.location;
+    document.getElementById("pdfPurpose").textContent = state.purpose;
+    document.getElementById("pdfDateTimeSummary").innerHTML = formatDateTimeRangeHtml_(state);
+    document.getElementById("pdfStudents").textContent = state.hasStudents === "มี" ? "มี" : "ไม่มี";
+    document.getElementById("pdfDocsList").textContent = getPdfDocsTextFromState(state);
+    document.getElementById("pdfSigner").textContent = `(${state.name})`;
+    await loadImgPromise(document.getElementById("pdfReqSigImg"), state.requesterSig || "");
+
+    const staffSec = document.getElementById("pdfStaffSection");
+    if (state.staff && state.staff.signed) {
+        staffSec.style.display = "block";
+        const carSt = state.staff.carStatus || "ว่าง", blankPair = `${chkBoxHtml(false)}ว่าง &nbsp; ${chkBoxHtml(false)}ไม่ว่าง`;
+        document.getElementById("chkVan").innerHTML = state.car === "รถตู้" ? chkPairHtml(carSt) : blankPair;
+        document.getElementById("chkPickup").innerHTML = state.car === "รถ 4 ประตู" ? chkPairHtml(carSt) : blankPair;
+        document.getElementById("chkTruck").innerHTML = state.car === "รถ 6 ล้อ" ? chkPairHtml(carSt) : blankPair;
+        document.getElementById("chkDriver1").innerHTML = chkPairHtml(state.staff.driver1Status || "ว่าง");
+        document.getElementById("chkDriver2").innerHTML = chkPairHtml(state.staff.driver2Status || "ว่าง");
+
+        const staffNoteEl = document.getElementById("pdfStaffNote");
+        const staffNote = String(state.staff.note || "").trim();
+        if (staffNote) {
+            staffNoteEl.innerHTML = `<span class="pdf-lbl">หมายเหตุ :</span> ${staffNote}`;
+            staffNoteEl.style.display = "block";
+        } else {
+            staffNoteEl.textContent = "";
+            staffNoteEl.style.display = "none";
+        }
+
+        await loadImgPromise(document.getElementById("pdfStaffSigImg"), state.staff.sig || "");
+    } else staffSec.style.display = "none";
+
+    const dirSec = document.getElementById("pdfDirectorSection");
+    if (state.director && state.director.decision) {
+        dirSec.style.display = "block";
+        const ok = state.director.decision === "อนุญาต";
+        document.getElementById("pdfDirDecisionLine").innerHTML = `${chkBoxHtml(ok)}อนุญาตรถ/พนักงานขับรถยนต์ ตามเสนอ<br>${chkBoxHtml(!ok)}ไม่อนุญาต`;
+        const reasonEl = document.getElementById("pdfDirReasonLine");
+        if (!ok && state.director.reason) { reasonEl.innerHTML = `<span class="pdf-lbl">เหตุผลเพราะ :</span> ${state.director.reason}`; reasonEl.style.display = "block"; }
+        else { reasonEl.textContent = ""; reasonEl.style.display = "none"; }
+        await loadImgPromise(document.getElementById("pdfDirSigImg"), state.director.sig || "");
+    } else dirSec.style.display = "none";
+
+    const el = document.getElementById("officialPdfTemplate");
+    const canvas = await html2canvas(el, { scale: 2, useCORS: true, backgroundColor: "#ffffff" });
+    const imgData = canvas.toDataURL("image/jpeg", 0.94);
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+    const w = pdf.internal.pageSize.getWidth();
+    pdf.addImage(imgData, "JPEG", 0, 0, w, Math.min((canvas.height * w) / canvas.width, 297));
+    const dataUri = pdf.output("datauristring");
+    return {
+        base64: dataUri.split(",")[1] || "",
+        previewUrl: URL.createObjectURL(pdf.output("blob")),
+        previewImgData: imgData
+    };
+}
+
+document.getElementById("bookingForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const reqSig = getPadDataUrl("requesterPad");
+    if (!reqSig) { Swal.fire({ icon: "warning", title: "กรุณาวาดลายเซ็นผู้ขออนุญาต", customClass: { popup: "swal-classic-popup", title: "swal-classic-title" } }); return; }
+    const reqDocs = getRequiredDocsConfig(), fileInputs = Array.from(document.querySelectorAll(".doc-file")), attachedNames = [], attachedFlags = [];
+    const supportDocs = await Promise.all(fileInputs.map(async (inp, idx) => {
+        const f = inp.files && inp.files[0];
+        if (!f) { attachedFlags.push(false); return { base64: "" }; }
+        attachedFlags.push(true);
+        if (reqDocs[idx]) attachedNames.push(reqDocs[idx]);
+        const base64 = await new Promise((resolve) => { const r = new FileReader(); r.onload = () => resolve(String(r.result || "").split(",")[1] || ""); r.readAsDataURL(f); });
+        return { name: f.name, mimeType: f.type || "application/pdf", base64 };
+    }));
+    const tripMode = document.getElementById("tripMode").value || "continuous";
+    const payload = {
+        action: "submit", bookDate: document.getElementById("bookDate").value, car: document.getElementById("car").value,
+        name: document.getElementById("name").value.trim(), tel: formatPhonePreserveZero(document.getElementById("tel").value),
+        position: document.getElementById("position").value, location: document.getElementById("location").value.trim(),
+        purpose: document.getElementById("purpose").value.trim(), tripMode,
+        startDate: document.getElementById("startDate").value, startTime: document.getElementById("startTime").value,
+        endDate: document.getElementById("endDate").value, endTime: document.getElementById("endTime").value,
+        hasStudents: document.getElementById("hasStudents").value, docCase: document.getElementById("docCase").value,
+        attachedFlags, attachedDocsText: attachedNames.length ? attachedNames.join(", ") : "-",
+        requesterSig: reqSig, supportDocs
+    };
+    localStorage.setItem(USER_STORAGE, payload.name); renderHeaderBadge();
+    setLoading(true); let pdfInfo;
+    try { pdfInfo = await buildPdfFromState(payload); } finally { setLoading(false); }
+    const isMobilePreview = window.matchMedia("(max-width: 767px)").matches;
+    const previewHtml = isMobilePreview
+        ? `
+            <div style="max-height:44dvh;overflow:auto;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc;padding:6px;">
+                <img src="${pdfInfo.previewImgData}" alt="พรีวิวแบบคำขอ" style="width:100%;height:auto;display:block;border-radius:6px;background:#ffffff;">
+            </div>
+            <div class="mt-2">
+                <a href="${pdfInfo.previewUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-primary">
+                    <i class="fas fa-file-pdf me-1"></i> เปิดไฟล์ PDF เต็มจอ
+                </a>
+            </div>
+        `
+        : `<iframe src="${pdfInfo.previewUrl}" class="desktop-preview-frame"></iframe>`;
+    const confirm = await Swal.fire({
+        title: "พรีวิวแบบคำขอ",
+        width: isMobilePreview ? 720 : 1040,
+        customClass: {
+            popup: isMobilePreview ? "swal-classic-popup swal-detail-wide swal-preview-mobile-fix" : "swal-classic-popup swal-preview-desktop",
+            title: "swal-classic-title",
+            confirmButton: "swal-classic-confirm",
+            cancelButton: "swal-classic-cancel"
+        },
+        html: previewHtml,
+        showCancelButton: true, confirmButtonText: "ยืนยันส่งคำขอจอง", cancelButtonText: "กลับไปแก้ไข", confirmButtonColor: "#1a5276"
+    });
+    if (!confirm.isConfirmed) return;
+    payload.pdfBase64 = pdfInfo.base64;
+    setLoading(true);
+    try {
+        const res = await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify(payload) });
+        const out = await res.json();
+        if (out.status === "success") {
+            if (out.result && out.result.bookingId) {
+                saveSigCache_(out.result.bookingId, { requesterSig: reqSig });
+            }
+            Swal.fire({ icon: "success", title: "ส่งคำขอเรียบร้อย", text: `รหัส: ${out.result.bookingId}`, customClass: { popup: "swal-classic-popup", title: "swal-classic-title" } });
+            e.target.reset(); toggleTripModeHelp(); clearPad("requesterPad"); renderDocInputs(); backToMainPortal();
+        } else Swal.fire({ icon: "error", title: "ไม่สำเร็จ", text: out.message || "", customClass: { popup: "swal-classic-popup", title: "swal-classic-title" } });
+    } finally { setLoading(false); }
+});
+
+function stripMetaText_(raw) {
+    return String(raw || "")
+        .replace(/\[META\][\s\S]*?\[\/META\]/g, "")
+        .replace(/\[META\][\s\S]*$/g, "")
+        .trim();
+}
+
+function saveSigCache_(bookingId, patch) {
+    if (!bookingId) return;
+    const key = "ps_car_sig_" + bookingId;
+    let cur = {};
+    try { cur = JSON.parse(sessionStorage.getItem(key) || "{}"); } catch (e) { cur = {}; }
+    const next = { ...cur, ...patch };
+    try { sessionStorage.setItem(key, JSON.stringify(next)); } catch (e) {}
+}
+
+function loadSigCache_(bookingId) {
+    if (!bookingId) return {};
+    try { return JSON.parse(sessionStorage.getItem("ps_car_sig_" + bookingId) || "{}"); } catch (e) { return {}; }
+}
 
 async function initReviewMode(id) {
     reviewId = id; staffSavedThisSession = false; directorSavedThisSession = false; cachedRequesterSig = "";
@@ -695,16 +1124,21 @@ async function initReviewMode(id) {
         const data = await res.json();
         if (data.status === "success" && data.booking) {
             currentReviewBooking = data.booking;
-            const meta = parseMeta_(data.booking.reviewNote), sigCache = loadSigCache_(id);
+            const meta = parseMeta_(data.booking.reviewNote);
+            const sigCache = loadSigCache_(id);
+
             const reqSig = data.booking.requesterSig || meta.requesterSig || sigCache.requesterSig || "";
             const staffSig = data.booking.staffSig || meta.staff?.sig || sigCache.staffSig || "";
             const directorSig = data.booking.directorSig || meta.director?.sig || sigCache.directorSig || "";
+
             cachedRequesterSig = reqSig;
             saveSigCache_(id, { requesterSig: reqSig, staffSig, directorSig });
             renderReviewSection(currentReviewBooking);
         }
     } finally { setLoading(false); }
 }
+
+function parseMeta_(note) { try { const m = String(note || "").match(/\[META\]([\s\S]*?)\[\/META\]/); return m ? JSON.parse(m[1]) : {}; } catch (e) { return {}; } }
 
 function renderReviewSection(b) {
     const status = b.status || "รออนุมัติ";
@@ -726,7 +1160,8 @@ function renderReviewSection(b) {
         <div class="detail-row"><span class="detail-label">วันเวลาเดินทาง</span><span class="detail-val">${formatDateTimeRangeHtml_(b)}</span></div>
         <div class="detail-row"><span class="detail-label">เอกสารประกอบการขอรถ</span>${renderAttachedDocsHtml(b)}</div>
     `;
-    const cleanNote = stripMetaText_(b.reviewNote), noteEl = document.getElementById("revNoteDisplay");
+    const cleanNote = stripMetaText_(b.reviewNote);
+    const noteEl = document.getElementById("revNoteDisplay");
     if (cleanNote) { noteEl.textContent = `หมายเหตุ: ${cleanNote}`; noteEl.style.display = "block"; } else noteEl.style.display = "none";
     const pdfUrl = b.pdfUrl ? `${b.pdfUrl}${b.pdfUrl.includes("?") ? "&" : "?"}v=${Date.now()}` : "#";
     const wf = document.getElementById("revWorkflowBox");
@@ -747,7 +1182,10 @@ function renderReviewSection(b) {
                 <div class="row g-2 mb-2"><div class="col-md-7"><label class="form-label small fw-semibold">รถยนต์ที่ขอใช้</label><input class="form-control form-control-sm" value="${b.car}" readonly></div><div class="col-md-5"><label class="form-label small fw-semibold">สถานะรถ</label><select id="staffCarStatus" class="form-select form-select-sm"><option value="ว่าง">ว่าง</option><option value="ไม่ว่าง">ไม่ว่าง</option></select></div></div>
                 <div class="row g-2 mb-2"><div class="col-md-7"><label class="form-label small fw-semibold">พนักงานขับรถ 1: นายอนุชา อิสระทะ</label></div><div class="col-md-5"><select id="driver1Status" class="form-select form-select-sm"><option value="ว่าง">ว่าง</option><option value="ไม่ว่าง">ไม่ว่าง</option></select></div></div>
                 <div class="row g-2 mb-3"><div class="col-md-7"><label class="form-label small fw-semibold">พนักงานขับรถ 2: นายปราโมทย์ แก้วจันทร์</label></div><div class="col-md-5"><select id="driver2Status" class="form-select form-select-sm"><option value="ว่าง">ว่าง</option><option value="ไม่ว่าง">ไม่ว่าง</option></select></div></div>
-                <div class="mb-3"><label class="form-label small fw-semibold">หมายเหตุเจ้าหน้าที่ (ถ้ามี)</label><input id="staffNote" class="form-control form-control-sm" placeholder="เช่น จัดรถสำรอง / แจ้งจุดรับเพิ่มเติม" value="${existingStaffNote.replace(/"/g, "&quot;")}"></div>
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">หมายเหตุเจ้าหน้าที่ (ถ้ามี)</label>
+                    <input id="staffNote" class="form-control form-control-sm" placeholder="เช่น จัดรถสำรอง / แจ้งจุดรับเพิ่มเติม" value="${existingStaffNote.replace(/"/g, "&quot;")}">
+                </div>
                 <div class="sig-header-row"><span class="sig-title">วาดลายเซ็นเจ้าหน้าที่</span><button type="button" class="btn btn-sm btn-outline-secondary btn-clear-sig" onclick="clearPad('staffPad')">ล้างลายเซ็น</button></div>
                 <canvas id="staffPad" class="sig-canvas mb-3"></canvas>
                 <div class="d-grid gap-2">
@@ -777,33 +1215,53 @@ function renderReviewSection(b) {
     initSignaturePad("dirPad");
 }
 
-function toggleReasonInput() { const val = document.querySelector('input[name="dirDec"]:checked')?.value; document.getElementById("dirReasonInput").style.display = val === "ไม่อนุญาต" ? "block" : "none"; }
+function toggleReasonInput() {
+    const val = document.querySelector('input[name="dirDec"]:checked')?.value;
+    document.getElementById("dirReasonInput").style.display = val === "ไม่อนุญาต" ? "block" : "none";
+}
 
 function getBaseStateFromBooking(b) {
-    const meta = parseMeta_(b.reviewNote), sigCache = loadSigCache_(b.bookingId), urls = [b.doc1Url, b.doc2Url, b.doc3Url, b.doc4Url];
-    const attachedFlags = urls.map(u => { const s = String(u || "").trim(); return Boolean(s && s !== "-" && /^https?:\/\//i.test(s)); });
+    const meta = parseMeta_(b.reviewNote);
+    const sigCache = loadSigCache_(b.bookingId);
+    const urls = [b.doc1Url, b.doc2Url, b.doc3Url, b.doc4Url];
+    const attachedFlags = urls.map(u => {
+        const s = String(u || "").trim();
+        return Boolean(s && s !== "-" && /^https?:\/\//i.test(s));
+    });
+
     const reqSig = b.requesterSig || meta.requesterSig || cachedRequesterSig || sigCache.requesterSig || "";
     if (reqSig) { cachedRequesterSig = reqSig; saveSigCache_(b.bookingId, { requesterSig: reqSig }); }
+
     const resolvedStaffSig = b.staffSig || (meta.staff && meta.staff.sig) || sigCache.staffSig || "";
     const resolvedDirSig = b.directorSig || (meta.director && meta.director.sig) || sigCache.directorSig || "";
+
+    const staff = meta.staff ? { ...meta.staff, sig: resolvedStaffSig } : null;
+    const director = meta.director ? { ...meta.director, sig: resolvedDirSig } : null;
     return {
         bookDate: b.bookDate, name: b.name, tel: formatPhonePreserveZero(b.tel), position: b.position, car: b.car,
         tripMode: getTripMode_(b), location: b.location, purpose: b.purpose, startDate: b.startDate, startTime: b.startTime,
         endDate: b.endDate, endTime: b.endTime, hasStudents: b.hasStudents, docCase: b.docCase,
         attachedFlags, attachedDocsText: attachedFlags.some(Boolean) ? getDocsConfigForBooking(b.hasStudents, b.docCase).filter((_, i) => attachedFlags[i]).join(", ") : "-",
-        requesterSig: reqSig,
-        staff: meta.staff ? { ...meta.staff, sig: resolvedStaffSig } : null,
-        director: meta.director ? { ...meta.director, sig: resolvedDirSig } : null
+        requesterSig: reqSig, staff, director
     };
 }
 
 async function saveStaffStep() {
     const sig = getPadDataUrl("staffPad");
     if (!sig) { Swal.fire({ icon: "warning", title: "กรุณาวาดลายเซ็นเจ้าหน้าที่", customClass: { popup: "swal-classic-popup", title: "swal-classic-title" } }); return; }
-    const b = currentReviewBooking, meta = parseMeta_(b.reviewNote), sigCache = loadSigCache_(b.bookingId);
+    const b = currentReviewBooking, meta = parseMeta_(b.reviewNote);
+    const sigCache = loadSigCache_(b.bookingId);
     const reqSig = b.requesterSig || meta.requesterSig || cachedRequesterSig || sigCache.requesterSig || "";
     if (reqSig) { meta.requesterSig = reqSig; cachedRequesterSig = reqSig; }
-    meta.staff = { signed: true, carStatus: document.getElementById("staffCarStatus").value, driver1Status: document.getElementById("driver1Status").value, driver2Status: document.getElementById("driver2Status").value, note: (document.getElementById("staffNote")?.value || "").trim(), sig };
+    const staffNote = (document.getElementById("staffNote")?.value || "").trim();
+    meta.staff = {
+        signed: true,
+        carStatus: document.getElementById("staffCarStatus").value,
+        driver1Status: document.getElementById("driver1Status").value,
+        driver2Status: document.getElementById("driver2Status").value,
+        note: staffNote,
+        sig
+    };
     saveSigCache_(b.bookingId, { requesterSig: reqSig, staffSig: sig });
     const state = getBaseStateFromBooking(b); state.requesterSig = reqSig; state.staff = meta.staff;
     setLoading(true);
@@ -811,7 +1269,17 @@ async function saveStaffStep() {
         const pdfInfo = await buildPdfFromState(state);
         const res = await fetch(SCRIPT_URL, {
             method: "POST",
-            body: JSON.stringify({ action: "replaceReviewedFile", id: reviewId, status: "รออนุมัติ", saveStaffBackup: true, staffSig: sig, reviewNote: `[META]${JSON.stringify(meta)}[/META]`, fileName: `${b.bookingId}_staff.pdf`, fileType: "application/pdf", fileData: pdfInfo.base64 })
+            body: JSON.stringify({
+                action: "replaceReviewedFile",
+                id: reviewId,
+                status: "รออนุมัติ",
+                saveStaffBackup: true,
+                staffSig: sig,
+                reviewNote: `[META]${JSON.stringify(meta)}[/META]`,
+                fileName: `${b.bookingId}_staff.pdf`,
+                fileType: "application/pdf",
+                fileData: pdfInfo.base64
+            })
         });
         const out = await res.json();
         if (out.status === "success") {
@@ -825,10 +1293,121 @@ async function saveStaffStep() {
     } finally { setLoading(false); }
 }
 
-async function finishStaffToDirector() { /* คงเดิมตามรอบที่ 1 */ }
-async function saveDirectorStep() { /* คงเดิมตามรอบที่ 1 */ }
-async function reopenReview(stage) { /* คงเดิมตามรอบที่ 1 */ }
-async function deleteBookingById(id) { /* คงเดิมตามรอบที่ 1 */ }
+async function finishStaffToDirector() {
+    const hasStaffSaved = staffSavedThisSession || Boolean(parseMeta_(currentReviewBooking?.reviewNote).staff?.signed) || Boolean(currentReviewBooking?.staffSig);
+    if (!hasStaffSaved) {
+        await Swal.fire({
+            icon: "warning",
+            title: "ยังไม่ได้บันทึกส่วนเจ้าหน้าที่",
+            text: "กรุณากดปุ่ม \"บันทึกต่อท้ายไฟล์ PDF (ส่วนเจ้าหน้าที่)\" ก่อนกดเสร็จสิ้น",
+            confirmButtonText: "รับทราบ",
+            confirmButtonColor: "#1a5276",
+            customClass: { popup: "swal-classic-popup", title: "swal-classic-title-sm", confirmButton: "swal-classic-confirm" }
+        });
+        return;
+    }
+    setLoading(true);
+    try {
+        const res = await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify({ action: "updateBooking", id: reviewId, updates: { status: "รอผู้อำนวยการพิจารณา" } }) });
+        const out = await res.json();
+        if (out.status === "success") {
+            const prevUrl = currentReviewBooking?.pdfUrl || "";
+            currentReviewBooking = { ...(currentReviewBooking || {}), ...(out.booking || {}), status: "รอผู้อำนวยการพิจารณา", pdfUrl: (out.booking && out.booking.pdfUrl) || prevUrl };
+            staffSavedThisSession = false; directorSavedThisSession = false;
+            await Swal.fire({ icon: "success", title: "ส่งต่อผู้อำนวยการแล้ว", customClass: { popup: "swal-classic-popup", title: "swal-classic-title" } });
+            renderReviewSection(currentReviewBooking);
+        }
+    } finally { setLoading(false); }
+}
+
+async function saveDirectorStep() {
+    const decision = document.querySelector('input[name="dirDec"]:checked')?.value || "อนุญาต";
+    const reason = document.getElementById("dirReasonInput").value.trim();
+    if (decision === "ไม่อนุญาต" && !reason) { Swal.fire({ icon: "warning", title: "กรุณาระบุเหตุผล", customClass: { popup: "swal-classic-popup", title: "swal-classic-title" } }); return; }
+    const sig = getPadDataUrl("dirPad");
+    if (!sig) { Swal.fire({ icon: "warning", title: "กรุณาวาดลายเซ็นผู้อำนวยการ", customClass: { popup: "swal-classic-popup", title: "swal-classic-title" } }); return; }
+    const b = currentReviewBooking, meta = parseMeta_(b.reviewNote);
+    const sigCache = loadSigCache_(b.bookingId);
+    const reqSig = b.requesterSig || meta.requesterSig || cachedRequesterSig || sigCache.requesterSig || "";
+    if (reqSig) { meta.requesterSig = reqSig; cachedRequesterSig = reqSig; }
+    const staffSig = b.staffSig || meta.staff?.sig || sigCache.staffSig || "";
+    meta.director = { decision, reason, sig };
+    saveSigCache_(b.bookingId, { requesterSig: reqSig, staffSig, directorSig: sig });
+    const state = getBaseStateFromBooking(b); state.requesterSig = reqSig; if (state.staff && staffSig) state.staff.sig = staffSig; state.director = meta.director;
+    setLoading(true);
+    try {
+        const pdfInfo = await buildPdfFromState(state);
+        const finalStatus = decision === "อนุญาต" ? "อนุมัติแล้ว" : "ไม่อนุญาต";
+        const noteText = `${reason ? reason + " " : ""}[META]${JSON.stringify(meta)}[/META]`;
+        const res = await fetch(SCRIPT_URL, {
+            method: "POST",
+            body: JSON.stringify({
+                action: "replaceReviewedFile",
+                id: reviewId,
+                status: finalStatus,
+                staffSig,
+                directorSig: sig,
+                reviewNote: noteText,
+                fileName: `${b.bookingId}_final.pdf`,
+                fileType: "application/pdf",
+                fileData: pdfInfo.base64
+            })
+        });
+        const out = await res.json();
+        if (out.status === "success") {
+            const prevUrl = currentReviewBooking?.pdfUrl || "";
+            currentReviewBooking = { ...(currentReviewBooking || {}), ...(out.booking || {}), status: finalStatus, reviewNote: (out.booking && out.booking.reviewNote) || noteText, pdfUrl: (out.booking && out.booking.pdfUrl) || prevUrl };
+            directorSavedThisSession = true;
+            document.getElementById("revWorkflowBox").innerHTML = "";
+            renderReviewSection(currentReviewBooking);
+            window.scrollTo({ top: 0, behavior: "smooth" });
+            Swal.fire({ icon: "success", title: "บันทึกความเห็นแล้ว", customClass: { popup: "swal-classic-popup", title: "swal-classic-title" } });
+        } else Swal.fire({ icon: "error", title: "บันทึกไม่สำเร็จ", text: out.message || "", customClass: { popup: "swal-classic-popup", title: "swal-classic-title" } });
+    } finally { setLoading(false); }
+}
+
+async function reopenReview(stage) {
+    const targetStage = stage || "staff";
+    const revertToInitial = targetStage === "staff";
+    setLoading(true);
+    try {
+        const res = await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify({ action: "reopenReview", id: reviewId, stage: targetStage, revertToInitial }) });
+        const out = await res.json();
+        if (out.status === "success") {
+            const prevUrl = currentReviewBooking?.pdfUrl || "";
+            const serverBooking = out.booking || {};
+            const nextStatus = serverBooking.status || (targetStage === "director" ? "รอผู้อำนวยการพิจารณา" : "รออนุมัติ");
+            const nextNote = revertToInitial ? (serverBooking.reviewNote || "") : (serverBooking.reviewNote || currentReviewBooking?.reviewNote || "");
+
+            const sigCache = loadSigCache_(reviewId);
+            const parsed = parseMeta_(nextNote);
+            const restoredReqSig = serverBooking.requesterSig || parsed.requesterSig || cachedRequesterSig || sigCache.requesterSig || "";
+            cachedRequesterSig = restoredReqSig;
+
+            if (revertToInitial) {
+                saveSigCache_(reviewId, { requesterSig: restoredReqSig, staffSig: "", directorSig: "" });
+            } else if (targetStage === "director") {
+                saveSigCache_(reviewId, { requesterSig: restoredReqSig, staffSig: serverBooking.staffSig || sigCache.staffSig || "", directorSig: "" });
+            }
+
+            currentReviewBooking = { ...(currentReviewBooking || {}), ...serverBooking, status: nextStatus, reviewNote: nextNote, pdfUrl: serverBooking.pdfUrl || prevUrl };
+            staffSavedThisSession = false; directorSavedThisSession = false;
+            renderReviewSection(currentReviewBooking);
+            Swal.fire({
+                icon: "success",
+                title: targetStage === "director" ? "เรียกไฟล์เจ้าหน้าที่กลับมาแล้ว" : "ย้อนกลับไปหน้าเจ้าหน้าที่และเรียกไฟล์ต้นฉบับแล้ว",
+                customClass: { popup: "swal-classic-popup", title: "swal-classic-title-sm" }
+            });
+        }
+    } finally { setLoading(false); }
+}
+
+async function deleteBookingById(id) {
+    const confirm = await Swal.fire({ icon: "warning", title: "ยืนยันลบรายการนี้?", text: `รหัส ${id}`, showCancelButton: true, confirmButtonText: "ลบ", cancelButtonText: "ยกเลิก", customClass: { popup: "swal-classic-popup", title: "swal-classic-title", confirmButton: "swal-classic-confirm", cancelButton: "swal-classic-cancel" } });
+    if (!confirm.isConfirmed) return;
+    setLoading(true);
+    try { await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify({ action: "deleteBooking", id }) }); loadMonthData(); } finally { setLoading(false); }
+}
 
 window.addEventListener("DOMContentLoaded", () => {
     toggleTripModeHelp(); renderDocInputs(); loadUserAndAdmin();
@@ -838,3 +1417,4 @@ window.addEventListener("DOMContentLoaded", () => {
 </script>
 </body>
 </html>
+
